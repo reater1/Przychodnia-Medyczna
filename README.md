@@ -1,0 +1,208 @@
+Programowanie zespołowe laboratorium _**1**_ grupa _**3**_
+
+# Dokumentacja projetu: **System do zarządzania przychodnią medyczną **
+
+## Zespoł projetowy:
+imie i nazwisko z oznaczeniem lidera, pełniona rola, zakres czynności/odpowiedzialność 
+- Adrian Kowalczuk
+- Łukasz Kufel 
+- Karol Gawlikowski 
+- Piotr Fuhrman 
+- Kacper Fluda
+## Opis programu / systemu
+MediCare to nowoczesny system informatyczny przeznaczony do kompleksowego zarządzania przychodnią medyczną. Jego głównym celem jest usprawnienie procesów administracyjnych i medycznych w placówkach ochrony zdrowia, co pozwala na efektywną obsługę pacjentów oraz ułatwia pracę personelu medycznego. System zapewnia łatwy dostęp do danych pacjentów, umożliwia sprawne umawianie wizyt, prowadzenie dokumentacji medycznej oraz zarządzanie użytkownikami
+Główne funkcjonalności:
+-	Logowanie i autoryzacja użytkowników - system wymaga uwierzytelnienia użytkowników, przydzielając im odpowiednie role (lekarz, recepcjonista, administrator).
+-	Zarządzanie pacjentami - dodawanie nowych pacjentów, edycja ich danych oraz przeglądanie historii leczenia.
+-	Obsługa wizyt - umawianie, edytowanie i zarządzanie harmonogramem wizyt pacjentów.
+-	Dokumentacja medyczna - przeglądanie historii chorób pacjentów, dodawanie notatek medycznych oraz zaleceń lekarskich.
+-	Wystawianie dokumentów - generowanie recept oraz skierowań do specjalistów.
+-	Generowanie raportów - możliwość analizy statystyk związanych z pacjentami i przeprowadzonymi wizytami.
+-	Zarządzanie użytkownikami - administrator może dodawać, edytować i usuwać użytkowników systemu.
+System MediCare został zaprojektowany z myślą o intuicyjnej obsłudze oraz zgodności z obowiązującymi standardami bezpieczeństwa danych medycznych, co czyni go niezastąpionym narzędziem w nowoczesnej przychodni.
+
+
+## Cel projektu 
+Głównym celem systemu jest usprawnienie procesów administracyjnych i medycznych w placówkach ochrony zdrowia, co pozwala na efektywną obsługę pacjentów oraz ułatwia pracę personelu medycznego. System zapewnia łatwy dostęp do danych pacjentów, umożliwia sprawne umawianie wizyt, prowadzenie dokumentacji medycznej oraz zarządzanie użytkownikami
+
+## Zakres projektu 
+Zakres projektu obejmuje:
+- Projektowanie i implementacja systemu – stworzenie aplikacji obsługującej zarządzanie pacjentami, wizytami i dokumentacją medyczną.
+- Moduł logowania i autoryzacji – zabezpieczenie dostępu do systemu i przypisanie ról użytkownikom (administrator, lekarz, recepcjonista).
+- Baza danych – zaprojektowanie i wdrożenie relacyjnej bazy danych do przechowywania informacji o pacjentach, wizytach, użytkownikach oraz dokumentacji medycznej.
+- Moduł zarządzania wizytami – umawianie, edytowanie i anulowanie wizyt pacjentów oraz powiadomienia.
+- Zarządzanie dokumentacją medyczną – elektroniczna dokumentacja historii leczenia pacjentów, w tym recepty i skierowania.
+- Moduł raportów i analizy danych – generowanie statystyk dotyczących pacjentów, wizyt i pracy personelu medycznego.
+- Panel administratora – zarządzanie użytkownikami systemu, przydzielanie ról i monitorowanie działania systemu.
+- Bezpieczeństwo i ochrona danych – spełnianie norm ochrony danych medycznych i wdrożenie mechanizmów zabezpieczających system.
+- Projekt obejmuje pełny cykl tworzenia oprogramowania: analiza wymagań, projektowanie architektury systemu, implementacja, testowanie oraz wdrożenie.
+
+## Wymagania stawiane aplikacji / systemowi 
+System powinien mieć kilka modułów:
+- Moduł administracji użytkownikami (role)
+- Moduł raportów
+- Moduł konfiguracji
+- Moduł zarządzania pacjentami
+- Moduł zarządzania wizytami
+- Moduł dokumentacji medycznej
+- System powinien umożliwiać generowanie raportów PDF.
+- System powinien współpracować z bazą danych.
+- System powinien działać w środowisku wielodostępnym.
+
+## Panele / zakładki systemu, które będą oferowały potrzebne funkcjonalności 
+Panel administratora
+
+Główne narzędzie administratorów systemu umożliwiające wykonanie wszystkich czynności związanych z zarządzaniem systemem, takich jak dodawanie, edycja i usuwanie użytkowników, tworzenie i modyfikacja grup, zarządzanie innymi administratorami oraz konfiguracja ustawień systemowych.
+
+Panel lekarza
+- Dostęp do kart pacjentów i ich historii chorób
+- Możliwość dodawania notatek medycznych i zaleceń
+- Umawianie i edytowanie wizyt pacjentów
+- Wystawianie recept i skierowań
+Panel recepcjonisty
+- Rejestracja nowych pacjentów
+- Umawianie wizyt pacjentów
+- Przeglądanie harmonogramu lekarzy
+- Powiadamianie pacjentów o wizytach
+Zakładka raportów
+- Generowanie raportów dotyczących wizyt
+- Analiza statystyk dotyczących pacjentów i personelu
+- Eksportowanie raportów do formatu PDF
+
+## Typy wymaganych dokumentów w projekcie oraz dostęp do nich 
+Raporty PDF
+- Raporty dotyczące wizyt pacjentów (historia wizyt, statusy, statystyki)
+- Raporty dotyczące personelu medycznego (harmonogram pracy, liczba obsłużonych pacjentów)
+- Raporty finansowe (przychody z wizyt, zaległe płatności)
+- Raporty statystyczne (liczba pacjentów, najczęstsze schorzenia, popularność lekarzy)
+Inne dokumenty
+- Recepty – generowane i dostępne w systemie dla lekarzy oraz pacjentów (PDF)
+- Skierowania do specjalistów – wystawiane przez lekarzy, dostępne w formacie PDF
+- Karty pacjentów – podsumowanie historii medycznej pacjenta, dostępne dla lekarzy
+- Harmonogramy – kalendarze wizyt i dyżurów, dostępne dla lekarzy oraz recepcji
+
+## Przepływ informacji w środowisku systemu 
+System MediCare opiera się na scentralizowanym modelu przetwarzania danych, wykorzystującym bazę danych do przechowywania i zarządzania wszystkimi informacjami.
+
+1. Model przepływu danych
+- Baza danych – centralne repozytorium, w którym przechowywane są wszystkie informacje o użytkownikach, pacjentach, wizytach, dokumentach medycznych i raportach.
+- Aplikacja serwerowa – pośrednik między bazą danych a użytkownikami systemu, obsługujący żądania i zapewniający kontrolę dostępu.
+- Interfejs użytkownika – aplikacja kliencka, z której korzystają użytkownicy (lekarze, recepcjoniści, administratorzy), wysyłająca zapytania do serwera i pobierająca dane z bazy.
+2. Kierunki przepływu informacji
+- Administrator → System – zarządzanie użytkownikami, konfiguracja systemu i dostępów.
+- Lekarz → System → Baza danych – dodawanie diagnoz, historii chorób, wystawianie recept i skierowań.
+- Recepcjonista → System → Baza danych – rejestracja pacjentów, umawianie wizyt, zarządzanie harmonogramem.
+- System → Użytkownik – wyświetlanie danych zgodnie z uprawnieniami (lekarze widzą dokumentację pacjentów, recepcja widzi harmonogramy, administratorzy mają dostęp do zarządzania użytkownikami).
+- Raporty → System → PDF – generowanie raportów i ich eksport w formacie PDF.
+3. Bezpieczeństwo i kontrola dostępu
+- Autoryzacja i uwierzytelnianie użytkowników – każdy użytkownik loguje się do systemu i otrzymuje dostęp zgodny z przydzieloną rolą.
+- Szyfrowanie danych – ochrona danych pacjentów zgodnie z przepisami o ochronie danych medycznych.
+- Rejestrowanie aktywności – logowanie operacji w systemie w celu zapewnienia audytowalności.
+
+System oparty na takim przepływie informacji zapewnia bezpieczeństwo, efektywność oraz łatwy dostęp do danych dla uprawnionych użytkowników.
+
+## Użytkownicy aplikacji i ich uprawnienia 
+Administrator
+- Zarządzanie użytkownikami
+- Dodawanie użytkowników
+- Usuwanie użytkowników
+
+Lekarz
+- Przeglądanie historii pacjenta
+- Wystawianie recept
+- Generowanie raportów
+- Dodawanie notatek medycznych
+- Wystawianie skierowań
+
+Recepcjonista
+- Przeglądanie listy pacjentów
+- Zarządzanie harmonogramem wizyt
+- Dodawanie pacjentów
+- Umawianie wizyt dla pacjentów
+- Edycja danych pacjenta
+Gość
+- Logowanie
+
+## Interesariusze 
+- Interesariusze wewnętrzni 
+  - ...
+- Interesariusze zewnętrzni 
+  - ...
+
+## Diagramy UML
+- ###### [Diagram przypadków użycia]
+![image](https://github.com/user-attachments/assets/4f0960b9-291c-485b-8ae9-28f6246f6f6b)
+
+
+- ###### [Diagram aktywności]
+
+- Diagram aktywności dla przypadku użyca 1
+
+![1](https://github.com/user-attachments/assets/781f234a-5989-426b-87f4-7b988dd26078)
+
+- Diagram aktywności dla przypadku użyca 2
+
+![2](https://github.com/user-attachments/assets/a22a0de9-4d23-4a16-97fd-6d5f38384ce2)
+
+- Diagram aktywności dla przypadku użyca 3
+
+![3](https://github.com/user-attachments/assets/ee7d7961-b0d1-49b6-ae34-757d81bb3e35)
+
+- Diagram aktywności dla przypadku użyca 4
+
+![4 (2)](https://github.com/user-attachments/assets/ae9c8d99-c3f5-4eab-bb3f-9bcf780aca13)
+
+- Diagram aktywności dla przypadku użyca 5
+
+![5](https://github.com/user-attachments/assets/10a128b7-a7fe-4085-b853-d0660c835878)
+
+- Diagram aktywności dla przypadku użyca 6
+
+![6](https://github.com/user-attachments/assets/cc54abe9-d1dd-4fee-a393-e54df633ef08)
+
+- Diagram aktywności dla przypadku użyca 7
+
+![7](https://github.com/user-attachments/assets/0d14402d-423c-4473-a33e-dfb2ce73d454)
+
+
+
+
+
+
+- ###### [Diagram sekwencji]
+
+- Diagram sekwencji dla administratora
+
+![image](https://github.com/user-attachments/assets/22914b05-6a1f-4e02-a231-efb9125d2f87)
+
+- Diagram sekwencji dla lekarza
+
+![lekarz](https://github.com/user-attachments/assets/82e6d25e-afd1-4ea3-8062-4a43f813f1f1)
+
+
+- Diagram sekwencji dla recepcjonistki
+
+![sekRecepcjonistka](https://github.com/user-attachments/assets/df9f0817-7a9d-41e3-bac7-6afd82509aef)
+
+
+- ###### [Diagram klas]
+  Wstawić rys. diagramu UML
+
+## Baza danych
+###### Diagram ERD
+![erd](https://github.com/user-attachments/assets/238f40ee-a9f6-44ab-9fed-318ff2e80108)
+
+
+
+###### Skrypt do utworzenia struktury bazy danych
+
+###### Opis bazy danych
+
+## Wykorzystane technologie 
+- Język Java 17
+  - JavaFX
+  - ...
+- Baza danych MySQL
+- Inne z opisem
+
+## Pliki instalacyjne wraz z opisem instalacji i konfiguracji wraz pierwszego uruchomienia

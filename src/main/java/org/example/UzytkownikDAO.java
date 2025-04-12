@@ -1,0 +1,48 @@
+package org.example;
+
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+
+public class UzytkownikDAO {
+
+    private Connection connection;
+
+    public UzytkownikDAO() {
+        this.connection = DatabaseConnection.connect();
+    }
+
+    // Metoda do pobierania wszystkich użytkowników (np. do testów/admina)
+    public void getUzytkownicy() {
+        try {
+            String sql = "SELECT * FROM uzytkownik";
+            PreparedStatement statement = connection.prepareStatement(sql);
+            ResultSet resultSet = statement.executeQuery();
+
+            while (resultSet.next()) {
+                String imie = resultSet.getString("imie");
+                String nazwisko = resultSet.getString("nazwisko");
+                System.out.println(imie + " " + nazwisko);
+            }
+        } catch (SQLException e) {
+            System.out.println("Błąd wykonania zapytania: " + e.getMessage());
+        }
+    }
+
+    // Metoda do sprawdzania poprawności logowania
+    public boolean czyPoprawneLogowanie(String email, String haslo) {
+        String sql = "SELECT * FROM uzytkownik WHERE email = ? AND haslo = ?";
+
+        try (PreparedStatement stmt = connection.prepareStatement(sql)) {
+            stmt.setString(1, email);
+            stmt.setString(2, haslo);
+            ResultSet rs = stmt.executeQuery();
+
+            return rs.next(); // jeśli znaleziono użytkownika
+        } catch (SQLException e) {
+            System.out.println("Błąd logowania: " + e.getMessage());
+            return false;
+        }
+    }
+}
