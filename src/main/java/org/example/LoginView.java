@@ -13,7 +13,6 @@ import javafx.stage.Stage;
 public class LoginView {
 
     public static void show(Stage primaryStage) {
-        // Lewy panel (branding)
         Label clinicLabel = new Label("PRZYCHODNIA");
         clinicLabel.setFont(new Font("Arial Black", 28));
         clinicLabel.setTextFill(Color.WHITE);
@@ -21,10 +20,9 @@ public class LoginView {
         VBox leftPane = new VBox(clinicLabel);
         leftPane.setAlignment(Pos.CENTER);
         leftPane.setPrefWidth(300);
-        leftPane.setStyle("-fx-background-color: #2980b9;"); // niebieski
+        leftPane.setStyle("-fx-background-color: #2980b9;");
         leftPane.setPadding(new Insets(20));
 
-        // Prawy panel (formularz logowania)
         Label titleLabel = new Label("Zaloguj się");
         titleLabel.setFont(new Font("Arial", 22));
         titleLabel.setTextFill(Color.web("#2c3e50"));
@@ -63,8 +61,23 @@ public class LoginView {
             UzytkownikDAO dao = new UzytkownikDAO();
             boolean poprawne = dao.czyPoprawneLogowanie(email, pass);
             if (poprawne) {
+                String rola = dao.pobierzRole(email);
                 messageLabel.setText("Zalogowano pomyślnie!");
-                DashboardView.show(primaryStage, email);
+
+                switch (rola) {
+                    case "Lekarz":
+                        LekarzDashboardView.show(primaryStage, email);
+                        break;
+                    case "Administrator":
+                        AdminDashboardView.show(primaryStage, email);
+                        break;
+                    case "Recepcjonista":
+                        DashboardView.show(primaryStage, email);
+                        break;
+                    default:
+                        messageLabel.setText("Nieznana rola użytkownika.");
+                        break;
+                }
             } else {
                 messageLabel.setText("Nieprawidłowy e-mail lub hasło.");
             }
@@ -85,13 +98,10 @@ public class LoginView {
 
         primaryStage.setScene(scene);
         primaryStage.setTitle("Przychodnia");
-
-        // 🔒 Blokada maksymalizacji i pełnego ekranu
         primaryStage.setResizable(false);
         primaryStage.setFullScreen(false);
         primaryStage.setFullScreenExitHint("");
         primaryStage.setMaximized(false);
-
         primaryStage.show();
     }
 }

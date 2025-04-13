@@ -30,7 +30,7 @@ public class UzytkownikDAO {
         }
     }
 
-    // Metoda do sprawdzania poprawności logowania
+    // Sprawdzenie poprawności logowania
     public boolean czyPoprawneLogowanie(String email, String haslo) {
         String sql = "SELECT * FROM uzytkownik WHERE email = ? AND haslo = ?";
 
@@ -44,5 +44,23 @@ public class UzytkownikDAO {
             System.out.println("Błąd logowania: " + e.getMessage());
             return false;
         }
+    }
+
+    // Pobranie roli użytkownika na podstawie e-maila
+    public String pobierzRole(String email) {
+        String sql = "SELECT rola FROM uzytkownik WHERE email = ?";
+
+        try (PreparedStatement stmt = connection.prepareStatement(sql)) {
+            stmt.setString(1, email);
+            ResultSet rs = stmt.executeQuery();
+
+            if (rs.next()) {
+                return rs.getString("rola");
+            }
+        } catch (SQLException e) {
+            System.out.println("Błąd przy pobieraniu roli: " + e.getMessage());
+        }
+
+        return null;
     }
 }
