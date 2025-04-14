@@ -13,7 +13,7 @@ public class AdminDashboardView {
     public static void show(Stage primaryStage, String email) {
         primaryStage.setTitle("Panel Administratora Przychodni");
 
-        // Górny panel powitalny
+        // Górny panel powitalny z przyciskiem wylogowania
         Label greetingLabel = new Label("Witaj adminie!");
         greetingLabel.setFont(new Font("Arial", 18));
 
@@ -21,8 +21,20 @@ public class AdminDashboardView {
         emailLabel.setFont(new Font("Arial", 14));
         emailLabel.setStyle("-fx-text-fill: gray;");
 
-        VBox topBox = new VBox(5, greetingLabel, emailLabel);
-        topBox.setPadding(new Insets(15, 15, 0, 15));
+        VBox textBox = new VBox(5, greetingLabel, emailLabel);
+
+        Button logoutButton = new Button("Wyloguj się");
+        logoutButton.setOnAction(e -> {
+            // Przejście do ekranu logowania
+            LoginView.show(primaryStage);
+        });
+
+        Region spacer = new Region();
+        HBox.setHgrow(spacer, Priority.ALWAYS);
+
+        HBox topBar = new HBox(10, textBox, spacer, logoutButton);
+        topBar.setPadding(new Insets(15, 15, 0, 15));
+        topBar.setAlignment(Pos.CENTER_LEFT);
 
         // Zakładki
         TabPane tabPane = new TabPane();
@@ -41,7 +53,7 @@ public class AdminDashboardView {
 
         tabPane.getTabs().addAll(usersTab, appointmentsTab, statsTab, logsTab);
 
-        VBox mainLayout = new VBox(10, topBox, tabPane);
+        VBox mainLayout = new VBox(10, topBar, tabPane);
         mainLayout.setPadding(new Insets(10));
 
         Scene scene = new Scene(mainLayout, 1000, 650);
