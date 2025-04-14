@@ -123,7 +123,7 @@ public class DatabaseInitializer {
             String insertUzytkownikDataSQL = "INSERT INTO Uzytkownik (imie, nazwisko, email, haslo, rola) VALUES " +
                     "('Jan', 'Kowalski', 'jan.kowalski@przychodnia.pl', 'haslo123', 'Lekarz')," +
                     "('Anna', 'Nowak', 'anna.nowak@przychodnia.pl', 'haslo456', 'Lekarz')," +
-                    "('Andrzej', 'Wazny', 'andrzejwazny@email.pl', 'admin1', 'Administrator')," +
+                    "('Andrzej', 'Wazny', 'admin@admin.pl', 'admin1', 'Administrator')," +
                     "('Natalia', 'Konik', 'nataliakonik@email.pl', 'recepcja1', 'Recepcjonista');";
 
             String insertLekarzDataSQL = "INSERT INTO Lekarz (id_uzytkownika, specjalizacja) VALUES " +
