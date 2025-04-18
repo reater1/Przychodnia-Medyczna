@@ -197,60 +197,91 @@ public class DashboardView {
         patientsBtn.setOnAction(e -> {
             centerContent.getChildren().clear();
 
+            //  pole tekstowe do wyszukiwania
+            TextField searchField = new TextField();
+            searchField.setPromptText("Wyszukaj pacjenta po imieniu, nazwisku, adresie, PESEL...");
+            searchField.setPrefWidth(300);
+
+            // Lista pacjentów z bazy danych
             PacjentDAO pacjentDAO = new PacjentDAO();
             List<Pacjent> pacjenci = pacjentDAO.getPacjenci();
 
-            List<String> patients = pacjenci.stream()
-                    .map(p -> "Imię: " + p.getImie() + "\n" +
-                            "Nazwisko: " + p.getNazwisko() + "\n" +
-                            "PESEL: " + p.getPesel() + "\n" +
-                            "Data urodzenia: " + p.getDataUrodzenia() + "\n" +
-                            "Adres: " + p.getAdres() + "\n" +
-                            "Numer telefonu: " + p.getTelefon())
-                    .collect(Collectors.toList());
 
-            TextField searchField = new TextField();
-            searchField.setPromptText("Szukaj pacjenta...");
-            searchField.setMaxWidth(300);
+            VBox listContainer = new VBox(10);
+            listContainer.setPadding(new Insets(20));
 
-            ListView<String> patientList = new ListView<>();
-            patientList.getItems().addAll(patients);
+            // Funkcja do filtrowania pacjentów
+            searchField.textProperty().addListener((observable, oldValue, newValue) -> {
+                listContainer.getChildren().clear(); // Czyścimy listę przed ponownym wypełnieniem
 
-            // 🔹 Dopasowanie do dostępnego miejsca
-            patientList.setMaxHeight(Double.MAX_VALUE);
-            VBox.setVgrow(patientList, Priority.ALWAYS);
 
-            searchField.textProperty().addListener((obs, oldVal, newVal) -> {
-                List<String> filtered = pacjenci.stream()
-                        .filter(patient -> {
-                            String[] searchParts = newVal.trim().split(" ");
+                String[] queryParts = newValue.toLowerCase().split("\\s+");
+
+                // Filtrowanie pacjentów
+                List<Pacjent> filteredPacjenci = pacjenci.stream()
+                        .filter(p -> {
                             boolean matches = true;
-                            for (String part : searchParts) {
-                                matches &= patient.getImie().toLowerCase().contains(part.toLowerCase()) ||
-                                        patient.getNazwisko().toLowerCase().contains(part.toLowerCase()) ||
-                                        patient.getAdres().toLowerCase().contains(part.toLowerCase()) ||
-                                        patient.getPesel().contains(part) ||
-                                        patient.getTelefon().contains(part);
+                            for (String part : queryParts) {
+                                matches &= p.getImie().toLowerCase().contains(part) ||
+                                        p.getNazwisko().toLowerCase().contains(part) ||
+                                        p.getAdres().toLowerCase().contains(part) ||
+                                        p.getPesel().toLowerCase().contains(part);
                             }
                             return matches;
                         })
-                        .map(p -> "Imię: " + p.getImie() + "\n" +
-                                "Nazwisko: " + p.getNazwisko() + "\n" +
-                                "PESEL: " + p.getPesel() + "\n" +
-                                "Data urodzenia: " + p.getDataUrodzenia() + "\n" +
-                                "Adres: " + p.getAdres() + "\n" +
-                                "Numer telefonu: " + p.getTelefon())
                         .collect(Collectors.toList());
 
-                patientList.getItems().setAll(filtered);
+                // Dodawanie pacjentów do kontenera
+                for (Pacjent pacjent : filteredPacjenci) {
+                    VBox pacjentBox = new VBox(5);
+                    pacjentBox.setStyle("-fx-border-color: #ccc; -fx-border-radius: 8; -fx-background-radius: 8; -fx-padding: 10; -fx-background-color: white;");
+
+                    Label infoLabel = new Label(
+                            "Imię: " + pacjent.getImie() + "\n" +
+                                    "Nazwisko: " + pacjent.getNazwisko() + "\n" +
+                                    "PESEL: " + pacjent.getPesel() + "\n" +
+                                    "Data urodzenia: " + pacjent.getDataUrodzenia() + "\n" +
+                                    "Adres: " + pacjent.getAdres() + "\n" +
+                                    "Telefon: " + pacjent.getTelefon()
+                    );
+                    infoLabel.setFont(new Font("Segoe UI", 14));
+
+                    Button edytujBtn = new Button("Edytuj");
+                    Button usunBtn = new Button("Usuń");
+
+                    edytujBtn.setOnAction(ev -> {
+                        pokazFormularzEdycji(centerContent, pacjent);
+                    });
+
+                    usunBtn.setOnAction(ev -> {
+                        boolean success = pacjentDAO.usunPacjenta(pacjent.getId());
+                        if (success) {
+                            patientsBtn.fire(); // Odśwież widok
+                        } else {
+                            new Alert(Alert.AlertType.ERROR, "Nie udało się usunąć pacjenta.").showAndWait();
+                        }
+                    });
+
+                    HBox btns = new HBox(10, edytujBtn, usunBtn);
+                    pacjentBox.getChildren().addAll(infoLabel, btns);
+                    listContainer.getChildren().add(pacjentBox);
+                }
             });
 
-            VBox listBox = new VBox(15, searchField, patientList);
-            listBox.setPadding(new Insets(20));
-            listBox.setMaxHeight(Double.MAX_VALUE);
-            VBox.setVgrow(listBox, Priority.ALWAYS); // 🔹 To sprawia, że cała lista się rozciąga
-            centerContent.getChildren().add(listBox);
+
+            ScrollPane scrollPane = new ScrollPane(listContainer);
+            scrollPane.setFitToWidth(true);
+
+
+            VBox mainContainer = new VBox(10, searchField, scrollPane);
+
+
+            centerContent.getChildren().add(mainContainer);
         });
+
+
+
+
 
 
 
@@ -298,4 +329,89 @@ public class DashboardView {
         """));
         return button;
     }
+    private static void pokazFormularzEdycji(StackPane centerContent, Pacjent pacjent) {
+        centerContent.getChildren().clear();
+
+        Label formTitle = new Label("✏️ Edytuj pacjenta");
+        formTitle.setFont(new Font("Segoe UI Semibold", 24));
+        formTitle.setTextFill(Color.web("#2C3E50"));
+
+        GridPane formGrid = new GridPane();
+        formGrid.setHgap(20);
+        formGrid.setVgap(15);
+        formGrid.setPadding(new Insets(20));
+
+        TextField imieField = new TextField(pacjent.getImie());
+        stylPole(imieField);
+
+        TextField nazwiskoField = new TextField(pacjent.getNazwisko());
+        stylPole(nazwiskoField);
+
+        TextField peselField = new TextField(pacjent.getPesel());
+        stylPole(peselField);
+
+        DatePicker dataPicker = new DatePicker(java.time.LocalDate.parse(pacjent.getDataUrodzenia()));
+        dataPicker.setStyle("-fx-background-radius: 6;");
+
+        TextField adresField = new TextField(pacjent.getAdres());
+        stylPole(adresField);
+
+        TextField telefonField = new TextField(pacjent.getTelefon());
+        stylPole(telefonField);
+
+        formGrid.add(new Label("Imię:"), 0, 0); formGrid.add(imieField, 1, 0);
+        formGrid.add(new Label("Nazwisko:"), 0, 1); formGrid.add(nazwiskoField, 1, 1);
+        formGrid.add(new Label("PESEL:"), 0, 2); formGrid.add(peselField, 1, 2);
+        formGrid.add(new Label("Data urodzenia:"), 0, 3); formGrid.add(dataPicker, 1, 3);
+        formGrid.add(new Label("Adres:"), 0, 4); formGrid.add(adresField, 1, 4);
+        formGrid.add(new Label("Telefon:"), 0, 5); formGrid.add(telefonField, 1, 5);
+
+        Button saveBtn = new Button("💾 Zapisz zmiany");
+        saveBtn.setFont(new Font("Segoe UI", 16));
+        saveBtn.setStyle("""
+    -fx-background-color: #2980B9;
+    -fx-text-fill: white;
+    -fx-padding: 10 20;
+    -fx-background-radius: 8;
+    -fx-cursor: hand;
+    """);
+
+
+
+        Label status = new Label();
+
+        saveBtn.setOnAction(e -> {
+            // Walidacja pól
+            if (imieField.getText().isEmpty() || nazwiskoField.getText().isEmpty() || peselField.getText().isEmpty() ||
+                    dataPicker.getValue() == null || adresField.getText().isEmpty() || telefonField.getText().isEmpty()) {
+                status.setTextFill(Color.RED);
+                status.setText("❌ Wszystkie pola muszą być wypełnione.");
+            } else {
+                // Jeśli wszystkie pola są poprawnie wypełnione, zapisujemy zmiany
+                pacjent.setImie(imieField.getText());
+                pacjent.setNazwisko(nazwiskoField.getText());
+                pacjent.setPesel(peselField.getText());
+                pacjent.setDataUrodzenia(dataPicker.getValue().toString());
+                pacjent.setAdres(adresField.getText());
+                pacjent.setTelefon(telefonField.getText());
+
+                PacjentDAO dao = new PacjentDAO();
+                if (dao.edytujPacjenta(pacjent)) {
+                    status.setTextFill(Color.GREEN);
+                    status.setText("✅ Zapisano zmiany!");
+                } else {
+                    status.setTextFill(Color.RED);
+                    status.setText("❌ Nie udało się zapisać zmian.");
+                }
+            }
+        });
+
+
+
+
+        VBox layout = new VBox(20, formTitle, formGrid, saveBtn, status);
+        layout.setPadding(new Insets(40));
+        centerContent.getChildren().add(layout);
+    }
+
 }

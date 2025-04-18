@@ -42,7 +42,7 @@ public class PacjentDAO {
              ResultSet resultSet = statement.executeQuery()) {
 
             while (resultSet.next()) {
-                int id = resultSet.getInt("id_pacjenta");  // Zmiana z 'id' na 'id_pacjenta'
+                int id = resultSet.getInt("id_pacjenta");
                 String imie = resultSet.getString("imie");
                 String nazwisko = resultSet.getString("nazwisko");
                 String pesel = resultSet.getString("pesel");
@@ -61,7 +61,7 @@ public class PacjentDAO {
     }
 
     public Pacjent getPacjentById(int id) {
-        String sql = "SELECT * FROM pacjent WHERE id_pacjenta = ?";  // Zmiana z 'id' na 'id_pacjenta'
+        String sql = "SELECT * FROM pacjent WHERE id_pacjenta = ?";
 
         try (PreparedStatement stmt = connection.prepareStatement(sql)) {
             stmt.setInt(1, id);
@@ -69,7 +69,7 @@ public class PacjentDAO {
 
             if (rs.next()) {
                 return new Pacjent(
-                        rs.getInt("id_pacjenta"),  // Zmiana z 'id' na 'id_pacjenta'
+                        rs.getInt("id_pacjenta"),
                         rs.getString("imie"),
                         rs.getString("nazwisko"),
                         rs.getString("pesel"),
@@ -83,5 +83,38 @@ public class PacjentDAO {
         }
 
         return null;
+    }
+
+    public boolean edytujPacjenta(Pacjent pacjent) {
+        String sql = "UPDATE pacjent SET imie = ?, nazwisko = ?, pesel = ?, data_urodzenia = ?, adres = ?, telefon = ? WHERE id_pacjenta = ?";
+
+        try (PreparedStatement stmt = connection.prepareStatement(sql)) {
+            stmt.setString(1, pacjent.getImie());
+            stmt.setString(2, pacjent.getNazwisko());
+            stmt.setString(3, pacjent.getPesel());
+            stmt.setString(4, pacjent.getDataUrodzenia());
+            stmt.setString(5, pacjent.getAdres());
+            stmt.setString(6, pacjent.getTelefon());
+            stmt.setInt(7, pacjent.getId());
+
+            int rowsAffected = stmt.executeUpdate();
+            return rowsAffected > 0;
+        } catch (SQLException e) {
+            System.out.println("Błąd aktualizacji pacjenta: " + e.getMessage());
+            return false;
+        }
+    }
+
+    public boolean usunPacjenta(int id) {
+        String sql = "DELETE FROM pacjent WHERE id_pacjenta = ?";
+
+        try (PreparedStatement stmt = connection.prepareStatement(sql)) {
+            stmt.setInt(1, id);
+            int rowsAffected = stmt.executeUpdate();
+            return rowsAffected > 0;
+        } catch (SQLException e) {
+            System.out.println("Błąd usuwania pacjenta: " + e.getMessage());
+            return false;
+        }
     }
 }
