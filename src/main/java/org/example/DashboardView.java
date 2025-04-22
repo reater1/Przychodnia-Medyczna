@@ -1,7 +1,10 @@
 package org.example;
 
+import javafx.application.Platform;
+import javafx.event.ActionEvent;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.scene.Node;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
@@ -9,11 +12,16 @@ import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 import javafx.stage.Stage;
 
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.time.LocalDateTime;
 import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
 
 public class DashboardView {
+
+    private static Button patientsBtn;
 
     public static void show(Stage primaryStage, String username) {
         Label title = new Label("👩‍⚕️ Zalogowano jako, " + username + "!");
@@ -37,7 +45,7 @@ public class DashboardView {
 
         Button addPatientBtn = createMenuButton("➕ Dodaj pacjenta");
         Button scheduleVisitBtn = createMenuButton("📅 Umów wizytę");
-        Button patientsBtn = createMenuButton("👥 Pacjenci");
+        patientsBtn = createMenuButton("👥 Pacjenci");
 
         VBox sideMenu = new VBox(20, addPatientBtn, scheduleVisitBtn, patientsBtn);
         sideMenu.setPadding(new Insets(30));
@@ -189,15 +197,310 @@ public class DashboardView {
 
         scheduleVisitBtn.setOnAction(e -> {
             centerContent.getChildren().clear();
-            Label calendarLabel = new Label("📅 Umawianie wizyty (tutaj będzie kalendarz)");
-            calendarLabel.setFont(new Font("Segoe UI", 18));
-            centerContent.getChildren().add(calendarLabel);
+
+            // Tytuł sekcji
+            Label sectionTitle = new Label("📅 Umów wizytę");
+            sectionTitle.setFont(new Font("Segoe UI Semibold", 24));
+            sectionTitle.setTextFill(Color.web("#2C3E50"));
+
+            VBox mainContainer = new VBox(15);
+            mainContainer.setPadding(new Insets(20));
+            mainContainer.setAlignment(Pos.TOP_LEFT);
+
+            // Krok 1: Wybór lekarza
+            Label step1Label = new Label("1. Wybierz lekarza:");
+            step1Label.setFont(new Font("Segoe UI", 16));
+
+            ComboBox<Lekarz> lekarzComboBox = new ComboBox<>();
+            lekarzComboBox.setPrefWidth(350);
+            lekarzComboBox.setCellFactory(param -> new ListCell<>() {
+                @Override
+                protected void updateItem(Lekarz lekarz, boolean empty) {
+                    super.updateItem(lekarz, empty);
+                    setText(empty || lekarz == null ? null :
+                            lekarz.getImie() + " " + lekarz.getNazwisko() + " (" + lekarz.getSpecjalizacja() + ")");
+                }
+            });
+
+            // Załaduj listę lekarzy
+            LekarzDAO lekarzDAO = new LekarzDAO();
+            lekarzComboBox.getItems().addAll(lekarzDAO.getAllLekarze());
+
+            // Krok 2: Wybór terminu
+            Label step2Label = new Label("2. Wybierz datę i godzinę:");
+            step2Label.setFont(new Font("Segoe UI", 16));
+            step2Label.setVisible(false);
+
+            HBox dateTimeBox = new HBox(15);
+            dateTimeBox.setAlignment(Pos.CENTER_LEFT);
+
+            DatePicker datePicker = new DatePicker();
+            datePicker.setPrefWidth(200);
+            datePicker.setVisible(false);
+
+            // Przycisk znajdowania najbliższego wolnego terminu
+            Button findNextAvailableBtn = new Button("Znajdź najbliższy wolny termin");
+            findNextAvailableBtn.setStyle("-fx-background-color: #3498DB; -fx-text-fill: white;");
+            findNextAvailableBtn.setVisible(false);
+            findNextAvailableBtn.setTooltip(new Tooltip("System znajdzie najbliższy wolny termin dla wybranego lekarza"));
+
+            // Kontener dla godzin
+            GridPane hoursGrid = new GridPane();
+            hoursGrid.setHgap(8);
+            hoursGrid.setVgap(8);
+            hoursGrid.setVisible(false);
+
+            // Przechowuje wybraną godzinę
+            Button[] selectedHourBtn = {null};
+            LocalDateTime[] selectedDateTime = {null};
+
+            dateTimeBox.getChildren().addAll(datePicker, hoursGrid, findNextAvailableBtn);
+
+            // Krok 3: Wyszukiwanie pacjenta
+            Label step3Label = new Label("3. Wyszukaj pacjenta (możesz wpisać kilka parametrów oddzielonych spacją):");
+            step3Label.setFont(new Font("Segoe UI", 16));
+            step3Label.setVisible(false);
+
+            VBox patientBox = new VBox(10);
+            patientBox.setVisible(false);
+
+            // Wyszukiwarka pacjentów
+            TextField searchField = new TextField();
+            searchField.setPromptText("np. Jan Kowalski 850101 lub Warszawa");
+            searchField.setPrefWidth(350);
+
+            ListView<Pacjent> patientsList = new ListView<>();
+            patientsList.setPrefHeight(200);
+            patientsList.setCellFactory(param -> new ListCell<>() {
+                @Override
+                protected void updateItem(Pacjent pacjent, boolean empty) {
+                    super.updateItem(pacjent, empty);
+                    if (empty || pacjent == null) {
+                        setText(null);
+                    } else {
+                        setText(pacjent.getImie() + " " + pacjent.getNazwisko() +
+                                " | PESEL: " + pacjent.getPesel() +
+                                " | Tel: " + pacjent.getTelefon() +
+                                " | " + pacjent.getAdres());
+                    }
+                }
+            });
+
+            // Przycisk potwierdzenia
+            Button confirmBtn = new Button("Umów wizytę");
+            confirmBtn.setStyle("-fx-background-color: #27AE60; -fx-text-fill: white;");
+            confirmBtn.setVisible(false);
+
+            // Status
+            Label statusLabel = new Label();
+
+            // Obsługa wyboru lekarza
+            lekarzComboBox.setOnAction(event -> {
+                if (lekarzComboBox.getValue() != null) {
+                    step2Label.setVisible(true);
+                    datePicker.setVisible(true);
+                    findNextAvailableBtn.setVisible(true);
+
+                    // Załaduj pacjentów
+                    PacjentDAO pacjentDAO = new PacjentDAO();
+                    patientsList.getItems().setAll(pacjentDAO.getPacjenci());
+                }
+            });
+
+            // Obsługa przycisku znajdowania najbliższego terminu
+            findNextAvailableBtn.setOnAction(event -> {
+                Lekarz selectedDoctor = lekarzComboBox.getValue();
+                if (selectedDoctor == null) {
+                    new Alert(Alert.AlertType.WARNING, "Najpierw wybierz lekarza").showAndWait();
+                    return;
+                }
+
+                WizytaDAO wizytaDAO = new WizytaDAO();
+                LocalDateTime najblizszyWolny = wizytaDAO.znajdzNajblizszyWolnyTermin(
+                        selectedDoctor.getId(),
+                        LocalDateTime.now()
+                );
+
+                if (najblizszyWolny != null) {
+                    // Ustaw datę i godzinę
+                    datePicker.setValue(najblizszyWolny.toLocalDate());
+
+                    // Symuluj wybór daty, aby załadowały się godziny
+                    datePicker.fireEvent(new ActionEvent());
+
+                    // Znajdź i zaznacz odpowiedni przycisk z godziną
+                    Platform.runLater(() -> {
+                        for (Node node : hoursGrid.getChildren()) {
+                            if (node instanceof Button) {
+                                Button hourBtn = (Button) node;
+                                if (hourBtn.getText().equals(najblizszyWolny.toLocalTime().toString().substring(0, 5))) {
+                                    hourBtn.fire();
+                                    break;
+                                }
+                            }
+                        }
+                    });
+                } else {
+                    new Alert(Alert.AlertType.INFORMATION, "Nie znaleziono wolnego terminu").showAndWait();
+                }
+            });
+
+            // Filtrowanie pacjentów z wieloma parametrami
+            searchField.textProperty().addListener((obs, oldVal, newVal) -> {
+                String[] searchTerms = newVal.toLowerCase().split("\\s+");
+                List<Pacjent> filtered = new PacjentDAO().getPacjenci().stream()
+                        .filter(p -> {
+                            boolean matchesAll = true;
+                            for (String term : searchTerms) {
+                                if (!term.isEmpty()) {
+                                    matchesAll &= p.getImie().toLowerCase().contains(term) ||
+                                            p.getNazwisko().toLowerCase().contains(term) ||
+                                            p.getPesel().contains(term) ||
+                                            p.getTelefon().contains(term) ||
+                                            p.getAdres().toLowerCase().contains(term);
+                                }
+                            }
+                            return matchesAll;
+                        })
+                        .collect(Collectors.toList());
+                patientsList.getItems().setAll(filtered);
+            });
+
+            // Obsługa wyboru daty - sprawdza tylko terminy dla wybranego lekarza (po ID)
+            datePicker.setOnAction(event -> {
+                if (datePicker.getValue() != null && lekarzComboBox.getValue() != null) {
+                    LocalDate selectedDate = datePicker.getValue();
+                    LocalDate today = LocalDate.now();
+
+                    // Walidacja daty - nie może być w przeszłości
+                    if (selectedDate.isBefore(today)) {
+                        new Alert(Alert.AlertType.WARNING, "Nie można umówić wizyty na przeszłą datę!").showAndWait();
+                        datePicker.setValue(null);
+                        hoursGrid.setVisible(false);
+                        return;
+                    }
+
+                    hoursGrid.getChildren().clear();
+                    selectedHourBtn[0] = null;
+                    selectedDateTime[0] = null;
+
+                    Lekarz lekarz = lekarzComboBox.getValue();
+                    LocalDate date = datePicker.getValue();
+
+                    // Pobierz zajęte terminy tylko dla tego lekarza
+                    WizytaDAO wizytaDAO = new WizytaDAO();
+                    List<Wizyta> appointments = wizytaDAO.getWizytyLekarza(
+                            lekarz.getId(), // Filtruj po ID konkretnego lekarza
+                            date.atStartOfDay(),
+                            date.atTime(23, 59, 59)
+                    );
+
+                    // Generuj godziny wizyt (8:00-16:00 co 30 minut)
+                    int row = 0, col = 0;
+                    for (LocalTime time = LocalTime.of(8, 0); time.isBefore(LocalTime.of(16, 0)); time = time.plusMinutes(30)) {
+                        LocalDateTime dateTime = date.atTime(time);
+                        boolean isTaken = appointments.stream()
+                                .anyMatch(a -> a.getDataWizyty().equals(dateTime));
+
+                        Button hourBtn = new Button(time.toString());
+                        hourBtn.setPrefSize(80, 35);
+                        hourBtn.setDisable(isTaken);
+
+                        if (isTaken) {
+                            hourBtn.setStyle("-fx-background-color: #E74C3C; -fx-text-fill: white;");
+                            hourBtn.setTooltip(new Tooltip("Termin zajęty"));
+                        } else {
+                            hourBtn.setStyle("-fx-background-color: #2ECC71; -fx-text-fill: white;");
+
+                            hourBtn.setOnAction(ev -> {
+                                if (selectedHourBtn[0] != null) {
+                                    selectedHourBtn[0].setStyle("-fx-background-color: #2ECC71; -fx-text-fill: white;");
+                                }
+                                hourBtn.setStyle("-fx-background-color: #3498DB; -fx-text-fill: white; -fx-font-weight: bold;");
+                                selectedHourBtn[0] = hourBtn;
+                                selectedDateTime[0] = dateTime;
+
+                                // Pokaż krok 3
+                                step3Label.setVisible(true);
+                                patientBox.setVisible(true);
+                                confirmBtn.setVisible(patientsList.getSelectionModel().getSelectedItem() != null);
+                            });
+                        }
+
+                        hoursGrid.add(hourBtn, col++, row);
+                        if (col > 3) { col = 0; row++; }
+                    }
+
+                    hoursGrid.setVisible(true);
+                }
+            });
+
+            // Obsługa wyboru pacjenta
+            patientsList.getSelectionModel().selectedItemProperty().addListener((obs, oldVal, newVal) -> {
+                confirmBtn.setVisible(newVal != null && selectedDateTime[0] != null);
+            });
+
+            // Obsługa potwierdzenia wizyty
+            confirmBtn.setOnAction(event -> {
+                Pacjent selectedPatient = patientsList.getSelectionModel().getSelectedItem();
+                Lekarz selectedDoctor = lekarzComboBox.getValue();
+
+                if (selectedPatient == null || selectedDoctor == null || selectedDateTime[0] == null) {
+                    statusLabel.setText("Wypełnij wszystkie pola!");
+                    statusLabel.setTextFill(Color.RED);
+                    return;
+                }
+
+                Wizyta wizyta = new Wizyta(0, selectedPatient.getId(), selectedDoctor.getId(), selectedDateTime[0]);
+                WizytaDAO wizytaDAO = new WizytaDAO();
+
+                if (wizytaDAO.dodajWizyte(wizyta)) {
+                    statusLabel.setText("Wizyta umówiona!\n" +
+                            "Lekarz: " + selectedDoctor.getImie() + " " + selectedDoctor.getNazwisko() + "\n" +
+                            "Pacjent: " + selectedPatient.getImie() + " " + selectedPatient.getNazwisko() + "\n" +
+                            "Termin: " + selectedDateTime[0].toLocalDate() + " " + selectedDateTime[0].toLocalTime());
+                    statusLabel.setTextFill(Color.GREEN);
+
+                    // Reset formularza
+                    lekarzComboBox.getSelectionModel().clearSelection();
+                    datePicker.setValue(null);
+                    patientsList.getSelectionModel().clearSelection();
+                    searchField.clear();
+                    hoursGrid.getChildren().clear();
+
+                    step2Label.setVisible(false);
+                    step3Label.setVisible(false);
+                    datePicker.setVisible(false);
+                    hoursGrid.setVisible(false);
+                    patientBox.setVisible(false);
+                    confirmBtn.setVisible(false);
+                    findNextAvailableBtn.setVisible(false);
+                } else {
+                    statusLabel.setText("Błąd podczas umawiania wizyty!");
+                    statusLabel.setTextFill(Color.RED);
+                }
+            });
+
+            // Składanie interfejsu
+            patientBox.getChildren().addAll(searchField, patientsList);
+            mainContainer.getChildren().addAll(
+                    sectionTitle,
+                    step1Label,
+                    lekarzComboBox,
+                    step2Label,
+                    dateTimeBox,
+                    step3Label,
+                    patientBox,
+                    confirmBtn,
+                    statusLabel
+            );
+            centerContent.getChildren().add(mainContainer);
         });
 
         patientsBtn.setOnAction(e -> {
             centerContent.getChildren().clear();
 
-            //  pole tekstowe do wyszukiwania
+            // Pole tekstowe do wyszukiwania
             TextField searchField = new TextField();
             searchField.setPromptText("Wyszukaj pacjenta po imieniu, nazwisku, adresie, PESEL...");
             searchField.setPrefWidth(300);
@@ -206,18 +509,15 @@ public class DashboardView {
             PacjentDAO pacjentDAO = new PacjentDAO();
             List<Pacjent> pacjenci = pacjentDAO.getPacjenci();
 
-
             VBox listContainer = new VBox(10);
             listContainer.setPadding(new Insets(20));
 
             // Funkcja do filtrowania pacjentów
             searchField.textProperty().addListener((observable, oldValue, newValue) -> {
-                listContainer.getChildren().clear(); // Czyścimy listę przed ponownym wypełnieniem
-
+                listContainer.getChildren().clear();
 
                 String[] queryParts = newValue.toLowerCase().split("\\s+");
 
-                // Filtrowanie pacjentów
                 List<Pacjent> filteredPacjenci = pacjenci.stream()
                         .filter(p -> {
                             boolean matches = true;
@@ -248,6 +548,12 @@ public class DashboardView {
 
                     Button edytujBtn = new Button("Edytuj");
                     Button usunBtn = new Button("Usuń");
+                    Button wizytyBtn = new Button("Pokaż wizyty");
+
+                    // Stylowanie przycisków
+                    edytujBtn.setStyle("-fx-background-color: #2980B9; -fx-text-fill: white;");
+                    usunBtn.setStyle("-fx-background-color: #E74C3C; -fx-text-fill: white;");
+                    wizytyBtn.setStyle("-fx-background-color: #27AE60; -fx-text-fill: white;");
 
                     edytujBtn.setOnAction(ev -> {
                         pokazFormularzEdycji(centerContent, pacjent);
@@ -262,35 +568,98 @@ public class DashboardView {
                         }
                     });
 
-                    HBox btns = new HBox(10, edytujBtn, usunBtn);
+                    wizytyBtn.setOnAction(ev -> {
+                        pokazWizytyPacjenta(centerContent, pacjent);
+                    });
+
+                    HBox btns = new HBox(10, edytujBtn, usunBtn, wizytyBtn);
                     pacjentBox.getChildren().addAll(infoLabel, btns);
                     listContainer.getChildren().add(pacjentBox);
                 }
             });
 
-
             ScrollPane scrollPane = new ScrollPane(listContainer);
             scrollPane.setFitToWidth(true);
 
-
             VBox mainContainer = new VBox(10, searchField, scrollPane);
-
-
             centerContent.getChildren().add(mainContainer);
         });
-
-
-
-
-
-
-
-
 
         logoutBtn.setOnAction(e -> {
             primaryStage.setMaximized(false);
             LoginView.show(primaryStage);
         });
+    }
+
+    private static void pokazWizytyPacjenta(StackPane centerContent, Pacjent pacjent) {
+        centerContent.getChildren().clear();
+
+        Label title = new Label("📅 Wizyty pacjenta: " + pacjent.getImie() + " " + pacjent.getNazwisko());
+        title.setFont(new Font("Segoe UI Semibold", 24));
+        title.setTextFill(Color.web("#2C3E50"));
+
+        // Pobierz wizyty pacjenta z bazy danych
+        WizytaDAO wizytaDAO = new WizytaDAO();
+        List<Wizyta> wizyty = wizytaDAO.getWizytyPacjenta(pacjent.getId());
+
+        // Pobierz listę lekarzy do mapowania ID na dane
+        LekarzDAO lekarzDAO = new LekarzDAO();
+        List<Lekarz> lekarze = lekarzDAO.getAllLekarze();
+
+        VBox visitsContainer = new VBox(10);
+        visitsContainer.setPadding(new Insets(20));
+
+        if (wizyty.isEmpty()) {
+            Label noVisitsLabel = new Label("Brak wizyt dla tego pacjenta");
+            noVisitsLabel.setFont(new Font("Segoe UI", 16));
+            visitsContainer.getChildren().add(noVisitsLabel);
+        } else {
+            for (Wizyta wizyta : wizyty) {
+                HBox visitBox = new HBox(10);
+                visitBox.setStyle("-fx-border-color: #ddd; -fx-border-radius: 5; -fx-padding: 10;");
+                visitBox.setAlignment(Pos.CENTER_LEFT);
+
+                // Znajdź lekarza dla tej wizyty
+                String lekarzInfo = lekarze.stream()
+                        .filter(l -> l.getId() == wizyta.getIdLekarza())
+                        .findFirst()
+                        .map(l -> l.getImie() + " " + l.getNazwisko() + " (" + l.getSpecjalizacja() + ")")
+                        .orElse("Nieznany lekarz");
+
+                Label visitInfo = new Label(
+                        "Data: " + wizyta.getDataWizyty().toLocalDate() + " " +
+                                wizyta.getDataWizyty().toLocalTime() + "\n" +
+                                "Lekarz: " + lekarzInfo
+                );
+                visitInfo.setFont(new Font("Segoe UI", 14));
+
+                Button deleteBtn = new Button("Usuń");
+                deleteBtn.setStyle("-fx-background-color: #E74C3C; -fx-text-fill: white;");
+
+                deleteBtn.setOnAction(e -> {
+                    boolean success = wizytaDAO.usunWizyte(wizyta.getId());
+                    if (success) {
+                        pokazWizytyPacjenta(centerContent, pacjent); // Odśwież widok
+                    } else {
+                        new Alert(Alert.AlertType.ERROR, "Nie udało się usunąć wizyty").showAndWait();
+                    }
+                });
+
+                visitBox.getChildren().addAll(visitInfo, new Region(), deleteBtn);
+                HBox.setHgrow(visitBox.getChildren().get(1), Priority.ALWAYS);
+                visitsContainer.getChildren().add(visitBox);
+            }
+        }
+
+        Button backBtn = new Button("Powrót");
+        backBtn.setStyle("-fx-background-color: #3498DB; -fx-text-fill: white;");
+        backBtn.setOnAction(e -> {
+            patientsBtn.fire(); // Odśwież widok listy pacjentów
+        });
+
+        VBox mainContainer = new VBox(15, title, visitsContainer, backBtn);
+        mainContainer.setPadding(new Insets(20));
+        centerContent.getChildren().add(mainContainer);
     }
 
     private static void stylPole(TextField field) {
@@ -329,6 +698,7 @@ public class DashboardView {
         """));
         return button;
     }
+
     private static void pokazFormularzEdycji(StackPane centerContent, Pacjent pacjent) {
         centerContent.getChildren().clear();
 
@@ -369,14 +739,12 @@ public class DashboardView {
         Button saveBtn = new Button("💾 Zapisz zmiany");
         saveBtn.setFont(new Font("Segoe UI", 16));
         saveBtn.setStyle("""
-    -fx-background-color: #2980B9;
-    -fx-text-fill: white;
-    -fx-padding: 10 20;
-    -fx-background-radius: 8;
-    -fx-cursor: hand;
-    """);
-
-
+                -fx-background-color: #2980B9;
+                -fx-text-fill: white;
+                -fx-padding: 10 20;
+                -fx-background-radius: 8;
+                -fx-cursor: hand;
+        """);
 
         Label status = new Label();
 
@@ -406,12 +774,8 @@ public class DashboardView {
             }
         });
 
-
-
-
         VBox layout = new VBox(20, formTitle, formGrid, saveBtn, status);
         layout.setPadding(new Insets(40));
         centerContent.getChildren().add(layout);
     }
-
 }
