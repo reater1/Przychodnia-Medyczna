@@ -380,6 +380,28 @@ public class DashboardView {
                         return;
                     }
 
+                    // Sprawdź czy lekarz pracuje w wybranym dniu
+                    HarmonogramDAO harmonogramDAO = new HarmonogramDAO();
+                    if (!harmonogramDAO.czyLekarzPracuje(lekarzComboBox.getValue().getId(), selectedDate)) {
+                        new Alert(Alert.AlertType.WARNING, "Lekarz nie przyjmuje w wybranym dniu").showAndWait();
+                        datePicker.setValue(null);
+                        hoursGrid.setVisible(false);
+                        return;
+                    }
+
+                    // Pobierz godziny pracy lekarza
+                    LocalTime[] godzinyPracy = harmonogramDAO.getGodzinyPracy(
+                            lekarzComboBox.getValue().getId(),
+                            selectedDate
+                    );
+
+                    if (godzinyPracy == null) {
+                        new Alert(Alert.AlertType.WARNING, "Brak danych o godzinach pracy lekarza").showAndWait();
+                        datePicker.setValue(null);
+                        hoursGrid.setVisible(false);
+                        return;
+                    }
+
                     hoursGrid.getChildren().clear();
                     selectedHourBtn[0] = null;
                     selectedDateTime[0] = null;
@@ -390,14 +412,17 @@ public class DashboardView {
                     // Pobierz zajęte terminy tylko dla tego lekarza
                     WizytaDAO wizytaDAO = new WizytaDAO();
                     List<Wizyta> appointments = wizytaDAO.getWizytyLekarza(
-                            lekarz.getId(), // Filtruj po ID konkretnego lekarza
+                            lekarz.getId(),
                             date.atStartOfDay(),
                             date.atTime(23, 59, 59)
                     );
 
-                    // Generuj godziny wizyt (8:00-16:00 co 30 minut)
+                    // Generuj godziny wizyt zgodnie z harmonogramem pracy lekarza
                     int row = 0, col = 0;
-                    for (LocalTime time = LocalTime.of(8, 0); time.isBefore(LocalTime.of(16, 0)); time = time.plusMinutes(30)) {
+                    for (LocalTime time = godzinyPracy[0];
+                         time.isBefore(godzinyPracy[1]);
+                         time = time.plusMinutes(30)) {
+
                         LocalDateTime dateTime = date.atTime(time);
                         boolean isTaken = appointments.stream()
                                 .anyMatch(a -> a.getDataWizyty().equals(dateTime));

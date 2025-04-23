@@ -66,7 +66,9 @@ public class LoginView {
 
                 switch (rola) {
                     case "Lekarz":
-                        LekarzDashboardView.show(primaryStage, email);
+                        LekarzDAO lekarzDAO = new LekarzDAO();
+                        int idLekarza = lekarzDAO.getLekarzIdByEmail(email);
+                        new LekarzDashboardView().show(primaryStage, email, idLekarza);
                         break;
                     case "Administrator":
                         AdminDashboardView.show(primaryStage, email);

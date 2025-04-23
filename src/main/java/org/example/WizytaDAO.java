@@ -91,46 +91,55 @@ public class WizytaDAO {
     }
 
     public LocalDateTime znajdzNajblizszyWolnyTermin(int idLekarza, LocalDateTime odKiedy) {
-        // Standardowe godziny pracy (8:00-16:00)
-        LocalTime startTime = LocalTime.of(8, 0);
-        LocalTime endTime = LocalTime.of(16, 0);
+        HarmonogramDAO harmonogramDAO = new HarmonogramDAO();
 
         // Jeśli podana data jest w przeszłości, zaczynamy od teraz
         if (odKiedy.isBefore(LocalDateTime.now())) {
             odKiedy = LocalDateTime.now();
         }
 
-        // Sprawdź czy obecna godzina jest w godzinach pracy
-        if (odKiedy.toLocalTime().isBefore(startTime)) {
-            odKiedy = odKiedy.toLocalDate().atTime(startTime);
-        } else if (odKiedy.toLocalTime().isAfter(endTime)) {
-            odKiedy = odKiedy.toLocalDate().plusDays(1).atTime(startTime);
-        }
-
-        // Zaokrąglij do najbliższej pełnej pół godziny
-        int minute = odKiedy.getMinute();
-        if (minute < 30 && minute > 0) {
-            odKiedy = odKiedy.withMinute(30).withSecond(0).withNano(0);
-        } else if (minute > 30) {
-            odKiedy = odKiedy.plusHours(1).withMinute(0).withSecond(0).withNano(0);
-        }
-
-        LocalDateTime sprawdzanaData = odKiedy;
-
-        // Sprawdź najbliższe 30 dni
+        // Sprawdźmy najbliższe 30 dni
         for (int i = 0; i < 30; i++) {
-            // Pobierz wszystkie wizyty lekarza w danym dniu
-            LocalDateTime startDate = sprawdzanaData.toLocalDate().atStartOfDay();
-            LocalDateTime endDate = sprawdzanaData.toLocalDate().atTime(23, 59, 59);
+            LocalDate sprawdzanaData = odKiedy.toLocalDate().plusDays(i);
 
+            // Sprawdź czy lekarz pracuje w tym dniu
+            if (!harmonogramDAO.czyLekarzPracuje(idLekarza, sprawdzanaData)) {
+                continue;
+            }
+
+            // Pobierz godziny pracy lekarza w tym dniu
+            LocalTime[] godzinyPracy = harmonogramDAO.getGodzinyPracy(idLekarza, sprawdzanaData);
+            if (godzinyPracy == null) {
+                continue;
+            }
+
+            LocalTime startTime = godzinyPracy[0];
+            LocalTime endTime = godzinyPracy[1];
+
+            // Jeśli to pierwszy dzień, zaczynamy od aktualnej godziny lub godziny rozpoczęcia pracy
+            LocalTime startTimeForDay = (sprawdzanaData.equals(odKiedy.toLocalDate()))
+                    ? odKiedy.toLocalTime().isAfter(startTime) ? odKiedy.toLocalTime() : startTime
+                    : startTime;
+
+            // Zaokrąglij do najbliższej pełnej pół godziny
+            int minute = startTimeForDay.getMinute();
+            if (minute < 30 && minute > 0) {
+                startTimeForDay = startTimeForDay.withMinute(30).withSecond(0).withNano(0);
+            } else if (minute > 30) {
+                startTimeForDay = startTimeForDay.plusHours(1).withMinute(0).withSecond(0).withNano(0);
+            }
+
+            // Pobierz wszystkie wizyty lekarza w danym dniu
+            LocalDateTime startDate = sprawdzanaData.atStartOfDay();
+            LocalDateTime endDate = sprawdzanaData.atTime(23, 59, 59);
             List<Wizyta> wizyty = getWizytyLekarza(idLekarza, startDate, endDate);
 
-            // Generuj możliwe terminy w danym dniu
-            for (LocalTime time = sprawdzanaData.toLocalTime();
+            // Sprawdź każdą możliwą godzinę wizyty
+            for (LocalTime time = startTimeForDay;
                  time.isBefore(endTime);
                  time = time.plusMinutes(30)) {
 
-                LocalDateTime potencjalnyTermin = sprawdzanaData.toLocalDate().atTime(time);
+                LocalDateTime potencjalnyTermin = sprawdzanaData.atTime(time);
 
                 // Pomijaj terminy w przeszłości
                 if (potencjalnyTermin.isBefore(LocalDateTime.now())) {
@@ -145,9 +154,6 @@ public class WizytaDAO {
                     return potencjalnyTermin;
                 }
             }
-
-            // Przejdź do następnego dnia
-            sprawdzanaData = sprawdzanaData.toLocalDate().plusDays(1).atTime(startTime);
         }
 
         return null; // Nie znaleziono wolnego terminu w ciągu 30 dni

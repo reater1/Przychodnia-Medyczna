@@ -33,4 +33,19 @@ public class LekarzDAO {
         }
         return lekarze;
     }
+    public int getLekarzIdByEmail(String email) {
+        String query = "SELECT l.id_lekarza FROM Lekarz l JOIN Uzytkownik u ON l.id_uzytkownika = u.id_uzytkownika WHERE u.email = ?";
+
+        try (PreparedStatement pstmt = connection.prepareStatement(query)) {
+            pstmt.setString(1, email);
+            ResultSet rs = pstmt.executeQuery();
+
+            if (rs.next()) {
+                return rs.getInt("id_lekarza");
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return -1; // lub rzuć wyjątek jeśli nie znajdzie lekarza
+    }
 }
