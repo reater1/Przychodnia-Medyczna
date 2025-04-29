@@ -174,4 +174,30 @@ public class WizytaDAO {
             return true; // Zakładamy że termin jest zajęty jeśli wystąpił błąd
         }
     }
+    public List<Wizyta> getWizytyDlaLekarzaWidok(int idLekarza) {
+        List<Wizyta> wizyty = new ArrayList<>();
+        String query = "SELECT w.*, p.imie, p.nazwisko FROM Wizyta w " +
+                "JOIN Pacjent p ON w.id_pacjenta = p.id_pacjenta " +
+                "WHERE w.id_lekarza = ? AND w.data_wizyty >= NOW() " +
+                "ORDER BY w.data_wizyty ASC";
+
+        try (PreparedStatement pstmt = connection.prepareStatement(query)) {
+            pstmt.setInt(1, idLekarza);
+            ResultSet rs = pstmt.executeQuery();
+
+            while (rs.next()) {
+                Wizyta wizyta = new Wizyta(
+                        rs.getInt("id_wizyty"),
+                        rs.getInt("id_pacjenta"),
+                        rs.getInt("id_lekarza"),
+                        rs.getTimestamp("data_wizyty").toLocalDateTime()
+                );
+                wizyta.setPacjentImieNazwisko(rs.getString("imie") + " " + rs.getString("nazwisko"));
+                wizyty.add(wizyta);
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return wizyty;
+    }
 }

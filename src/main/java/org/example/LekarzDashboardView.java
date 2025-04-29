@@ -1,136 +1,225 @@
 package org.example;
 
+import javafx.application.Platform;
+import javafx.beans.property.SimpleStringProperty;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
+import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 import javafx.stage.Stage;
+
 import java.time.LocalDate;
-import java.sql.Date;
-import java.time.LocalTime;
 import java.util.List;
+import java.util.stream.IntStream;
+import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
 
 public class LekarzDashboardView {
 
     private int idLekarza;
+    private TableView<Harmonogram> harmonogramTable;
+    private TableView<Wizyta> wizytaTable;
 
     public void show(Stage primaryStage, String email, int idLekarza) {
         this.idLekarza = idLekarza;
-        primaryStage.setTitle("Panel Lekarza");
 
-        // Górny panel powitalny z przyciskiem wylogowania
-        Label greetingLabel = new Label("Witaj, doktorze!");
-        greetingLabel.setFont(new Font("Arial", 18));
+        Label title = new Label("Panel Lekarza – " + email);
+        title.setFont(new Font("Segoe UI Semibold", 22));
+        title.setTextFill(Color.WHITE);
 
-        Label emailLabel = new Label("Zalogowany jako: " + email);
-        emailLabel.setFont(new Font("Arial", 14));
-        emailLabel.setStyle("-fx-text-fill: gray;");
-
-        VBox textBox = new VBox(5, greetingLabel, emailLabel);
-
-        Button logoutButton = new Button("Wyloguj się");
-        logoutButton.setOnAction(e -> {
+        Button logoutBtn = new Button("🚪 Wyloguj się");
+        logoutBtn.setFont(new Font("Segoe UI", 14));
+        logoutBtn.setStyle("""
+                -fx-background-color: #e74c3c;
+                -fx-text-fill: white;
+                -fx-background-radius: 8;
+        """);
+        logoutBtn.setOnAction(e -> {
+            primaryStage.setMaximized(false);
             LoginView.show(primaryStage);
         });
 
-        Region spacer = new Region();
-        HBox.setHgrow(spacer, Priority.ALWAYS);
-
-        HBox topBar = new HBox(10, textBox, spacer, logoutButton);
-        topBar.setPadding(new Insets(15, 15, 0, 15));
+        HBox topBar = new HBox(20, title, logoutBtn);
+        topBar.setPadding(new Insets(20));
         topBar.setAlignment(Pos.CENTER_LEFT);
+        topBar.setStyle("-fx-background-color: #2c3e50;");
 
-        // Zakładki
-        TabPane tabPane = new TabPane();
+        VBox sideMenu = new VBox(15);
+        sideMenu.setPadding(new Insets(20));
+        sideMenu.setStyle("-fx-background-color: #34495e;");
+        sideMenu.setPrefWidth(200);
 
-        Tab visitsTab = new Tab("Moje wizyty", createVisitsTab());
-        visitsTab.setClosable(false);
+        Button wizytyBtn = new Button("📋 Wizyty");
+        Button harmonogramBtn = new Button("📅 Harmonogram");
+        Button pacjenciBtn = new Button("👤 Pacjenci");
 
-        Tab patientsTab = new Tab("Pacjenci", createPatientsTab());
-        patientsTab.setClosable(false);
+        for (Button btn : new Button[]{wizytyBtn, harmonogramBtn, pacjenciBtn}) {
+            btn.setMaxWidth(Double.MAX_VALUE);
+            btn.setFont(new Font("Segoe UI", 16));
+            btn.setStyle("-fx-background-color: #5dade2; -fx-text-fill: white;");
+        }
 
-        Tab scheduleTab = new Tab("Harmonogram", createScheduleTab());
-        scheduleTab.setClosable(false);
+        sideMenu.getChildren().addAll(wizytyBtn, harmonogramBtn, pacjenciBtn);
 
-        Tab messagesTab = new Tab("Wiadomości", createMessagesTab());
-        messagesTab.setClosable(false);
+        StackPane contentArea = new StackPane();
 
-        Tab statsTab = new Tab("Statystyki", createStatsTab());
-        statsTab.setClosable(false);
+        VBox wizytyPane = createWizytyTab();
+        VBox harmonogramPane = createHarmonogramTab();
+        VBox pacjenciPane = createPacjenciTab();
 
-        tabPane.getTabs().addAll(visitsTab, patientsTab, scheduleTab, messagesTab, statsTab);
+        contentArea.getChildren().addAll(wizytyPane, harmonogramPane, pacjenciPane);
+        wizytyPane.setVisible(true);
+        harmonogramPane.setVisible(false);
+        pacjenciPane.setVisible(false);
 
-        VBox mainLayout = new VBox(10, topBar, tabPane);
-        mainLayout.setPadding(new Insets(10));
+        wizytyBtn.setOnAction(e -> {
+            wizytyPane.setVisible(true);
+            harmonogramPane.setVisible(false);
+            pacjenciPane.setVisible(false);
+            loadWizyty();
+        });
+        harmonogramBtn.setOnAction(e -> {
+            wizytyPane.setVisible(false);
+            harmonogramPane.setVisible(true);
+            pacjenciPane.setVisible(false);
+            loadHarmonogram();
+        });
+        pacjenciBtn.setOnAction(e -> {
+            wizytyPane.setVisible(false);
+            harmonogramPane.setVisible(false);
+            pacjenciPane.setVisible(true);
+        });
 
-        Scene scene = new Scene(mainLayout, 1000, 650);
+        BorderPane root = new BorderPane();
+        root.setTop(topBar);
+        root.setLeft(sideMenu);
+        root.setCenter(contentArea);
+
+        Scene scene = new Scene(root, 1000, 600);
         primaryStage.setScene(scene);
+        primaryStage.setMaximized(true);
+        primaryStage.setTitle("Panel Lekarza");
         primaryStage.show();
+        loadWizyty();
     }
 
-    private VBox createVisitsTab() {
-        VBox layout = new VBox(15);
-        layout.setPadding(new Insets(20));
+    private VBox createWizytyTab() {
+        Label label = new Label("Wizyty przypisane do Ciebie");
+        label.setFont(new Font("Segoe UI", 16));
+        label.setStyle("-fx-text-fill: #2c3e50;");
 
-        Label title = new Label("Lista zaplanowanych wizyt");
-        title.setFont(new Font("Arial", 20));
+        wizytaTable = new TableView<>();
+        wizytaTable.setStyle("-fx-background-color: white; -fx-border-color: #bdc3c7;");
 
-        TableView<String> visitsTable = new TableView<>();
-        visitsTable.setPrefHeight(400);
-        visitsTable.setPlaceholder(new Label("Brak zaplanowanych wizyt."));
+        // Kolumna z datą
+        TableColumn<Wizyta, String> dataCol = new TableColumn<>("Data");
+        dataCol.setCellValueFactory(w -> new SimpleStringProperty(
+                w.getValue().getDataWizyty().toLocalDate().toString()
+        ));
+        dataCol.setPrefWidth(150);
 
-        Button viewBtn = new Button("Szczegóły");
-        Button cancelBtn = new Button("Anuluj wizytę");
+        // Kolumna z godziną
+        TableColumn<Wizyta, String> godzinaCol = new TableColumn<>("Godzina");
+        godzinaCol.setCellValueFactory(w -> new SimpleStringProperty(
+                w.getValue().getDataWizyty().toLocalTime().format(java.time.format.DateTimeFormatter.ofPattern("HH:mm"))
+        ));
+        godzinaCol.setPrefWidth(100);
 
-        HBox buttons = new HBox(10, viewBtn, cancelBtn);
+        // Kolumna z pacjentem
+        TableColumn<Wizyta, String> pacjentCol = new TableColumn<>("Pacjent");
+        pacjentCol.setCellValueFactory(w -> new SimpleStringProperty(
+                w.getValue().getPacjentImieNazwisko()
+        ));
+        pacjentCol.setPrefWidth(200);
+
+        // Kolumna z notatkami
+        TableColumn<Wizyta, String> notatkiCol = new TableColumn<>("Notatki");
+        notatkiCol.setCellValueFactory(w -> new SimpleStringProperty(
+                w.getValue().getNotatki() != null ? w.getValue().getNotatki() : ""
+        ));
+
+        wizytaTable.getColumns().addAll(dataCol, godzinaCol, pacjentCol, notatkiCol);
+
+        // Przyciski
+        Button refreshBtn = new Button("Odśwież");
+        refreshBtn.setStyle("-fx-background-color: #3498db; -fx-text-fill: white;");
+        refreshBtn.setOnAction(e -> loadWizyty());
+
+        Button detailsBtn = new Button("Szczegóły");
+        detailsBtn.setStyle("-fx-background-color: #2ecc71; -fx-text-fill: white;");
+        detailsBtn.setOnAction(e -> showWizytaDetails());
+
+        HBox buttons = new HBox(10, refreshBtn, detailsBtn);
         buttons.setAlignment(Pos.CENTER);
 
-        layout.getChildren().addAll(title, visitsTable, buttons);
-        return layout;
+        VBox vbox = new VBox(10, label, wizytaTable, buttons);
+        vbox.setPadding(new Insets(20));
+        vbox.setStyle("-fx-background-color: #ecf0f1;");
+        return vbox;
     }
 
-    private VBox createPatientsTab() {
-        VBox layout = new VBox(15);
-        layout.setPadding(new Insets(20));
+    private void showWizytaDetails() {
+        Wizyta selected = wizytaTable.getSelectionModel().getSelectedItem();
+        if (selected == null) {
+            Alert alert = new Alert(Alert.AlertType.WARNING);
+            alert.setTitle("Błąd");
+            alert.setHeaderText(null);
+            alert.setContentText("Wybierz wizytę z listy");
+            alert.showAndWait();
+            return;
+        }
 
-        Label title = new Label("Lista pacjentów");
-        title.setFont(new Font("Arial", 20));
+        PacjentDAO pacjentDAO = new PacjentDAO();
+        Pacjent pacjent = pacjentDAO.getPacjentById(selected.getIdPacjenta());
 
-        TableView<String> patientsTable = new TableView<>();
-        patientsTable.setPrefHeight(400);
-        patientsTable.setPlaceholder(new Label("Brak przypisanych pacjentów."));
+        Alert alert = new Alert(Alert.AlertType.INFORMATION);
+        alert.setTitle("Szczegóły wizyty");
+        alert.setHeaderText("Informacje o wizycie");
 
-        Button viewHistoryBtn = new Button("Historia leczenia");
-        Button contactBtn = new Button("Skontaktuj się");
+        String content = "Pacjent: " + pacjent.getImie() + " " + pacjent.getNazwisko() + "\n" +
+                "PESEL: " + pacjent.getPesel() + "\n" +
+                "Telefon: " + pacjent.getTelefon() + "\n\n" +
+                "Data wizyty: " + selected.getDataWizyty().toLocalDate() + "\n" +
+                "Godzina: " + selected.getDataWizyty().toLocalTime().format(java.time.format.DateTimeFormatter.ofPattern("HH:mm"));
 
-        HBox buttons = new HBox(10, viewHistoryBtn, contactBtn);
-        buttons.setAlignment(Pos.CENTER);
+        if (selected.getNotatki() != null && !selected.getNotatki().isEmpty()) {
+            content += "\n\nNotatki:\n" + selected.getNotatki();
+        }
 
-        layout.getChildren().addAll(title, patientsTable, buttons);
-        return layout;
+        alert.setContentText(content);
+        alert.showAndWait();
     }
 
-    private VBox createScheduleTab() {
-        VBox layout = new VBox(15);
-        layout.setPadding(new Insets(20));
 
-        Label title = new Label("Ustaw swój harmonogram pracy");
-        title.setFont(new Font("Arial", 20));
+    private void loadWizyty() {
+        WizytaDAO dao = new WizytaDAO();
+        List<Wizyta> wizyty = dao.getWizytyDlaLekarzaWidok(idLekarza);
+        wizytaTable.setItems(FXCollections.observableArrayList(wizyty));
+    }
 
-        // Kalendarz do wyboru dni
+    private VBox createHarmonogramTab() {
+        Label label = new Label("Harmonogram pracy");
+        label.setFont(new Font("Segoe UI", 16));
+        label.setStyle("-fx-text-fill: #2c3e50;");
+
+        // Formularz dodawania nowego harmonogramu
         DatePicker datePicker = new DatePicker();
+        datePicker.setPrefWidth(150);
+
+        // Dodaj walidację dla przeszłych dat
         datePicker.setDayCellFactory(picker -> new DateCell() {
             @Override
-            public void updateItem(LocalDate date, boolean empty) {
-                super.updateItem(date, empty);
-                // Możesz dodać specjalne style dla dni, w których lekarz pracuje
+            public void updateItem(LocalDate item, boolean empty) {
+                super.updateItem(item, empty);
+                setDisable(empty || item.isBefore(LocalDate.now())); // Ustawić przeszłe daty jako niedostępne
             }
         });
 
-        // Godziny pracy
-        Label hoursLabel = new Label("Godziny pracy:");
         Spinner<Integer> startHourSpinner = new Spinner<>(6, 22, 8);
         Spinner<Integer> startMinuteSpinner = new Spinner<>(0, 59, 0);
         Spinner<Integer> endHourSpinner = new Spinner<>(6, 22, 16);
@@ -143,110 +232,116 @@ public class LekarzDashboardView {
         );
         hoursBox.setAlignment(Pos.CENTER);
 
-        // Przycisk dodania dnia pracy
-        Button addDayBtn = new Button("Dodaj dzień pracy");
-        addDayBtn.setOnAction(e -> {
-            LocalDate selectedDate = datePicker.getValue();
-            if (selectedDate != null) {
+        Button addButton = new Button("Dodaj dzień pracy");
+        addButton.setStyle("-fx-background-color: #2ecc71; -fx-text-fill: white;");
+        addButton.setOnAction(e -> {
+            LocalDate date = datePicker.getValue();
+            if (date != null) {
                 LocalTime startTime = LocalTime.of(startHourSpinner.getValue(), startMinuteSpinner.getValue());
                 LocalTime endTime = LocalTime.of(endHourSpinner.getValue(), endMinuteSpinner.getValue());
 
-                HarmonogramDAO dao = new HarmonogramDAO();
-                boolean success = dao.dodajHarmonogram(idLekarza, selectedDate, startTime, endTime);
-
-                if (success) {
-                    new Alert(Alert.AlertType.INFORMATION, "Dodano dzień pracy do harmonogramu").showAndWait();
+                if (endTime.isAfter(startTime)) {
+                    HarmonogramDAO dao = new HarmonogramDAO();
+                    if (dao.dodajHarmonogram(idLekarza, date, startTime, endTime)) {
+                        loadHarmonogram();
+                        showAlert("Sukces", "Dodano dzień pracy do harmonogramu", Alert.AlertType.INFORMATION);
+                    } else {
+                        showAlert("Błąd", "Nie udało się dodać dnia pracy", Alert.AlertType.ERROR);
+                    }
                 } else {
-                    new Alert(Alert.AlertType.ERROR, "Nie udało się dodać dnia pracy").showAndWait();
+                    showAlert("Błąd", "Godzina końca musi być późniejsza niż godzina startu", Alert.AlertType.ERROR);
                 }
             } else {
-                new Alert(Alert.AlertType.WARNING, "Wybierz datę").showAndWait();
+                showAlert("Błąd", "Wybierz datę", Alert.AlertType.ERROR);
             }
         });
 
-        // Przycisk usunięcia dnia pracy
-        Button removeDayBtn = new Button("Usuń dzień pracy");
-        removeDayBtn.setOnAction(e -> {
-            LocalDate selectedDate = datePicker.getValue();
-            if (selectedDate != null) {
+        Button removeButton = new Button("Usuń wybrany dzień");
+        removeButton.setStyle("-fx-background-color: #e74c3c; -fx-text-fill: white;");
+        removeButton.setOnAction(e -> {
+            Harmonogram selected = harmonogramTable.getSelectionModel().getSelectedItem();
+            if (selected != null) {
                 HarmonogramDAO dao = new HarmonogramDAO();
-                boolean success = dao.usunHarmonogram(idLekarza, selectedDate);
-
-                if (success) {
-                    new Alert(Alert.AlertType.INFORMATION, "Usunięto dzień pracy z harmonogramu").showAndWait();
+                if (dao.usunHarmonogram(idLekarza, selected.getData())) {
+                    loadHarmonogram();
+                    showAlert("Sukces", "Usunięto dzień pracy z harmonogramu", Alert.AlertType.INFORMATION);
                 } else {
-                    new Alert(Alert.AlertType.ERROR, "Nie udało się usunąć dnia pracy").showAndWait();
+                    showAlert("Błąd", "Nie udało się usunąć dnia pracy", Alert.AlertType.ERROR);
                 }
             } else {
-                new Alert(Alert.AlertType.WARNING, "Wybierz datę").showAndWait();
+                showAlert("Błąd", "Wybierz dzień do usunięcia", Alert.AlertType.ERROR);
             }
         });
 
-        // Lista dni pracy
-        ListView<String> scheduleList = new ListView<>();
-        scheduleList.setPrefHeight(300);
+        // Tabela z harmonogramem
+        harmonogramTable = new TableView<>();
+        harmonogramTable.setStyle("-fx-background-color: white; -fx-border-color: #bdc3c7;");
 
-        // Przycisk odświeżania listy
-        Button refreshBtn = new Button("Odśwież listę");
-        refreshBtn.setOnAction(e -> {
-            HarmonogramDAO dao = new HarmonogramDAO();
-            List<Harmonogram> harmonogram = dao.getHarmonogramLekarza(idLekarza);
-            scheduleList.getItems().clear();
+        TableColumn<Harmonogram, String> dataCol = new TableColumn<>("Data");
+        dataCol.setCellValueFactory(cellData ->
+                new SimpleStringProperty(cellData.getValue().getData().toString()));
+        dataCol.setPrefWidth(150);
 
-            for (Harmonogram h : harmonogram) {
-                scheduleList.getItems().add(h.getData() + ": " + h.getGodzinaStart() + " - " + h.getGodzinaKoniec());
-            }
-        });
+        TableColumn<Harmonogram, String> startCol = new TableColumn<>("Godzina startu");
+        startCol.setCellValueFactory(cellData ->
+                new SimpleStringProperty(cellData.getValue().getGodzinaStart().format(DateTimeFormatter.ofPattern("HH:mm"))));
+        startCol.setPrefWidth(120);
 
-        HBox buttonsBox = new HBox(10, addDayBtn, removeDayBtn, refreshBtn);
-        buttonsBox.setAlignment(Pos.CENTER);
+        TableColumn<Harmonogram, String> endCol = new TableColumn<>("Godzina końca");
+        endCol.setCellValueFactory(cellData ->
+                new SimpleStringProperty(cellData.getValue().getGodzinaKoniec().format(DateTimeFormatter.ofPattern("HH:mm"))));
+        endCol.setPrefWidth(120);
 
-        layout.getChildren().addAll(
-                title,
-                new Label("Wybierz datę:"),
-                datePicker,
-                hoursLabel,
-                hoursBox,
-                buttonsBox,
-                new Label("Twój harmonogram:"),
-                scheduleList
+        harmonogramTable.getColumns().addAll(dataCol, startCol, endCol);
+
+        // Przyciski zarządzania
+        HBox formBox = new HBox(10,
+                new Label("Data:"), datePicker,
+                new Label("Godziny pracy:"), hoursBox,
+                addButton, removeButton
         );
+        formBox.setAlignment(Pos.CENTER_LEFT);
+        formBox.setPadding(new Insets(10));
 
-        return layout;
+        VBox vbox = new VBox(10, label, formBox, harmonogramTable);
+        vbox.setPadding(new Insets(20));
+        vbox.setStyle("-fx-background-color: #ecf0f1;");
+        return vbox;
     }
 
-    private VBox createMessagesTab() {
-        VBox layout = new VBox(15);
-        layout.setPadding(new Insets(20));
-
-        Label title = new Label("Wiadomości od pacjentów");
-        title.setFont(new Font("Arial", 20));
-
-        ListView<String> messagesList = new ListView<>();
-        messagesList.setPrefHeight(400);
-        messagesList.getItems().addAll("[Brak wiadomości]");
-
-        Button replyBtn = new Button("Odpowiedz");
-
-        HBox buttons = new HBox(10, replyBtn);
-        buttons.setAlignment(Pos.CENTER_RIGHT);
-
-        layout.getChildren().addAll(title, messagesList, buttons);
-        return layout;
+    private void showAlert(String title, String content, Alert.AlertType type) {
+        Alert alert = new Alert(type);
+        alert.setTitle(title);
+        alert.setHeaderText(null);
+        alert.setContentText(content);
+        alert.showAndWait();
     }
 
-    private VBox createStatsTab() {
-        VBox layout = new VBox(15);
-        layout.setPadding(new Insets(20));
-        layout.setAlignment(Pos.TOP_CENTER);
-
-        Label title = new Label("Statystyki pracy");
-        title.setFont(new Font("Arial", 20));
-
-        Label placeholder = new Label("Wkrótce pojawią się tutaj dane statystyczne.");
-        placeholder.setStyle("-fx-text-fill: gray;");
-
-        layout.getChildren().addAll(title, placeholder);
-        return layout;
+    private void loadHarmonogram() {
+        HarmonogramDAO dao = new HarmonogramDAO();
+        List<Harmonogram> harmonogramList = dao.getHarmonogramLekarza(idLekarza);
+        harmonogramTable.setItems(FXCollections.observableArrayList(harmonogramList));
     }
+
+
+
+
+    private VBox createPacjenciTab() {
+        Label label = new Label("Lista pacjentów");
+        label.setFont(new Font("Segoe UI", 16));
+
+        TableView<String> table = new TableView<>();
+        TableColumn<String, String> imieCol = new TableColumn<>("Imię");
+        TableColumn<String, String> nazwiskoCol = new TableColumn<>("Nazwisko");
+        TableColumn<String, String> peselCol = new TableColumn<>("PESEL");
+        TableColumn<String, String> telefonCol = new TableColumn<>("Telefon");
+
+        table.getColumns().addAll(imieCol, nazwiskoCol, peselCol, telefonCol);
+
+        VBox vbox = new VBox(10, label, table);
+        vbox.setPadding(new Insets(20));
+        return vbox;
+    }
+
+
 }
