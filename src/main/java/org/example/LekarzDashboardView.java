@@ -223,7 +223,10 @@ public class LekarzDashboardView {
         Spinner<Integer> startHourSpinner = new Spinner<>(6, 22, 8);
         Spinner<Integer> startMinuteSpinner = new Spinner<>(0, 59, 0);
         Spinner<Integer> endHourSpinner = new Spinner<>(6, 22, 16);
-        Spinner<Integer> endMinuteSpinner = new Spinner<>(0, 59, 0);
+        Spinner<Integer> endMinuteSpinner = new Spinner<>(0, 30, 0);
+
+        startMinuteSpinner.setValueFactory(new SpinnerValueFactory.ListSpinnerValueFactory<>(FXCollections.observableArrayList(0, 30)));
+        endMinuteSpinner.setValueFactory(new SpinnerValueFactory.ListSpinnerValueFactory<>(FXCollections.observableArrayList(0, 30)));
 
         HBox hoursBox = new HBox(5,
                 startHourSpinner, new Label(":"), startMinuteSpinner,
