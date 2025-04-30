@@ -13,13 +13,15 @@ import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 import javafx.stage.Stage;
 import java.time.LocalDateTime;
+import java.util.Objects;
 
 import java.time.LocalDate;
 import java.util.List;
 import java.util.stream.IntStream;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
-
+import javafx.stage.Modality;
+import java.util.stream.Collectors;
 public class LekarzDashboardView {
 
     private int idLekarza;
@@ -384,21 +386,183 @@ public class LekarzDashboardView {
 
 
     private VBox createPacjenciTab() {
-        Label label = new Label("Lista pacjentów");
+        Label label = new Label("Twoi pacjenci");
         label.setFont(new Font("Segoe UI", 16));
+        label.setStyle("-fx-text-fill: #2c3e50;");
 
-        TableView<String> table = new TableView<>();
-        TableColumn<String, String> imieCol = new TableColumn<>("Imię");
-        TableColumn<String, String> nazwiskoCol = new TableColumn<>("Nazwisko");
-        TableColumn<String, String> peselCol = new TableColumn<>("PESEL");
-        TableColumn<String, String> telefonCol = new TableColumn<>("Telefon");
+        TextField searchField = new TextField();
+        searchField.setPromptText("Wyszukaj pacjenta po imieniu, nazwisku, PESEL, adresie...");
+        searchField.setPrefWidth(300);
 
-        table.getColumns().addAll(imieCol, nazwiskoCol, peselCol, telefonCol);
+        VBox listContainer = new VBox(10);
+        listContainer.setPadding(new Insets(10));
 
-        VBox vbox = new VBox(10, label, table);
-        vbox.setPadding(new Insets(20));
-        return vbox;
+        ScrollPane scrollPane = new ScrollPane(listContainer);
+        scrollPane.setFitToWidth(true);
+
+        VBox mainContainer = new VBox(10, label, searchField, scrollPane);
+        mainContainer.setPadding(new Insets(20));
+        mainContainer.setStyle("-fx-background-color: #ecf0f1;");
+
+        loadPacjenciUI(searchField, listContainer);
+
+        return mainContainer;
     }
+
+    private void loadPacjenciUI(TextField searchField, VBox listContainer) {
+        WizytaDAO wizytaDAO = new WizytaDAO();
+        PacjentDAO pacjentDAO = new PacjentDAO();
+
+        List<Wizyta> wizyty = wizytaDAO.getWizytyDlaLekarza(idLekarza);
+        List<Integer> pacjentIds = wizyty.stream()
+                .map(Wizyta::getIdPacjenta)
+                .distinct()
+                .collect(Collectors.toList());
+
+        List<Pacjent> pacjenci = pacjentIds.stream()
+                .map(pacjentDAO::getPacjentById)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toList());
+
+        Runnable refreshList = () -> {
+            String[] queryParts = searchField.getText().toLowerCase().split("\\s+");
+            listContainer.getChildren().clear();
+
+            for (Pacjent pacjent : pacjenci) {
+                boolean matches = true;
+                for (String part : queryParts) {
+                    if (!part.isEmpty()) {
+                        matches &= pacjent.getImie().toLowerCase().contains(part)
+                                || pacjent.getNazwisko().toLowerCase().contains(part)
+                                || pacjent.getPesel().contains(part)
+                                || pacjent.getAdres().toLowerCase().contains(part);
+                    }
+                }
+                if (!matches) continue;
+
+                VBox pacjentBox = new VBox(5);
+                pacjentBox.setStyle("""
+                -fx-border-color: #ccc;
+                -fx-border-radius: 8;
+                -fx-background-radius: 8;
+                -fx-padding: 10;
+                -fx-background-color: white;
+            """);
+
+                Label infoLabel = new Label(
+                        "Imię: " + pacjent.getImie() + "\n" +
+                                "Nazwisko: " + pacjent.getNazwisko() + "\n" +
+                                "PESEL: " + pacjent.getPesel() + "\n" +
+                                "Data urodzenia: " + pacjent.getDataUrodzenia() + "\n" +
+                                "Adres: " + pacjent.getAdres() + "\n" +
+                                "Telefon: " + pacjent.getTelefon()
+                );
+                infoLabel.setFont(new Font("Segoe UI", 14));
+
+                Button pokazWizytyBtn = new Button("Pokaż wizyty");
+                pokazWizytyBtn.setStyle("-fx-background-color: #27AE60; -fx-text-fill: white;");
+                pokazWizytyBtn.setOnAction(e -> {
+                    pokazWizytyPacjenta(listContainer, pacjent);
+                });
+
+                pacjentBox.getChildren().addAll(infoLabel, pokazWizytyBtn);
+                listContainer.getChildren().add(pacjentBox);
+            }
+        };
+
+        searchField.textProperty().addListener((obs, oldVal, newVal) -> refreshList.run());
+        refreshList.run();
+    }
+
+    private void pokazWizytyPacjenta(VBox container, Pacjent pacjent) {
+        // Zapisujemy oryginalną zawartość kontenera przed zmianami
+        VBox originalContainer = new VBox();
+        originalContainer.getChildren().addAll(container.getChildren());
+
+        // Czyścimy kontener
+        container.getChildren().clear();
+
+        Label title = new Label("📅 Wizyty pacjenta: " + pacjent.getImie() + " " + pacjent.getNazwisko());
+        title.setFont(new Font("Segoe UI Semibold", 24));
+        title.setTextFill(Color.web("#2C3E50"));
+
+        WizytaDAO wizytaDAO = new WizytaDAO();
+        List<Wizyta> wizyty = wizytaDAO.getWizytyPacjenta(pacjent.getId()).stream()
+                .filter(w -> w.getIdLekarza() == idLekarza)
+                .collect(Collectors.toList());
+
+        VBox visitsContainer = new VBox(10);
+        visitsContainer.setPadding(new Insets(20));
+
+        if (wizyty.isEmpty()) {
+            Label noVisitsLabel = new Label("Brak wizyt dla tego pacjenta");
+            noVisitsLabel.setFont(new Font("Segoe UI", 16));
+            visitsContainer.getChildren().add(noVisitsLabel);
+        } else {
+            for (Wizyta wizyta : wizyty) {
+                VBox visitBox = new VBox(5);
+                visitBox.setStyle("-fx-border-color: #ddd; -fx-border-radius: 5; -fx-padding: 10; -fx-background-color: #f9f9f9;");
+
+                Label visitInfo = new Label(
+                        "Data: " + wizyta.getDataWizyty().toLocalDate() + " " +
+                                wizyta.getDataWizyty().toLocalTime().format(DateTimeFormatter.ofPattern("HH:mm")) + "\n" +
+                                "Status: " + (wizyta.getDataWizyty().isBefore(LocalDateTime.now()) ? "Ukończona" : "Zaplanowana")
+                );
+                visitInfo.setFont(new Font("Segoe UI", 14));
+
+                // Dodajemy notatki jeśli istnieją
+                if (wizyta.getNotatki() != null && !wizyta.getNotatki().isEmpty()) {
+                    Label notesLabel = new Label("Notatki: " + wizyta.getNotatki());
+                    notesLabel.setFont(new Font("Segoe UI", 14));
+                    notesLabel.setStyle("-fx-text-fill: #555; -fx-font-style: italic;");
+                    notesLabel.setWrapText(true);
+                    visitBox.getChildren().add(notesLabel);
+                }
+
+                HBox buttonBox = new HBox();
+                buttonBox.setAlignment(Pos.CENTER_RIGHT);
+
+                Button addNoteBtn = new Button("Edytuj notatkę");
+                addNoteBtn.setStyle("-fx-background-color: #f39c12; -fx-text-fill: white;");
+                addNoteBtn.setOnAction(e -> {
+                    TextInputDialog dialog = new TextInputDialog(wizyta.getNotatki() != null ? wizyta.getNotatki() : "");
+                    dialog.setTitle("Edytuj notatkę");
+                    dialog.setHeaderText("Wprowadź notatkę do wizyty");
+                    dialog.setContentText("Notatka:");
+
+                    dialog.showAndWait().ifPresent(note -> {
+                        WizytaDAO dao = new WizytaDAO();
+                        if (dao.zaktualizujNotatke(wizyta.getId(), note)) {
+                            wizyta.setNotatki(note);
+                            // Odśwież widok
+                            pokazWizytyPacjenta(container, pacjent);
+                            showAlert("Sukces", "Notatka została zapisana", Alert.AlertType.INFORMATION);
+                        } else {
+                            showAlert("Błąd", "Nie udało się zapisać notatki", Alert.AlertType.ERROR);
+                        }
+                    });
+                });
+
+                buttonBox.getChildren().add(addNoteBtn);
+                visitBox.getChildren().addAll(visitInfo, buttonBox);
+                visitsContainer.getChildren().add(visitBox);
+            }
+        }
+
+        Button backBtn = new Button("← Powrót do listy pacjentów");
+        backBtn.setStyle("-fx-background-color: #3498DB; -fx-text-fill: white;");
+        backBtn.setOnAction(e -> {
+            // Przywracamy oryginalną zawartość kontenera
+            container.getChildren().setAll(originalContainer.getChildren());
+        });
+
+        VBox mainContainer = new VBox(15, title, visitsContainer, backBtn);
+        mainContainer.setPadding(new Insets(20));
+        container.getChildren().add(mainContainer);
+    }
+
+
+
 
 
 }

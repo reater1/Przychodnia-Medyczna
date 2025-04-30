@@ -69,6 +69,7 @@ public class WizytaDAO {
                         rs.getInt("id_lekarza"),
                         rs.getTimestamp("data_wizyty").toLocalDateTime()
                 );
+                wizyta.setNotatki(rs.getString("notatki"));
                 wizyty.add(wizyta);
             }
         } catch (SQLException e) {
