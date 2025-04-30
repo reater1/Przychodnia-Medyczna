@@ -171,10 +171,10 @@ public class WizytaDAO {
             return rs.next() && rs.getInt(1) > 0;
         } catch (SQLException e) {
             e.printStackTrace();
-            return true; // Zakładamy że termin jest zajęty jeśli wystąpił błąd
+            return true; // Zakładamy że termin jest zajęty
         }
     }
-    public List<Wizyta> getWizytyDlaLekarzaWidok(int idLekarza) {
+    public List<Wizyta> getNadchodzaceWizytyDlaLekarza(int idLekarza) {
         List<Wizyta> wizyty = new ArrayList<>();
         String query = "SELECT w.*, p.imie, p.nazwisko FROM Wizyta w " +
                 "JOIN Pacjent p ON w.id_pacjenta = p.id_pacjenta " +
@@ -200,4 +200,72 @@ public class WizytaDAO {
         }
         return wizyty;
     }
+    public List<Wizyta> getWizytyDlaLekarza(int idLekarza) {
+        List<Wizyta> wizyty = new ArrayList<>();
+        String query = "SELECT w.*, p.imie, p.nazwisko FROM Wizyta w " +
+                "JOIN Pacjent p ON w.id_pacjenta = p.id_pacjenta " +
+                "WHERE w.id_lekarza = ? " +
+                "ORDER BY w.data_wizyty DESC"; // Sortowanie od najnowszych
+
+        try (PreparedStatement pstmt = connection.prepareStatement(query)) {
+            pstmt.setInt(1, idLekarza);
+            ResultSet rs = pstmt.executeQuery();
+
+            while (rs.next()) {
+                Wizyta wizyta = new Wizyta(
+                        rs.getInt("id_wizyty"),
+                        rs.getInt("id_pacjenta"),
+                        rs.getInt("id_lekarza"),
+                        rs.getTimestamp("data_wizyty").toLocalDateTime()
+                );
+                wizyta.setPacjentImieNazwisko(rs.getString("imie") + " " + rs.getString("nazwisko"));
+                wizyta.setNotatki(rs.getString("notatki"));
+                wizyty.add(wizyta);
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return wizyty;
+    }
+
+    public List<Wizyta> getWizytyDlaLekarzaWgDaty(int idLekarza, LocalDate date) {
+        List<Wizyta> wizyty = new ArrayList<>();
+        String query = "SELECT w.*, p.imie, p.nazwisko FROM Wizyta w " +
+                "JOIN Pacjent p ON w.id_pacjenta = p.id_pacjenta " +
+                "WHERE w.id_lekarza = ? AND DATE(w.data_wizyty) = ? " +
+                "ORDER BY w.data_wizyty DESC";
+
+        try (PreparedStatement pstmt = connection.prepareStatement(query)) {
+            pstmt.setInt(1, idLekarza);
+            pstmt.setDate(2, Date.valueOf(date));
+            ResultSet rs = pstmt.executeQuery();
+
+            while (rs.next()) {
+                Wizyta wizyta = new Wizyta(
+                        rs.getInt("id_wizyty"),
+                        rs.getInt("id_pacjenta"),
+                        rs.getInt("id_lekarza"),
+                        rs.getTimestamp("data_wizyty").toLocalDateTime()
+                );
+                wizyta.setPacjentImieNazwisko(rs.getString("imie") + " " + rs.getString("nazwisko"));
+                wizyta.setNotatki(rs.getString("notatki"));
+                wizyty.add(wizyta);
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return wizyty;
+    }
+    public boolean zaktualizujNotatke(int idWizyty, String notatka) {
+        String sql = "UPDATE Wizyta SET notatki = ? WHERE id_wizyty = ?";
+        try (PreparedStatement stmt = connection.prepareStatement(sql)) {
+            stmt.setString(1, notatka);
+            stmt.setInt(2, idWizyty);
+            return stmt.executeUpdate() > 0;
+        } catch (SQLException e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
+
 }

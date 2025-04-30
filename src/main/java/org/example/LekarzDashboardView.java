@@ -12,6 +12,7 @@ import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 import javafx.stage.Stage;
+import java.time.LocalDateTime;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -44,9 +45,10 @@ public class LekarzDashboardView {
             LoginView.show(primaryStage);
         });
 
-        HBox topBar = new HBox(20, title, logoutBtn);
+        BorderPane topBar = new BorderPane();
+        topBar.setLeft(title);
+        topBar.setRight(logoutBtn);
         topBar.setPadding(new Insets(20));
-        topBar.setAlignment(Pos.CENTER_LEFT);
         topBar.setStyle("-fx-background-color: #2c3e50;");
 
         VBox sideMenu = new VBox(15);
@@ -113,39 +115,55 @@ public class LekarzDashboardView {
         label.setFont(new Font("Segoe UI", 16));
         label.setStyle("-fx-text-fill: #2c3e50;");
 
+        DatePicker dateFilterPicker = new DatePicker();
+        dateFilterPicker.setPrefWidth(150);
+
+        Button filterButton = new Button("Filtruj");
+        filterButton.setStyle("-fx-background-color: #3498db; -fx-text-fill: white;");
+        filterButton.setOnAction(e -> filterWizytyByDate(dateFilterPicker.getValue()));
+
+        Button showAllButton = new Button("Pokaż wszystkie");
+        showAllButton.setStyle("-fx-background-color: #3498db; -fx-text-fill: white;");
+        showAllButton.setOnAction(e -> loadWizyty());
+
+        HBox filterBox = new HBox(10, new Label("Filtruj po dacie:"), dateFilterPicker, filterButton, showAllButton);
+        filterBox.setAlignment(Pos.CENTER_LEFT);
+
         wizytaTable = new TableView<>();
         wizytaTable.setStyle("-fx-background-color: white; -fx-border-color: #bdc3c7;");
 
-        // Kolumna z datą
         TableColumn<Wizyta, String> dataCol = new TableColumn<>("Data");
         dataCol.setCellValueFactory(w -> new SimpleStringProperty(
                 w.getValue().getDataWizyty().toLocalDate().toString()
         ));
         dataCol.setPrefWidth(150);
 
-        // Kolumna z godziną
         TableColumn<Wizyta, String> godzinaCol = new TableColumn<>("Godzina");
         godzinaCol.setCellValueFactory(w -> new SimpleStringProperty(
-                w.getValue().getDataWizyty().toLocalTime().format(java.time.format.DateTimeFormatter.ofPattern("HH:mm"))
+                w.getValue().getDataWizyty().toLocalTime().format(DateTimeFormatter.ofPattern("HH:mm"))
         ));
         godzinaCol.setPrefWidth(100);
 
-        // Kolumna z pacjentem
         TableColumn<Wizyta, String> pacjentCol = new TableColumn<>("Pacjent");
         pacjentCol.setCellValueFactory(w -> new SimpleStringProperty(
                 w.getValue().getPacjentImieNazwisko()
         ));
         pacjentCol.setPrefWidth(200);
 
-        // Kolumna z notatkami
         TableColumn<Wizyta, String> notatkiCol = new TableColumn<>("Notatki");
         notatkiCol.setCellValueFactory(w -> new SimpleStringProperty(
                 w.getValue().getNotatki() != null ? w.getValue().getNotatki() : ""
         ));
 
-        wizytaTable.getColumns().addAll(dataCol, godzinaCol, pacjentCol, notatkiCol);
+        TableColumn<Wizyta, String> statusCol = new TableColumn<>("Status");
+        statusCol.setCellValueFactory(w -> {
+            boolean ukonczona = w.getValue().getDataWizyty().isBefore(LocalDateTime.now());
+            return new SimpleStringProperty(ukonczona ? "Ukończona" : "Zaplanowana");
+        });
+        statusCol.setPrefWidth(100);
 
-        // Przyciski
+        wizytaTable.getColumns().addAll(dataCol, godzinaCol, pacjentCol, statusCol, notatkiCol);
+
         Button refreshBtn = new Button("Odśwież");
         refreshBtn.setStyle("-fx-background-color: #3498db; -fx-text-fill: white;");
         refreshBtn.setOnAction(e -> loadWizyty());
@@ -154,14 +172,42 @@ public class LekarzDashboardView {
         detailsBtn.setStyle("-fx-background-color: #2ecc71; -fx-text-fill: white;");
         detailsBtn.setOnAction(e -> showWizytaDetails());
 
-        HBox buttons = new HBox(10, refreshBtn, detailsBtn);
+        Button addNoteBtn = new Button("Dodaj notatkę");
+        addNoteBtn.setStyle("-fx-background-color: #f39c12; -fx-text-fill: white;");
+        addNoteBtn.setOnAction(e -> addNoteToSelectedVisit());
+
+        HBox buttons = new HBox(10, refreshBtn, detailsBtn, addNoteBtn);
         buttons.setAlignment(Pos.CENTER);
 
-        VBox vbox = new VBox(10, label, wizytaTable, buttons);
+        VBox vbox = new VBox(10, label, filterBox, wizytaTable, buttons);
         vbox.setPadding(new Insets(20));
         vbox.setStyle("-fx-background-color: #ecf0f1;");
         return vbox;
     }
+    private void addNoteToSelectedVisit() {
+        Wizyta selected = wizytaTable.getSelectionModel().getSelectedItem();
+        if (selected == null) {
+            showAlert("Błąd", "Wybierz wizytę z listy", Alert.AlertType.WARNING);
+            return;
+        }
+
+        TextInputDialog dialog = new TextInputDialog(selected.getNotatki() != null ? selected.getNotatki() : "");
+        dialog.setTitle("Dodaj notatkę");
+        dialog.setHeaderText("Wprowadź notatkę do wizyty");
+        dialog.setContentText("Notatka:");
+
+        dialog.showAndWait().ifPresent(note -> {
+            WizytaDAO dao = new WizytaDAO();
+            if (dao.zaktualizujNotatke(selected.getId(), note)) {
+                selected.setNotatki(note);
+                wizytaTable.refresh();
+                showAlert("Sukces", "Notatka została zapisana", Alert.AlertType.INFORMATION);
+            } else {
+                showAlert("Błąd", "Nie udało się zapisać notatki", Alert.AlertType.ERROR);
+            }
+        });
+    }
+
 
     private void showWizytaDetails() {
         Wizyta selected = wizytaTable.getSelectionModel().getSelectedItem();
@@ -198,8 +244,16 @@ public class LekarzDashboardView {
 
     private void loadWizyty() {
         WizytaDAO dao = new WizytaDAO();
-        List<Wizyta> wizyty = dao.getWizytyDlaLekarzaWidok(idLekarza);
+        List<Wizyta> wizyty = dao.getWizytyDlaLekarza(idLekarza);
         wizytaTable.setItems(FXCollections.observableArrayList(wizyty));
+    }
+
+    private void filterWizytyByDate(LocalDate date) {
+        if (date != null) {
+            WizytaDAO dao = new WizytaDAO();
+            List<Wizyta> filteredWizyty = dao.getWizytyDlaLekarzaWgDaty(idLekarza, date);
+            wizytaTable.setItems(FXCollections.observableArrayList(filteredWizyty));
+        }
     }
 
     private VBox createHarmonogramTab() {
@@ -211,7 +265,7 @@ public class LekarzDashboardView {
         DatePicker datePicker = new DatePicker();
         datePicker.setPrefWidth(150);
 
-        // Dodaj walidację dla przeszłych dat
+        //
         datePicker.setDayCellFactory(picker -> new DateCell() {
             @Override
             public void updateItem(LocalDate item, boolean empty) {
