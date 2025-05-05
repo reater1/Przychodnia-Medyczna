@@ -4,6 +4,8 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
 
 public class UzytkownikDAO {
 
@@ -96,4 +98,44 @@ public class UzytkownikDAO {
 
         return -1;
     }
+    public List<Uzytkownik> getAllUzytkownicy() {
+        List<Uzytkownik> uzytkownicy = new ArrayList<>();
+        String sql = "SELECT * FROM Uzytkownik";
+
+        try (PreparedStatement stmt = connection.prepareStatement(sql);
+             ResultSet rs = stmt.executeQuery()) {
+
+            while (rs.next()) {
+                Uzytkownik uzytkownik = new Uzytkownik(
+                        rs.getInt("id_uzytkownika"),
+                        rs.getString("imie"),
+                        rs.getString("nazwisko"),
+                        rs.getString("email"),
+                        rs.getString("haslo"),
+                        rs.getString("rola")
+                );
+                uzytkownicy.add(uzytkownik);
+            }
+        } catch (SQLException e) {
+            System.out.println("Błąd pobierania użytkowników: " + e.getMessage());
+        }
+
+        return uzytkownicy;
+    }
+
+    public boolean usunUzytkownika(int id) {
+        String sql = "DELETE FROM Uzytkownik WHERE id_uzytkownika = ?";
+
+        try (PreparedStatement stmt = connection.prepareStatement(sql)) {
+            stmt.setInt(1, id);
+            return stmt.executeUpdate() > 0;
+        } catch (SQLException e) {
+            System.out.println("Błąd usuwania użytkownika: " + e.getMessage());
+            return false;
+        }
+    }
+    public UzytkownikDAO(Connection connection) {
+        this.connection = connection;
+    }
+
 }

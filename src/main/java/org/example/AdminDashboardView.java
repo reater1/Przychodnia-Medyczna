@@ -23,6 +23,7 @@ public class AdminDashboardView {
 
     private static Button patientsBtn;
     private static Button usersBtn;
+    private static Button manageUsersBtn;
 
     public static void show(Stage primaryStage, String username) {
         Label title = new Label("👨‍💼 Zalogowano jako admin, " + username + "!");
@@ -48,8 +49,8 @@ public class AdminDashboardView {
         Button scheduleVisitBtn = createMenuButton("📅 Umów wizytę");
         patientsBtn = createMenuButton("👥 Pacjenci");
         usersBtn = createMenuButton("👤 Dodaj user");
-
-        VBox sideMenu = new VBox(20, addPatientBtn, scheduleVisitBtn, patientsBtn, usersBtn);
+        manageUsersBtn = createMenuButton("👥 Użytkownicy");
+        VBox sideMenu = new VBox(20, addPatientBtn, scheduleVisitBtn, patientsBtn, usersBtn, manageUsersBtn);
         sideMenu.setPadding(new Insets(30));
         sideMenu.setStyle("-fx-background-color: #34495E;");
         sideMenu.setPrefWidth(220);
@@ -771,6 +772,77 @@ public class AdminDashboardView {
         logoutBtn.setOnAction(e -> {
             primaryStage.setMaximized(false);
             LoginView.show(primaryStage);
+        });
+        manageUsersBtn.setOnAction(e -> {
+            centerContent.getChildren().clear();
+
+            // Pole tekstowe do wyszukiwania
+            TextField searchField = new TextField();
+            searchField.setPromptText("Wyszukaj użytkownika po imieniu, nazwisku, emailu...");
+            searchField.setPrefWidth(300);
+
+            // Lista użytkowników z bazy danych
+            UzytkownikDAO uzytkownikDAO = new UzytkownikDAO();
+            List<Uzytkownik> uzytkownicy = uzytkownikDAO.getAllUzytkownicy();
+
+            VBox listContainer = new VBox(10);
+            listContainer.setPadding(new Insets(20));
+
+            // Funkcja do filtrowania użytkowników
+            searchField.textProperty().addListener((observable, oldValue, newValue) -> {
+                listContainer.getChildren().clear();
+
+                String[] queryParts = newValue.toLowerCase().split("\\s+");
+
+                List<Uzytkownik> filteredUzytkownicy = uzytkownicy.stream()
+                        .filter(u -> {
+                            boolean matches = true;
+                            for (String part : queryParts) {
+                                matches &= u.getImie().toLowerCase().contains(part) ||
+                                        u.getNazwisko().toLowerCase().contains(part) ||
+                                        u.getEmail().toLowerCase().contains(part) ||
+                                        u.getRola().toLowerCase().contains(part);
+                            }
+                            return matches;
+                        })
+                        .collect(Collectors.toList());
+
+                // Dodawanie użytkowników do kontenera
+                for (Uzytkownik uzytkownik : filteredUzytkownicy) {
+                    VBox userBox = new VBox(5);
+                    userBox.setStyle("-fx-border-color: #ccc; -fx-border-radius: 8; -fx-background-radius: 8; -fx-padding: 10; -fx-background-color: white;");
+
+                    Label infoLabel = new Label(
+                            "Imię: " + uzytkownik.getImie() + "\n" +
+                                    "Nazwisko: " + uzytkownik.getNazwisko() + "\n" +
+                                    "Email: " + uzytkownik.getEmail() + "\n" +
+                                    "Rola: " + uzytkownik.getRola()
+                    );
+                    infoLabel.setFont(new Font("Segoe UI", 14));
+
+                    Button usunBtn = new Button("Usuń");
+                    usunBtn.setStyle("-fx-background-color: #E74C3C; -fx-text-fill: white;");
+
+                    usunBtn.setOnAction(ev -> {
+                        boolean success = uzytkownikDAO.usunUzytkownika(uzytkownik.getId());
+                        if (success) {
+                            manageUsersBtn.fire(); // Odśwież widok
+                        } else {
+                            new Alert(Alert.AlertType.ERROR, "Nie udało się usunąć użytkownika.").showAndWait();
+                        }
+                    });
+
+                    HBox btns = new HBox(10, usunBtn);
+                    userBox.getChildren().addAll(infoLabel, btns);
+                    listContainer.getChildren().add(userBox);
+                }
+            });
+
+            ScrollPane scrollPane = new ScrollPane(listContainer);
+            scrollPane.setFitToWidth(true);
+
+            VBox mainContainer = new VBox(10, searchField, scrollPane);
+            centerContent.getChildren().add(mainContainer);
         });
     }
 
