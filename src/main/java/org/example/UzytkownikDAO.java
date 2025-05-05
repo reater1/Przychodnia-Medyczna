@@ -63,4 +63,37 @@ public class UzytkownikDAO {
 
         return null;
     }
+    public boolean dodajUzytkownika(String imie, String nazwisko, String email, String haslo, String rola) {
+        String sql = "INSERT INTO Uzytkownik (imie, nazwisko, email, haslo, rola) VALUES (?, ?, ?, ?, ?)";
+
+        try (PreparedStatement stmt = connection.prepareStatement(sql)) {
+            stmt.setString(1, imie);
+            stmt.setString(2, nazwisko);
+            stmt.setString(3, email);
+            stmt.setString(4, haslo);
+            stmt.setString(5, rola);
+
+            return stmt.executeUpdate() > 0;
+        } catch (SQLException e) {
+            System.out.println("Błąd dodawania użytkownika: " + e.getMessage());
+            return false;
+        }
+    }
+
+    public int pobierzIdUzytkownika(String email) {
+        String sql = "SELECT id_uzytkownika FROM Uzytkownik WHERE email = ?";
+
+        try (PreparedStatement stmt = connection.prepareStatement(sql)) {
+            stmt.setString(1, email);
+            ResultSet rs = stmt.executeQuery();
+
+            if (rs.next()) {
+                return rs.getInt("id_uzytkownika");
+            }
+        } catch (SQLException e) {
+            System.out.println("Błąd pobierania ID użytkownika: " + e.getMessage());
+        }
+
+        return -1;
+    }
 }

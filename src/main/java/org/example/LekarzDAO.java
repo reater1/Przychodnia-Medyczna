@@ -48,4 +48,17 @@ public class LekarzDAO {
         }
         return -1; // lub rzuć wyjątek jeśli nie znajdzie lekarza
     }
+    public boolean dodajLekarza(int idUzytkownika, String specjalizacja) {
+        String sql = "INSERT INTO Lekarz (id_uzytkownika, specjalizacja) VALUES (?, ?)";
+
+        try (PreparedStatement stmt = connection.prepareStatement(sql)) {
+            stmt.setInt(1, idUzytkownika);
+            stmt.setString(2, specjalizacja);
+
+            return stmt.executeUpdate() > 0;
+        } catch (SQLException e) {
+            System.out.println("Błąd dodawania lekarza: " + e.getMessage());
+            return false;
+        }
+    }
 }

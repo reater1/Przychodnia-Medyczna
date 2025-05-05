@@ -40,6 +40,8 @@ public class LoginView {
         loginButton.setFont(new Font(14));
         loginButton.setStyle("-fx-background-color: #3498db; -fx-text-fill: white;");
         loginButton.setEffect(new DropShadow());
+        passwordField.setOnAction(e -> loginButton.fire());
+        emailField.setOnAction(e -> loginButton.fire());
 
         Label messageLabel = new Label();
         messageLabel.setTextFill(Color.RED);
@@ -53,8 +55,8 @@ public class LoginView {
                 return;
             }
 
-            if (pass.length() < 6) {
-                messageLabel.setText("Hasło musi mieć co najmniej 6 znaków.");
+            if (pass.length() < 2) {
+                messageLabel.setText("Hasło musi mieć co najmniej 2 znaki.");
                 return;
             }
 
