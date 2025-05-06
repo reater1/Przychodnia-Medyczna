@@ -10,24 +10,29 @@ import java.util.List;
 public class WizytaDAO {
     private Connection connection;
 
+
     public WizytaDAO() {
         this.connection = DatabaseConnection.connect();
     }
+    public WizytaDAO(Connection connection) {
+        this.connection = connection;
+    }
 
     public boolean dodajWizyte(Wizyta wizyta) {
-        String query = "INSERT INTO Wizyta (id_pacjenta, id_lekarza, data_wizyty) VALUES (?, ?, ?)";
+        String query = "INSERT INTO Wizyta (id_pacjenta, id_lekarza, data_wizyty, notatki) VALUES (?, ?, ?, ?)";
 
         try (PreparedStatement pstmt = connection.prepareStatement(query)) {
             pstmt.setInt(1, wizyta.getIdPacjenta());
             pstmt.setInt(2, wizyta.getIdLekarza());
             pstmt.setTimestamp(3, Timestamp.valueOf(wizyta.getDataWizyty()));
-
+            pstmt.setString(4, wizyta.getNotatki());  // <--- dodane
             return pstmt.executeUpdate() > 0;
         } catch (SQLException e) {
             e.printStackTrace();
             return false;
         }
     }
+
 
     public List<Wizyta> getWizytyLekarza(int idLekarza, LocalDateTime startDate, LocalDateTime endDate) {
         List<Wizyta> wizyty = new ArrayList<>();
@@ -268,5 +273,55 @@ public class WizytaDAO {
             return false;
         }
     }
+    public boolean insert(Wizyta wizyta) {
+        return dodajWizyte(wizyta);
+    }
+    public List<Wizyta> getAll() {
+        List<Wizyta> wizyty = new ArrayList<>();
+        String sql = "SELECT * FROM Wizyta";
+
+        try (PreparedStatement stmt = connection.prepareStatement(sql);
+             ResultSet rs = stmt.executeQuery()) {
+
+            while (rs.next()) {
+                Wizyta wizyta = new Wizyta(
+                        rs.getInt("id_wizyty"),
+                        rs.getInt("id_pacjenta"),
+                        rs.getInt("id_lekarza"),
+                        rs.getTimestamp("data_wizyty").toLocalDateTime()
+                );
+                wizyta.setNotatki(rs.getString("notatki"));
+                wizyty.add(wizyta);
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+
+        return wizyty;
+    }
+    public Wizyta findById(int id) {
+        String sql = "SELECT * FROM Wizyta WHERE id_wizyty = ?";
+
+        try (PreparedStatement stmt = connection.prepareStatement(sql)) {
+            stmt.setInt(1, id);
+            ResultSet rs = stmt.executeQuery();
+
+            if (rs.next()) {
+                Wizyta wizyta = new Wizyta(
+                        rs.getInt("id_wizyty"),
+                        rs.getInt("id_pacjenta"),
+                        rs.getInt("id_lekarza"),
+                        rs.getTimestamp("data_wizyty").toLocalDateTime()
+                );
+                wizyta.setNotatki(rs.getString("notatki"));
+                return wizyta;
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+
+        return null;
+    }
+
 
 }

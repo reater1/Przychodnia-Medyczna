@@ -8,7 +8,7 @@ public class Uzytkownik {
     private String haslo;
     private String rola;
 
-    // Konstruktor
+    // Konstruktor z ID (np. do SELECTów)
     public Uzytkownik(int id, String imie, String nazwisko, String email, String haslo, String rola) {
         this.id = id;
         this.imie = imie;
@@ -18,8 +18,21 @@ public class Uzytkownik {
         this.rola = rola;
     }
 
+    // Konstruktor bez ID (np. do INSERTów)
+    public Uzytkownik(String imie, String nazwisko, String email, String haslo, String rola) {
+        this.imie = imie;
+        this.nazwisko = nazwisko;
+        this.email = email;
+        this.haslo = haslo;
+        this.rola = rola;
+    }
+
     // Gettery i settery
     public int getId() {
+        return id;
+    }
+
+    public int getIdUzytkownika() {
         return id;
     }
 

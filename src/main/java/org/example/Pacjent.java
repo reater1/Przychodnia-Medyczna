@@ -76,4 +76,19 @@ public class Pacjent {
     public void setTelefon(String telefon) {
         this.telefon = telefon;
     }
+    // Potrzebne do testów
+    public int getIdPacjenta() {
+        return id;
+    }
+
+    // Konstruktor bez ID (do INSERT)
+    public Pacjent(String imie, String nazwisko, String pesel, java.sql.Date dataUrodzenia, String adres, String telefon) {
+        this.imie = imie;
+        this.nazwisko = nazwisko;
+        this.pesel = pesel;
+        this.dataUrodzenia = dataUrodzenia.toString();
+        this.adres = adres;
+        this.telefon = telefon;
+    }
+
 }

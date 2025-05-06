@@ -117,4 +117,20 @@ public class PacjentDAO {
             return false;
         }
     }
+    public PacjentDAO(Connection connection) {
+        this.connection = connection;
+    }
+
+    public Pacjent findById(int id) {
+        return getPacjentById(id);
+    }
+
+    public List<Pacjent> getAll() {
+        return getPacjenci();
+    }
+
+    public boolean insert(Pacjent pacjent) {
+        return dodajPacjenta(pacjent);
+    }
+
 }

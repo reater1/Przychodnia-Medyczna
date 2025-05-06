@@ -1,9 +1,6 @@
 package org.example;
 
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
+import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -15,56 +12,58 @@ public class UzytkownikDAO {
         this.connection = DatabaseConnection.connect();
     }
 
-    // Metoda do pobierania wszystkich użytkowników (np. do testów/admina)
-    public void getUzytkownicy() {
-        try {
-            String sql = "SELECT * FROM uzytkownik";
-            PreparedStatement statement = connection.prepareStatement(sql);
-            ResultSet resultSet = statement.executeQuery();
-
-            while (resultSet.next()) {
-                String imie = resultSet.getString("imie");
-                String nazwisko = resultSet.getString("nazwisko");
-                System.out.println(imie + " " + nazwisko);
-            }
-        } catch (SQLException e) {
-            System.out.println("Błąd wykonania zapytania: " + e.getMessage());
-        }
+    public UzytkownikDAO(Connection connection) {
+        this.connection = connection;
     }
 
-    // Sprawdzenie poprawności logowania
-    public boolean czyPoprawneLogowanie(String email, String haslo) {
-        String sql = "SELECT * FROM uzytkownik WHERE email = ? AND haslo = ?";
+    public List<Uzytkownik> getAllUzytkownicy() {
+        List<Uzytkownik> uzytkownicy = new ArrayList<>();
+        String sql = "SELECT * FROM Uzytkownik";
+
+        try (PreparedStatement stmt = connection.prepareStatement(sql);
+             ResultSet rs = stmt.executeQuery()) {
+
+            while (rs.next()) {
+                Uzytkownik u = new Uzytkownik(
+                        rs.getInt("id_uzytkownika"),
+                        rs.getString("imie"),
+                        rs.getString("nazwisko"),
+                        rs.getString("email"),
+                        rs.getString("haslo"),
+                        rs.getString("rola")
+                );
+                uzytkownicy.add(u);
+            }
+        } catch (SQLException e) {
+            System.out.println("Błąd pobierania użytkowników: " + e.getMessage());
+        }
+
+        return uzytkownicy;
+    }
+
+    public boolean insert(Uzytkownik uzytkownik) {
+        return dodajUzytkownika(uzytkownik);
+    }
+
+    // --- Wersja przyjmująca obiekt
+    public boolean dodajUzytkownika(Uzytkownik u) {
+        String sql = "INSERT INTO Uzytkownik (imie, nazwisko, email, haslo, rola) VALUES (?, ?, ?, ?, ?)";
 
         try (PreparedStatement stmt = connection.prepareStatement(sql)) {
-            stmt.setString(1, email);
-            stmt.setString(2, haslo);
-            ResultSet rs = stmt.executeQuery();
+            stmt.setString(1, u.getImie());
+            stmt.setString(2, u.getNazwisko());
+            stmt.setString(3, u.getEmail());
+            stmt.setString(4, u.getHaslo());
+            stmt.setString(5, u.getRola());
 
-            return rs.next(); // jeśli znaleziono użytkownika
+            return stmt.executeUpdate() > 0;
         } catch (SQLException e) {
-            System.out.println("Błąd logowania: " + e.getMessage());
+            System.out.println("Błąd dodawania użytkownika (obiekt): " + e.getMessage());
             return false;
         }
     }
 
-    // Pobranie roli użytkownika na podstawie e-maila
-    public String pobierzRole(String email) {
-        String sql = "SELECT rola FROM uzytkownik WHERE email = ?";
-
-        try (PreparedStatement stmt = connection.prepareStatement(sql)) {
-            stmt.setString(1, email);
-            ResultSet rs = stmt.executeQuery();
-
-            if (rs.next()) {
-                return rs.getString("rola");
-            }
-        } catch (SQLException e) {
-            System.out.println("Błąd przy pobieraniu roli: " + e.getMessage());
-        }
-
-        return null;
-    }
+    // --- Wersja przyjmująca 5 parametrów (GUI z niej korzysta!)
     public boolean dodajUzytkownika(String imie, String nazwisko, String email, String haslo, String rola) {
         String sql = "INSERT INTO Uzytkownik (imie, nazwisko, email, haslo, rola) VALUES (?, ?, ?, ?, ?)";
 
@@ -77,9 +76,55 @@ public class UzytkownikDAO {
 
             return stmt.executeUpdate() > 0;
         } catch (SQLException e) {
-            System.out.println("Błąd dodawania użytkownika: " + e.getMessage());
+            System.out.println("Błąd dodawania użytkownika (parametry): " + e.getMessage());
             return false;
         }
+    }
+
+    public List<Uzytkownik> getAll() {
+        return getAllUzytkownicy();
+    }
+
+    public boolean usunUzytkownika(int id) {
+        String sql = "DELETE FROM Uzytkownik WHERE id_uzytkownika = ?";
+
+        try (PreparedStatement stmt = connection.prepareStatement(sql)) {
+            stmt.setInt(1, id);
+            return stmt.executeUpdate() > 0;
+        } catch (SQLException e) {
+            System.out.println("Błąd usuwania użytkownika: " + e.getMessage());
+            return false;
+        }
+    }
+
+    public boolean czyPoprawneLogowanie(String email, String haslo) {
+        String sql = "SELECT * FROM uzytkownik WHERE email = ? AND haslo = ?";
+
+        try (PreparedStatement stmt = connection.prepareStatement(sql)) {
+            stmt.setString(1, email);
+            stmt.setString(2, haslo);
+            ResultSet rs = stmt.executeQuery();
+            return rs.next();
+        } catch (SQLException e) {
+            System.out.println("Błąd logowania: " + e.getMessage());
+            return false;
+        }
+    }
+
+    public String pobierzRole(String email) {
+        String sql = "SELECT rola FROM uzytkownik WHERE email = ?";
+
+        try (PreparedStatement stmt = connection.prepareStatement(sql)) {
+            stmt.setString(1, email);
+            ResultSet rs = stmt.executeQuery();
+            if (rs.next()) {
+                return rs.getString("rola");
+            }
+        } catch (SQLException e) {
+            System.out.println("Błąd przy pobieraniu roli: " + e.getMessage());
+        }
+
+        return null;
     }
 
     public int pobierzIdUzytkownika(String email) {
@@ -98,44 +143,4 @@ public class UzytkownikDAO {
 
         return -1;
     }
-    public List<Uzytkownik> getAllUzytkownicy() {
-        List<Uzytkownik> uzytkownicy = new ArrayList<>();
-        String sql = "SELECT * FROM Uzytkownik";
-
-        try (PreparedStatement stmt = connection.prepareStatement(sql);
-             ResultSet rs = stmt.executeQuery()) {
-
-            while (rs.next()) {
-                Uzytkownik uzytkownik = new Uzytkownik(
-                        rs.getInt("id_uzytkownika"),
-                        rs.getString("imie"),
-                        rs.getString("nazwisko"),
-                        rs.getString("email"),
-                        rs.getString("haslo"),
-                        rs.getString("rola")
-                );
-                uzytkownicy.add(uzytkownik);
-            }
-        } catch (SQLException e) {
-            System.out.println("Błąd pobierania użytkowników: " + e.getMessage());
-        }
-
-        return uzytkownicy;
-    }
-
-    public boolean usunUzytkownika(int id) {
-        String sql = "DELETE FROM Uzytkownik WHERE id_uzytkownika = ?";
-
-        try (PreparedStatement stmt = connection.prepareStatement(sql)) {
-            stmt.setInt(1, id);
-            return stmt.executeUpdate() > 0;
-        } catch (SQLException e) {
-            System.out.println("Błąd usuwania użytkownika: " + e.getMessage());
-            return false;
-        }
-    }
-    public UzytkownikDAO(Connection connection) {
-        this.connection = connection;
-    }
-
 }

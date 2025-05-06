@@ -27,4 +27,8 @@ public class Wizyta {
     public void setPacjentImieNazwisko(String pacjentImieNazwisko) { this.pacjentImieNazwisko = pacjentImieNazwisko; }
     public String getNotatki() { return notatki; }
     public void setNotatki(String notatki) { this.notatki = notatki; }
+    public int getIdWizyty() {
+        return id;
+    }
+
 }
