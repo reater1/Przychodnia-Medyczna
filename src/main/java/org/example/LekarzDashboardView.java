@@ -29,6 +29,8 @@ import java.util.Objects;
 import javafx.util.Pair;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
+import java.util.ArrayList;
 import java.util.stream.IntStream;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
@@ -318,10 +320,43 @@ public class LekarzDashboardView {
         label.setFont(new Font("Segoe UI", 16));
         label.setStyle("-fx-text-fill: #2c3e50;");
 
-        DatePicker datePicker = new DatePicker();
-        datePicker.setPrefWidth(150);
+        // Zakres dat
+        HBox dateRangeBox = new HBox(10);
+        dateRangeBox.setAlignment(Pos.CENTER_LEFT);
 
-        datePicker.setDayCellFactory(picker -> new DateCell() {
+        Label fromLabel = new Label("Od:");
+        DatePicker fromDatePicker = new DatePicker();
+        fromDatePicker.setPrefWidth(150);
+
+        Label toLabel = new Label("Do:");
+        DatePicker toDatePicker = new DatePicker();
+        toDatePicker.setPrefWidth(150);
+
+        CheckBox multiDateCheckBox = new CheckBox("Wiele dni");
+        multiDateCheckBox.setSelected(false);
+
+        // Ukryj wybór zakresu dat do momentu zaznaczenia checkbox'a
+        toLabel.setVisible(false);
+        toDatePicker.setVisible(false);
+
+        multiDateCheckBox.setOnAction(e -> {
+            boolean isMultiDate = multiDateCheckBox.isSelected();
+            toLabel.setVisible(isMultiDate);
+            toDatePicker.setVisible(isMultiDate);
+        });
+
+        dateRangeBox.getChildren().addAll(fromLabel, fromDatePicker, multiDateCheckBox, toLabel, toDatePicker);
+
+        // Ustawienie walidacji dat
+        fromDatePicker.setDayCellFactory(picker -> new DateCell() {
+            @Override
+            public void updateItem(LocalDate item, boolean empty) {
+                super.updateItem(item, empty);
+                setDisable(empty || item.isBefore(LocalDate.now()));
+            }
+        });
+
+        toDatePicker.setDayCellFactory(picker -> new DateCell() {
             @Override
             public void updateItem(LocalDate item, boolean empty) {
                 super.updateItem(item, empty);
@@ -344,27 +379,48 @@ public class LekarzDashboardView {
         );
         hoursBox.setAlignment(Pos.CENTER);
 
-        Button addButton = new Button("Dodaj dzień pracy");
+        Button addButton = new Button("Dodaj do harmonogramu");
         addButton.setStyle("-fx-background-color: #2ecc71; -fx-text-fill: white;");
         addButton.setOnAction(e -> {
-            LocalDate date = datePicker.getValue();
-            if (date != null) {
-                LocalTime startTime = LocalTime.of(startHourSpinner.getValue(), startMinuteSpinner.getValue());
-                LocalTime endTime = LocalTime.of(endHourSpinner.getValue(), endMinuteSpinner.getValue());
+            LocalDate fromDate = fromDatePicker.getValue();
 
-                if (endTime.isAfter(startTime)) {
-                    HarmonogramDAO dao = new HarmonogramDAO();
-                    if (dao.dodajHarmonogram(idLekarza, date, startTime, endTime)) {
-                        loadHarmonogram();
-                        showAlert("Sukces", "Dodano dzień pracy do harmonogramu", Alert.AlertType.INFORMATION);
-                    } else {
-                        showAlert("Błąd", "Nie udało się dodać dnia pracy", Alert.AlertType.ERROR);
-                    }
-                } else {
-                    showAlert("Błąd", "Godzina końca musi być późniejsza niż godzina startu", Alert.AlertType.ERROR);
+            if (fromDate == null) {
+                showAlert("Błąd", "Wybierz datę początkową", Alert.AlertType.ERROR);
+                return;
+            }
+
+            LocalTime startTime = LocalTime.of(startHourSpinner.getValue(), startMinuteSpinner.getValue());
+            LocalTime endTime = LocalTime.of(endHourSpinner.getValue(), endMinuteSpinner.getValue());
+
+            if (!endTime.isAfter(startTime)) {
+                showAlert("Błąd", "Godzina końca musi być późniejsza niż godzina startu", Alert.AlertType.ERROR);
+                return;
+            }
+
+            if (multiDateCheckBox.isSelected()) {
+                LocalDate toDate = toDatePicker.getValue();
+
+                if (toDate == null) {
+                    showAlert("Błąd", "Wybierz datę końcową", Alert.AlertType.ERROR);
+                    return;
                 }
+
+                if (toDate.isBefore(fromDate)) {
+                    showAlert("Błąd", "Data końcowa nie może być wcześniejsza niż początkowa", Alert.AlertType.ERROR);
+                    return;
+                }
+
+                // Dodaj harmonogram dla zakresu dat
+                dodajHarmonogramDlaZakresuDat(fromDate, toDate, startTime, endTime);
             } else {
-                showAlert("Błąd", "Wybierz datę", Alert.AlertType.ERROR);
+                // Dodaj harmonogram dla pojedynczego dnia
+                HarmonogramDAO dao = new HarmonogramDAO();
+                if (dao.dodajHarmonogram(idLekarza, fromDate, startTime, endTime)) {
+                    loadHarmonogram();
+                    showAlert("Sukces", "Dodano dzień pracy do harmonogramu", Alert.AlertType.INFORMATION);
+                } else {
+                    showAlert("Błąd", "Nie udało się dodać dnia pracy", Alert.AlertType.ERROR);
+                }
             }
         });
 
@@ -405,15 +461,17 @@ public class LekarzDashboardView {
 
         harmonogramTable.getColumns().addAll(dataCol, startCol, endCol);
 
-        HBox formBox = new HBox(10,
-                new Label("Data:"), datePicker,
-                new Label("Godziny pracy:"), hoursBox,
-                addButton, removeButton
+        VBox formBox = new VBox(10);
+        formBox.getChildren().addAll(
+                dateRangeBox,
+                new HBox(10, new Label("Godziny pracy:"), hoursBox)
         );
-        formBox.setAlignment(Pos.CENTER_LEFT);
         formBox.setPadding(new Insets(10));
 
-        VBox vbox = new VBox(10, label, formBox, harmonogramTable);
+        HBox buttonsBox = new HBox(10, addButton, removeButton);
+        buttonsBox.setAlignment(Pos.CENTER);
+
+        VBox vbox = new VBox(10, label, formBox, buttonsBox, harmonogramTable);
         vbox.setPadding(new Insets(20));
         vbox.setStyle("-fx-background-color: #ecf0f1;");
         return vbox;
@@ -431,6 +489,97 @@ public class LekarzDashboardView {
         HarmonogramDAO dao = new HarmonogramDAO();
         List<Harmonogram> harmonogramList = dao.getHarmonogramLekarza(idLekarza);
         harmonogramTable.setItems(FXCollections.observableArrayList(harmonogramList));
+    }
+
+    private void dodajHarmonogramDlaZakresuDat(LocalDate dataOd, LocalDate dataDo, LocalTime godzinaStart, LocalTime godzinaKoniec) {
+        HarmonogramDAO dao = new HarmonogramDAO();
+        int licznikDni = 0;
+        int licznikBledow = 0;
+
+        // Tworzymy listę dat od dataOd do dataDo
+        List<LocalDate> daty = new ArrayList<>();
+        LocalDate currentDate = dataOd;
+        while (!currentDate.isAfter(dataDo)) {
+            daty.add(currentDate);
+            currentDate = currentDate.plusDays(1);
+        }
+
+        // Dialog potwierdzający
+        Alert confirmDialog = new Alert(Alert.AlertType.CONFIRMATION);
+        confirmDialog.setTitle("Potwierdzenie");
+        confirmDialog.setHeaderText("Dodawanie harmonogramu dla wielu dni");
+        confirmDialog.setContentText("Czy na pewno chcesz dodać harmonogram dla " + daty.size() + " dni?");
+
+        Optional<ButtonType> result = confirmDialog.showAndWait();
+        if (result.isPresent() && result.get() == ButtonType.OK) {
+            // Progress bar dialog
+            Stage progressStage = new Stage();
+            progressStage.initModality(Modality.APPLICATION_MODAL);
+            progressStage.setTitle("Dodawanie harmonogramu");
+            progressStage.setResizable(false);
+
+            ProgressBar progressBar = new ProgressBar(0);
+            progressBar.setPrefWidth(300);
+
+            Label statusLabel = new Label("Przetwarzanie...");
+
+            VBox progressBox = new VBox(10, statusLabel, progressBar);
+            progressBox.setPadding(new Insets(20));
+            progressBox.setAlignment(Pos.CENTER);
+
+            Scene progressScene = new Scene(progressBox);
+            progressStage.setScene(progressScene);
+            progressStage.show();
+
+            // Wykonaj dodawanie w osobnym wątku
+            Thread thread = new Thread(() -> {
+                int totalDays = daty.size();
+                final int[] processed = {0};
+                final int[] successful = {0};
+                final int[] failed = {0};
+
+                for (LocalDate data : daty) {
+                    try {
+                        boolean success = dao.dodajHarmonogram(idLekarza, data, godzinaStart, godzinaKoniec);
+
+                        if (success) {
+                            successful[0]++;
+                        } else {
+                            failed[0]++;
+                        }
+                    } catch (Exception ex) {
+                        failed[0]++;
+                    }
+
+                    processed[0]++;
+                    double progress = (double) processed[0] / totalDays;
+
+
+                    Platform.runLater(() -> {
+                        progressBar.setProgress(progress);
+                        statusLabel.setText("Przetworzono " + processed[0] + " z " + totalDays + " dni");
+                    });
+                }
+
+
+                Platform.runLater(() -> {
+                    progressStage.close();
+
+                    // Pokaż podsumowanie
+                    Alert summary = new Alert(Alert.AlertType.INFORMATION);
+                    summary.setTitle("Podsumowanie operacji");
+                    summary.setHeaderText("Dodawanie harmonogramu zakończone");
+                    summary.setContentText("Pomyślnie dodano: " + successful[0] + " dni\n" +
+                            "Błędy: " + failed[0] + " dni");
+                    summary.showAndWait();
+
+                    // Odśwież tabelę harmonogramów
+                    loadHarmonogram();
+                });
+            });
+
+            thread.start();
+        }
     }
 
     private VBox createPacjenciTab() {
