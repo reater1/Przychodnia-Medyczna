@@ -429,6 +429,17 @@ public class LekarzDashboardView {
         removeButton.setOnAction(e -> {
             Harmonogram selected = harmonogramTable.getSelectionModel().getSelectedItem();
             if (selected != null) {
+                // Sprawdzanie, czy data jest w ciągu 14 dni od dziś
+                LocalDate today = LocalDate.now();
+                LocalDate limitDate = today.plusDays(14);
+
+                if (selected.getData().isBefore(limitDate) && !selected.getData().isBefore(today)) {
+                    showAlert("Ograniczenie",
+                            "Nie można usunąć dnia pracy w ciągu najbliższych 14 dni.\nPacjenci mogą mieć już zaplanowane wizyty w tym terminie.",
+                            Alert.AlertType.WARNING);
+                    return;
+                }
+
                 HarmonogramDAO dao = new HarmonogramDAO();
                 if (dao.usunHarmonogram(idLekarza, selected.getData())) {
                     loadHarmonogram();

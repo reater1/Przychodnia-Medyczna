@@ -1,12 +1,14 @@
 package org.example;
 
 import javafx.application.Platform;
+import javafx.collections.FXCollections;
 import javafx.event.ActionEvent;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
+import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
@@ -15,8 +17,10 @@ import javafx.stage.Stage;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.LocalDateTime;
+import java.time.DayOfWeek;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 public class AdminDashboardView {
@@ -50,7 +54,8 @@ public class AdminDashboardView {
         patientsBtn = createMenuButton("👥 Pacjenci");
         usersBtn = createMenuButton("👤 Dodaj user");
         manageUsersBtn = createMenuButton("👥 Użytkownicy");
-        VBox sideMenu = new VBox(20, addPatientBtn, scheduleVisitBtn, patientsBtn, usersBtn, manageUsersBtn);
+        Button harmonogramyBtn = createMenuButton("📆 Harmonogramy");
+        VBox sideMenu = new VBox(20, addPatientBtn, scheduleVisitBtn, patientsBtn, usersBtn, manageUsersBtn, harmonogramyBtn);
         sideMenu.setPadding(new Insets(30));
         sideMenu.setStyle("-fx-background-color: #34495E;");
         sideMenu.setPrefWidth(220);
@@ -844,6 +849,252 @@ public class AdminDashboardView {
             VBox mainContainer = new VBox(10, searchField, scrollPane);
             centerContent.getChildren().add(mainContainer);
         });
+
+        harmonogramyBtn.setOnAction(e -> {
+            centerContent.getChildren().clear();
+
+            Label sectionTitle = new Label("📆 Zarządzanie harmonogramami lekarzy");
+            sectionTitle.setFont(new Font("Segoe UI Semibold", 24));
+            sectionTitle.setTextFill(Color.web("#2C3E50"));
+
+            // Panel wyboru lekarza
+            HBox lekarzSelectionPane = new HBox(15);
+            lekarzSelectionPane.setAlignment(Pos.CENTER_LEFT);
+
+            Label lekarzLabel = new Label("Wybierz lekarza:");
+            lekarzLabel.setFont(new Font("Segoe UI", 14));
+
+            ComboBox<Lekarz> lekarzComboBox = new ComboBox<>();
+            lekarzComboBox.setPrefWidth(300);
+            lekarzComboBox.setCellFactory(param -> new ListCell<>() {
+                @Override
+                protected void updateItem(Lekarz lekarz, boolean empty) {
+                    super.updateItem(lekarz, empty);
+                    setText(empty || lekarz == null ? null :
+                            lekarz.getImie() + " " + lekarz.getNazwisko() + " (" + lekarz.getSpecjalizacja() + ")");
+                }
+            });
+
+            // Załaduj lekarzy
+            LekarzDAO lekarzDAO = new LekarzDAO();
+            lekarzComboBox.getItems().addAll(lekarzDAO.getAllLekarze());
+
+            lekarzSelectionPane.getChildren().addAll(lekarzLabel, lekarzComboBox);
+
+            // Tabela harmonogramów
+            TableView<Harmonogram> harmonogramTable = new TableView<>();
+            harmonogramTable.setPlaceholder(new Label("Wybierz lekarza, aby zobaczyć jego harmonogram"));
+            harmonogramTable.setPrefHeight(300);
+
+            TableColumn<Harmonogram, LocalDate> dataColumn = new TableColumn<>("Data");
+            dataColumn.setCellValueFactory(new PropertyValueFactory<>("data"));
+            dataColumn.setPrefWidth(150);
+
+            TableColumn<Harmonogram, LocalTime> startColumn = new TableColumn<>("Godzina rozpoczęcia");
+            startColumn.setCellValueFactory(new PropertyValueFactory<>("godzinaStart"));
+            startColumn.setPrefWidth(150);
+
+            TableColumn<Harmonogram, LocalTime> koniecColumn = new TableColumn<>("Godzina zakończenia");
+            koniecColumn.setCellValueFactory(new PropertyValueFactory<>("godzinaKoniec"));
+            koniecColumn.setPrefWidth(150);
+
+            harmonogramTable.getColumns().addAll(dataColumn, startColumn, koniecColumn);
+
+            // Panel dodawania nowego harmonogramu
+            TitledPane addHarmonogramPane = new TitledPane();
+            addHarmonogramPane.setText("Dodaj nowy harmonogram");
+            addHarmonogramPane.setExpanded(false);
+
+            GridPane addForm = new GridPane();
+            addForm.setHgap(15);
+            addForm.setVgap(10);
+            addForm.setPadding(new Insets(15));
+
+            Label dataLabel = new Label("Data:");
+            DatePicker dataPicker = new DatePicker();
+
+            Label startLabel = new Label("Godzina rozpoczęcia:");
+            ComboBox<String> startHourCombo = new ComboBox<>();
+            for (int i = 8; i <= 20; i++) {
+                startHourCombo.getItems().add(String.format("%02d:00", i));
+                startHourCombo.getItems().add(String.format("%02d:30", i));
+            }
+
+            Label koniecLabel = new Label("Godzina zakończenia:");
+            ComboBox<String> koniecHourCombo = new ComboBox<>();
+            for (int i = 8; i <= 20; i++) {
+                koniecHourCombo.getItems().add(String.format("%02d:00", i));
+                koniecHourCombo.getItems().add(String.format("%02d:30", i));
+            }
+
+            CheckBox multiDayCheckbox = new CheckBox("Dodaj dla zakresu dat");
+
+            Label endDateLabel = new Label("Data końcowa:");
+            DatePicker endDatePicker = new DatePicker();
+            endDatePicker.setDisable(true);
+
+            multiDayCheckbox.selectedProperty().addListener((obs, oldVal, newVal) -> {
+                endDatePicker.setDisable(!newVal);
+            });
+
+            Button addButton = new Button("Dodaj do harmonogramu");
+            addButton.setStyle("-fx-background-color: #27AE60; -fx-text-fill: white;");
+
+            addForm.add(dataLabel, 0, 0);
+            addForm.add(dataPicker, 1, 0);
+            addForm.add(startLabel, 0, 1);
+            addForm.add(startHourCombo, 1, 1);
+            addForm.add(koniecLabel, 0, 2);
+            addForm.add(koniecHourCombo, 1, 2);
+            addForm.add(multiDayCheckbox, 0, 3, 2, 1);
+            addForm.add(endDateLabel, 0, 4);
+            addForm.add(endDatePicker, 1, 4);
+            addForm.add(addButton, 1, 5);
+
+            addHarmonogramPane.setContent(addForm);
+
+            // Przycisk usuwania harmonogramu
+            Button deleteButton = new Button("Usuń wybrany dzień");
+            deleteButton.setStyle("-fx-background-color: #E74C3C; -fx-text-fill: white;");
+            deleteButton.setDisable(true);
+
+            harmonogramTable.getSelectionModel().selectedItemProperty().addListener(
+                    (observable, oldValue, newValue) -> deleteButton.setDisable(newValue == null));
+
+            HBox controlsBox = new HBox(10, deleteButton);
+            controlsBox.setPadding(new Insets(10, 0, 0, 0));
+
+            // Załadowanie harmonogramu po wyborze lekarza
+            lekarzComboBox.setOnAction(event -> {
+                Lekarz selectedLekarz = lekarzComboBox.getValue();
+                if (selectedLekarz != null) {
+                    HarmonogramDAO harmonogramDAO = new HarmonogramDAO();
+                    List<Harmonogram> harmonogramy = harmonogramDAO.getHarmonogramLekarza(selectedLekarz.getId());
+                    harmonogramTable.setItems(FXCollections.observableArrayList(harmonogramy));
+                }
+            });
+
+            // Obsługa dodawania harmonogramu
+            addButton.setOnAction(event -> {
+                Lekarz selectedLekarz = lekarzComboBox.getValue();
+                if (selectedLekarz == null) {
+                    showAlert("Błąd", "Wybierz lekarza", Alert.AlertType.WARNING);
+                    return;
+                }
+
+                LocalDate startDate = dataPicker.getValue();
+                if (startDate == null) {
+                    showAlert("Błąd", "Wybierz datę", Alert.AlertType.WARNING);
+                    return;
+                }
+
+                String startTimeStr = startHourCombo.getValue();
+                String endTimeStr = koniecHourCombo.getValue();
+                if (startTimeStr == null || endTimeStr == null) {
+                    showAlert("Błąd", "Wybierz godziny pracy", Alert.AlertType.WARNING);
+                    return;
+                }
+
+                LocalTime startTime = LocalTime.parse(startTimeStr);
+                LocalTime endTime = LocalTime.parse(endTimeStr);
+
+                if (startTime.isAfter(endTime) || startTime.equals(endTime)) {
+                    showAlert("Błąd", "Godzina rozpoczęcia musi być wcześniejsza niż zakończenia", Alert.AlertType.WARNING);
+                    return;
+                }
+
+                if (multiDayCheckbox.isSelected()) {
+                    LocalDate endDate = endDatePicker.getValue();
+                    if (endDate == null) {
+                        showAlert("Błąd", "Wybierz datę końcową", Alert.AlertType.WARNING);
+                        return;
+                    }
+
+                    if (endDate.isBefore(startDate)) {
+                        showAlert("Błąd", "Data końcowa nie może być wcześniejsza niż początkowa", Alert.AlertType.WARNING);
+                        return;
+                    }
+
+                    // Dodaj harmonogram dla zakresu dat
+                    HarmonogramDAO dao = new HarmonogramDAO();
+                    boolean allSuccess = true;
+
+                    for (LocalDate date = startDate; !date.isAfter(endDate); date = date.plusDays(1)) {
+                        // Pomijamy weekendy
+                        if (date.getDayOfWeek() != DayOfWeek.SATURDAY && date.getDayOfWeek() != DayOfWeek.SUNDAY) {
+                            if (!dao.dodajHarmonogram(selectedLekarz.getId(), date, startTime, endTime)) {
+                                allSuccess = false;
+                            }
+                        }
+                    }
+
+                    if (allSuccess) {
+                        showAlert("Sukces", "Harmonogram został dodany dla wybranego zakresu dat", Alert.AlertType.INFORMATION);
+                    } else {
+                        showAlert("Ostrzeżenie", "Nie wszystkie dni zostały dodane do harmonogramu", Alert.AlertType.WARNING);
+                    }
+                } else {
+                    // Dodaj harmonogram dla pojedynczego dnia
+                    HarmonogramDAO dao = new HarmonogramDAO();
+                    if (dao.dodajHarmonogram(selectedLekarz.getId(), startDate, startTime, endTime)) {
+                        showAlert("Sukces", "Dodano dzień pracy do harmonogramu", Alert.AlertType.INFORMATION);
+                    } else {
+                        showAlert("Błąd", "Nie udało się dodać dnia pracy", Alert.AlertType.ERROR);
+                    }
+                }
+
+                // Odśwież harmonogram
+                lekarzComboBox.fireEvent(new ActionEvent());
+            });
+
+            // Obsługa usuwania harmonogramu
+            deleteButton.setOnAction(event -> {
+                Harmonogram selected = harmonogramTable.getSelectionModel().getSelectedItem();
+                if (selected == null) return;
+
+                Lekarz selectedLekarz = lekarzComboBox.getValue();
+                if (selectedLekarz == null) return;
+
+                Alert confirmAlert = new Alert(Alert.AlertType.CONFIRMATION);
+                confirmAlert.setTitle("Potwierdzenie");
+                confirmAlert.setHeaderText("Usuwanie dnia pracy");
+                confirmAlert.setContentText("Czy na pewno chcesz usunąć wybrany dzień z harmonogramu?");
+
+                Optional<ButtonType> result = confirmAlert.showAndWait();
+                if (result.isPresent() && result.get() == ButtonType.OK) {
+                    HarmonogramDAO dao = new HarmonogramDAO();
+                    if (dao.usunHarmonogram(selected.getIdLekarza(), selected.getData())) {
+                        lekarzComboBox.fireEvent(new ActionEvent()); // Odśwież
+                        showAlert("Sukces", "Usunięto dzień pracy z harmonogramu", Alert.AlertType.INFORMATION);
+                    } else {
+                        showAlert("Błąd", "Nie udało się usunąć dnia pracy", Alert.AlertType.ERROR);
+                    }
+                }
+            });
+
+            VBox container = new VBox(15);
+            container.setPadding(new Insets(20));
+            container.getChildren().addAll(
+                    sectionTitle,
+                    lekarzSelectionPane,
+                    harmonogramTable,
+                    controlsBox,
+                    addHarmonogramPane
+            );
+
+            ScrollPane scrollPane = new ScrollPane(container);
+            scrollPane.setFitToWidth(true);
+
+            centerContent.getChildren().add(scrollPane);
+        });
+    }
+
+    private static void showAlert(String title, String message, Alert.AlertType alertType) {
+        Alert alert = new Alert(alertType);
+        alert.setTitle(title);
+        alert.setHeaderText(null);
+        alert.setContentText(message);
+        alert.showAndWait();
     }
 
     private static void pokazWizytyPacjenta(StackPane centerContent, Pacjent pacjent) {
