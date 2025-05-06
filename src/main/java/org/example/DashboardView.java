@@ -244,6 +244,12 @@ public class DashboardView {
             findNextAvailableBtn.setVisible(false);
             findNextAvailableBtn.setTooltip(new Tooltip("System znajdzie najbliższy wolny termin dla wybranego lekarza"));
 
+            // Przycisk znajdowania następnego terminu
+            Button findNextTermBtn = new Button("Szukaj następnego terminu");
+            findNextTermBtn.setStyle("-fx-background-color: #9B59B6; -fx-text-fill: white;");
+            findNextTermBtn.setVisible(false);
+            findNextTermBtn.setTooltip(new Tooltip("Znajdź następny wolny termin po aktualnie wybranym"));
+
             // Kontener dla godzin
             GridPane hoursGrid = new GridPane();
             hoursGrid.setHgap(8);
@@ -254,7 +260,7 @@ public class DashboardView {
             Button[] selectedHourBtn = {null};
             LocalDateTime[] selectedDateTime = {null};
 
-            dateTimeBox.getChildren().addAll(datePicker, hoursGrid, findNextAvailableBtn);
+            dateTimeBox.getChildren().addAll(datePicker, hoursGrid, findNextAvailableBtn, findNextTermBtn);
 
             // Krok 3: Wyszukiwanie pacjenta
             Label step3Label = new Label("3. Wyszukaj pacjenta (możesz wpisać kilka parametrów oddzielonych spacją):");
@@ -342,6 +348,44 @@ public class DashboardView {
                     });
                 } else {
                     new Alert(Alert.AlertType.INFORMATION, "Nie znaleziono wolnego terminu").showAndWait();
+                }
+            });
+
+            // Obsługa przycisku znajdowania następnego terminu
+            findNextTermBtn.setOnAction(event -> {
+                Lekarz selectedDoctor = lekarzComboBox.getValue();
+                if (selectedDoctor == null || selectedDateTime[0] == null) {
+                    new Alert(Alert.AlertType.WARNING, "Najpierw wybierz lekarza i termin").showAndWait();
+                    return;
+                }
+
+                WizytaDAO wizytaDAO = new WizytaDAO();
+                LocalDateTime najblizszyWolny = wizytaDAO.znajdzNajblizszyWolnyTermin(
+                        selectedDoctor.getId(),
+                        selectedDateTime[0].plusMinutes(30) // Szukamy od następnego terminu
+                );
+
+                if (najblizszyWolny != null) {
+                    // Ustaw datę i godzinę
+                    datePicker.setValue(najblizszyWolny.toLocalDate());
+
+                    // Symuluj wybór daty, aby załadowały się godziny
+                    datePicker.fireEvent(new ActionEvent());
+
+                    // Znajdź i zaznacz odpowiedni przycisk z godziną
+                    Platform.runLater(() -> {
+                        for (Node node : hoursGrid.getChildren()) {
+                            if (node instanceof Button) {
+                                Button hourBtn = (Button) node;
+                                if (hourBtn.getText().equals(najblizszyWolny.toLocalTime().toString().substring(0, 5))) {
+                                    hourBtn.fire();
+                                    break;
+                                }
+                            }
+                        }
+                    });
+                } else {
+                    new Alert(Alert.AlertType.INFORMATION, "Nie znaleziono kolejnego wolnego terminu").showAndWait();
                 }
             });
 
@@ -445,6 +489,9 @@ public class DashboardView {
                                 selectedHourBtn[0] = hourBtn;
                                 selectedDateTime[0] = dateTime;
 
+                                // Pokaż przycisk szukania następnego terminu
+                                findNextTermBtn.setVisible(true);
+
                                 // Pokaż krok 3
                                 step3Label.setVisible(true);
                                 patientBox.setVisible(true);
@@ -500,6 +547,7 @@ public class DashboardView {
                     patientBox.setVisible(false);
                     confirmBtn.setVisible(false);
                     findNextAvailableBtn.setVisible(false);
+                    findNextTermBtn.setVisible(false);
                 } else {
                     statusLabel.setText("Błąd podczas umawiania wizyty!");
                     statusLabel.setTextFill(Color.RED);

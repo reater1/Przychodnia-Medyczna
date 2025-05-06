@@ -41,6 +41,10 @@ public class UzytkownikDAO {
         return uzytkownicy;
     }
 
+    public List<Uzytkownik> getAll() {
+        return getAllUzytkownicy();
+    }
+
     public boolean insert(Uzytkownik uzytkownik) {
         return dodajUzytkownika(uzytkownik);
     }
@@ -79,10 +83,6 @@ public class UzytkownikDAO {
             System.out.println("Błąd dodawania użytkownika (parametry): " + e.getMessage());
             return false;
         }
-    }
-
-    public List<Uzytkownik> getAll() {
-        return getAllUzytkownicy();
     }
 
     public boolean usunUzytkownika(int id) {

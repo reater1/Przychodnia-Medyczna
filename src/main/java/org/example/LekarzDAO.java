@@ -95,9 +95,33 @@ public class LekarzDAO {
     public boolean dodajLekarza(Lekarz lekarz) {
         return insert(lekarz);
     }
+
     public boolean dodajLekarza(int idUzytkownika, String specjalizacja) {
         Lekarz lekarz = new Lekarz(idUzytkownika, specjalizacja);
         return insert(lekarz);
     }
 
+    public Lekarz getLekarzById(int idLekarza) {
+        String sql = "SELECT l.id_lekarza, u.imie, u.nazwisko, l.specjalizacja " +
+                "FROM lekarz l JOIN uzytkownik u ON l.id_uzytkownika = u.id_uzytkownika " +
+                "WHERE l.id_lekarza = ?";
+
+        try (PreparedStatement stmt = connection.prepareStatement(sql)) {
+            stmt.setInt(1, idLekarza);
+            ResultSet rs = stmt.executeQuery();
+
+            if (rs.next()) {
+                return new Lekarz(
+                        rs.getInt("id_lekarza"),
+                        rs.getString("imie"),
+                        rs.getString("nazwisko"),
+                        rs.getString("specjalizacja")
+                );
+            }
+        } catch (SQLException e) {
+            System.out.println("Błąd pobierania lekarza: " + e.getMessage());
+        }
+
+        return null;
+    }
 }

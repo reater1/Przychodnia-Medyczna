@@ -82,6 +82,7 @@ public class DatabaseInitializer {
             String createSkierowanieTableSQL = "CREATE TABLE IF NOT EXISTS Skierowanie (" +
                     "id_skierowania INT AUTO_INCREMENT PRIMARY KEY, " +
                     "id_wizyty INT NOT NULL, " +
+                    "rozpoznanie TEXT, " +
                     "opis TEXT NOT NULL, " +
                     "FOREIGN KEY (id_wizyty) REFERENCES Wizyta(id_wizyty) ON DELETE CASCADE);";
 
