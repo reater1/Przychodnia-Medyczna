@@ -5,7 +5,10 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 public class WizytaDAO {
     private Connection connection;
@@ -163,6 +166,61 @@ public class WizytaDAO {
         }
 
         return null; // Nie znaleziono wolnego terminu w ciągu 30 dni
+    }
+
+    public class WynikWyszukiwania {
+        private Lekarz lekarz;
+        private LocalDateTime termin;
+
+        public WynikWyszukiwania(Lekarz lekarz, LocalDateTime termin) {
+            this.lekarz = lekarz;
+            this.termin = termin;
+        }
+
+        public Lekarz getLekarz() {
+            return lekarz;
+        }
+
+        public LocalDateTime getTermin() {
+            return termin;
+        }
+    }
+
+    public WynikWyszukiwania znajdzNajblizszyWolnyTerminDlaSpecjalizacji(String specjalizacja, LocalDateTime odKiedy) {
+        LekarzDAO lekarzDAO = new LekarzDAO();
+        List<Lekarz> lekarzeSpecjalisci = lekarzDAO.getAllLekarze().stream()
+                .filter(lekarz -> lekarz.getSpecjalizacja().equalsIgnoreCase(specjalizacja))
+                .collect(Collectors.toList());
+
+        if (lekarzeSpecjalisci.isEmpty()) {
+            return null; // Brak lekarzy o podanej specjalizacji
+        }
+
+        // Mapa przechowująca lekarza i jego najbliższy wolny termin
+        Map<Lekarz, LocalDateTime> dostepneTerminy = new HashMap<>();
+
+        // Sprawdź dostępne terminy dla każdego lekarza o danej specjalizacji
+        for (Lekarz lekarz : lekarzeSpecjalisci) {
+            LocalDateTime najblizszy = znajdzNajblizszyWolnyTermin(lekarz.getId(), odKiedy);
+            if (najblizszy != null) {
+                dostepneTerminy.put(lekarz, najblizszy);
+            }
+        }
+
+        if (dostepneTerminy.isEmpty()) {
+            return null; // Żaden lekarz nie ma dostępnych terminów
+        }
+
+        // Znajdź lekarza z najwcześniejszym wolnym terminem
+        Map.Entry<Lekarz, LocalDateTime> najszybszyTermin = dostepneTerminy.entrySet().stream()
+                .min(Map.Entry.comparingByValue())
+                .orElse(null);
+
+        if (najszybszyTermin == null) {
+            return null;
+        }
+
+        return new WynikWyszukiwania(najszybszyTermin.getKey(), najszybszyTermin.getValue());
     }
 
     // Metoda pomocnicza do sprawdzania czy termin jest zajęty

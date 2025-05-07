@@ -7,6 +7,9 @@ import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
+import java.util.Set;
+import java.util.Map;
+import java.util.HashMap;
 import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
@@ -230,37 +233,108 @@ public class DashboardView {
             Label step2Label = new Label("2. Wybierz datę i godzinę:");
             step2Label.setFont(new Font("Segoe UI", 16));
             step2Label.setVisible(false);
-
+            
             HBox dateTimeBox = new HBox(15);
             dateTimeBox.setAlignment(Pos.CENTER_LEFT);
-
+            
             DatePicker datePicker = new DatePicker();
             datePicker.setPrefWidth(200);
             datePicker.setVisible(false);
-
-            // Przycisk znajdowania najbliższego wolnego terminu
-            Button findNextAvailableBtn = new Button("Znajdź najbliższy wolny termin");
-            findNextAvailableBtn.setStyle("-fx-background-color: #3498DB; -fx-text-fill: white;");
-            findNextAvailableBtn.setVisible(false);
-            findNextAvailableBtn.setTooltip(new Tooltip("System znajdzie najbliższy wolny termin dla wybranego lekarza"));
-
-            // Przycisk znajdowania następnego terminu
-            Button findNextTermBtn = new Button("Szukaj następnego terminu");
-            findNextTermBtn.setStyle("-fx-background-color: #9B59B6; -fx-text-fill: white;");
-            findNextTermBtn.setVisible(false);
-            findNextTermBtn.setTooltip(new Tooltip("Znajdź następny wolny termin po aktualnie wybranym"));
-
+            
             // Kontener dla godzin
             GridPane hoursGrid = new GridPane();
             hoursGrid.setHgap(8);
             hoursGrid.setVgap(8);
             hoursGrid.setVisible(false);
-
+            
+            // Przycisk znajdowania najbliższego wolnego terminu
+            Button findNextAvailableBtn = new Button("Znajdź najbliższy wolny termin");
+            findNextAvailableBtn.setStyle("-fx-background-color: #3498DB; -fx-text-fill: white;");
+            findNextAvailableBtn.setVisible(false);
+            findNextAvailableBtn.setTooltip(new Tooltip("System znajdzie najbliższy wolny termin dla wybranego lekarza"));
+            
+            // Przycisk znajdowania następnego terminu
+            Button findNextTermBtn = new Button("Szukaj następnego terminu");
+            findNextTermBtn.setStyle("-fx-background-color: #9B59B6; -fx-text-fill: white;");
+            findNextTermBtn.setVisible(false);
+            findNextTermBtn.setTooltip(new Tooltip("Znajdź następny wolny termin po aktualnie wybranym"));
+            
             // Przechowuje wybraną godzinę
             Button[] selectedHourBtn = {null};
             LocalDateTime[] selectedDateTime = {null};
-
+            
             dateTimeBox.getChildren().addAll(datePicker, hoursGrid, findNextAvailableBtn, findNextTermBtn);
+            
+            // Dodatkowy panel do wyszukiwania lekarza po specjalizacji
+            VBox specjalizacjaBox = new VBox(10);
+            specjalizacjaBox.setAlignment(Pos.CENTER_LEFT);
+            
+            Label specjalizacjaLabel = new Label("Znajdź najszybszy termin do specjalisty:");
+            specjalizacjaLabel.setFont(new Font("Segoe UI", 14));
+            
+            HBox searchBox = new HBox(10);
+            searchBox.setAlignment(Pos.CENTER_LEFT);
+            
+            ComboBox<String> specjalizacjaComboBox = new ComboBox<>();
+            // Pobierz wszystkie unikalne specjalizacje z bazy danych
+            Set<String> specjalizacje = lekarzDAO.getAllLekarze().stream()
+                    .map(Lekarz::getSpecjalizacja)
+                    .collect(Collectors.toSet());
+            specjalizacjaComboBox.getItems().addAll(specjalizacje);
+            specjalizacjaComboBox.setPromptText("Wybierz specjalizację");
+            
+            Button szukajTerminuBtn = new Button("Szukaj terminu");
+            szukajTerminuBtn.setStyle("-fx-background-color: #16A085; -fx-text-fill: white;");
+            
+            searchBox.getChildren().addAll(specjalizacjaComboBox, szukajTerminuBtn);
+            specjalizacjaBox.getChildren().addAll(specjalizacjaLabel, searchBox);
+            
+            // Dodanie obsługi wyszukiwania po specjalizacji
+            szukajTerminuBtn.setOnAction(ev -> {
+                String wybranaSpecjalizacja = specjalizacjaComboBox.getValue();
+                if (wybranaSpecjalizacja == null || wybranaSpecjalizacja.isEmpty()) {
+                    new Alert(Alert.AlertType.WARNING, "Wybierz specjalizację!").showAndWait();
+                    return;
+                }
+                
+                WizytaDAO wizytaDAO = new WizytaDAO();
+                WizytaDAO.WynikWyszukiwania wynik = wizytaDAO.znajdzNajblizszyWolnyTerminDlaSpecjalizacji(
+                        wybranaSpecjalizacja, 
+                        LocalDateTime.now()
+                );
+                
+                if (wynik == null) {
+                    new Alert(Alert.AlertType.INFORMATION, 
+                            "Nie znaleziono dostępnych terminów dla specjalizacji: " + wybranaSpecjalizacja)
+                            .showAndWait();
+                    return;
+                }
+                
+                // Ustaw znalezionego lekarza w combobox
+                lekarzComboBox.setValue(wynik.getLekarz());
+                
+                // Symuluj wybór lekarza
+                lekarzComboBox.fireEvent(new ActionEvent());
+                
+                // Ustaw datę w datePicker
+                datePicker.setValue(wynik.getTermin().toLocalDate());
+                
+                // Symuluj wybór daty, aby załadowały się godziny
+                datePicker.fireEvent(new ActionEvent());
+                
+                // Znajdź i zaznacz odpowiedni przycisk z godziną
+                Platform.runLater(() -> {
+                    for (Node node : hoursGrid.getChildren()) {
+                        if (node instanceof Button) {
+                            Button hourBtn = (Button) node;
+                            if (hourBtn.getText().equals(wynik.getTermin().toLocalTime().toString().substring(0, 5))) {
+                                hourBtn.fire();
+                                break;
+                            }
+                        }
+                    }
+                });
+            });
 
             // Krok 3: Wyszukiwanie pacjenta
             Label step3Label = new Label("3. Wyszukaj pacjenta (możesz wpisać kilka parametrów oddzielonych spacją):");
@@ -558,6 +632,8 @@ public class DashboardView {
             patientBox.getChildren().addAll(searchField, patientsList);
             mainContainer.getChildren().addAll(
                     sectionTitle,
+                    specjalizacjaBox,
+                    new Separator(),
                     step1Label,
                     lekarzComboBox,
                     step2Label,
