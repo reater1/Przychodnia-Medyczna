@@ -545,6 +545,51 @@ public class AdminDashboardView {
             VBox listContainer = new VBox(10);
             listContainer.setPadding(new Insets(20));
 
+            // Dodawanie pacjentów do kontenera od razu po załadowaniu widoku
+            pacjenci.forEach(pacjent -> {
+                VBox pacjentBox = new VBox(5);
+                pacjentBox.setStyle("-fx-border-color: #ccc; -fx-border-radius: 8; -fx-background-radius: 8; -fx-padding: 10; -fx-background-color: white;");
+                Label infoLabel = new Label(
+                        "Imię: " + pacjent.getImie() + "\n" +
+                                "Nazwisko: " + pacjent.getNazwisko() + "\n" +
+                                "PESEL: " + pacjent.getPesel() + "\n" +
+                                "Data urodzenia: " + pacjent.getDataUrodzenia() + "\n" +
+                                "Adres: " + pacjent.getAdres() + "\n" +
+                                "Telefon: " + pacjent.getTelefon()
+                );
+                infoLabel.setFont(new Font("Segoe UI", 14));
+
+                Button edytujBtn = new Button("Edytuj");
+                Button usunBtn = new Button("Usuń");
+                Button wizytyBtn = new Button("Pokaż wizyty");
+
+                // Stylowanie przycisków
+                edytujBtn.setStyle("-fx-background-color: #2980B9; -fx-text-fill: white;");
+                usunBtn.setStyle("-fx-background-color: #E74C3C; -fx-text-fill: white;");
+                wizytyBtn.setStyle("-fx-background-color: #27AE60; -fx-text-fill: white;");
+
+                edytujBtn.setOnAction(ev -> {
+                    pokazFormularzEdycji(centerContent, pacjent);
+                });
+
+                usunBtn.setOnAction(ev -> {
+                    boolean success = pacjentDAO.usunPacjenta(pacjent.getId());
+                    if (success) {
+                        patientsBtn.fire(); // Odśwież widok
+                    } else {
+                        new Alert(Alert.AlertType.ERROR, "Nie udało się usunąć pacjenta.").showAndWait();
+                    }
+                });
+
+                wizytyBtn.setOnAction(ev -> {
+                    pokazWizytyPacjenta(centerContent, pacjent);
+                });
+
+                HBox btns = new HBox(10, edytujBtn, usunBtn, wizytyBtn);
+                pacjentBox.getChildren().addAll(infoLabel, btns);
+                listContainer.getChildren().add(pacjentBox);
+            });
+
             // Funkcja do filtrowania pacjentów
             searchField.textProperty().addListener((observable, oldValue, newValue) -> {
                 listContainer.getChildren().clear();
@@ -564,11 +609,10 @@ public class AdminDashboardView {
                         })
                         .collect(Collectors.toList());
 
-                // Dodawanie pacjentów do kontenera
-                for (Pacjent pacjent : filteredPacjenci) {
+                // Dodawanie pacjentów do kontenera po filtracji
+                filteredPacjenci.forEach(pacjent -> {
                     VBox pacjentBox = new VBox(5);
                     pacjentBox.setStyle("-fx-border-color: #ccc; -fx-border-radius: 8; -fx-background-radius: 8; -fx-padding: 10; -fx-background-color: white;");
-
                     Label infoLabel = new Label(
                             "Imię: " + pacjent.getImie() + "\n" +
                                     "Nazwisko: " + pacjent.getNazwisko() + "\n" +
@@ -608,7 +652,7 @@ public class AdminDashboardView {
                     HBox btns = new HBox(10, edytujBtn, usunBtn, wizytyBtn);
                     pacjentBox.getChildren().addAll(infoLabel, btns);
                     listContainer.getChildren().add(pacjentBox);
-                }
+                });
             });
 
             ScrollPane scrollPane = new ScrollPane(listContainer);
@@ -617,6 +661,7 @@ public class AdminDashboardView {
             VBox mainContainer = new VBox(10, searchField, scrollPane);
             centerContent.getChildren().add(mainContainer);
         });
+
 
         // Nowa funkcjonalność - dodawanie użytkownika
         usersBtn.setOnAction(e -> {
@@ -793,6 +838,35 @@ public class AdminDashboardView {
             VBox listContainer = new VBox(10);
             listContainer.setPadding(new Insets(20));
 
+            // Dodawanie użytkowników do kontenera od razu po załadowaniu widoku
+            uzytkownicy.forEach(uzytkownik -> {
+                VBox userBox = new VBox(5);
+                userBox.setStyle("-fx-border-color: #ccc; -fx-border-radius: 8; -fx-background-radius: 8; -fx-padding: 10; -fx-background-color: white;");
+                Label infoLabel = new Label(
+                        "Imię: " + uzytkownik.getImie() + "\n" +
+                                "Nazwisko: " + uzytkownik.getNazwisko() + "\n" +
+                                "Email: " + uzytkownik.getEmail() + "\n" +
+                                "Rola: " + uzytkownik.getRola()
+                );
+                infoLabel.setFont(new Font("Segoe UI", 14));
+
+                Button usunBtn = new Button("Usuń");
+                usunBtn.setStyle("-fx-background-color: #E74C3C; -fx-text-fill: white;");
+
+                usunBtn.setOnAction(ev -> {
+                    boolean success = uzytkownikDAO.usunUzytkownika(uzytkownik.getId());
+                    if (success) {
+                        manageUsersBtn.fire(); // Odśwież widok
+                    } else {
+                        new Alert(Alert.AlertType.ERROR, "Nie udało się usunąć użytkownika.").showAndWait();
+                    }
+                });
+
+                HBox btns = new HBox(10, usunBtn);
+                userBox.getChildren().addAll(infoLabel, btns);
+                listContainer.getChildren().add(userBox);
+            });
+
             // Funkcja do filtrowania użytkowników
             searchField.textProperty().addListener((observable, oldValue, newValue) -> {
                 listContainer.getChildren().clear();
@@ -812,11 +886,10 @@ public class AdminDashboardView {
                         })
                         .collect(Collectors.toList());
 
-                // Dodawanie użytkowników do kontenera
-                for (Uzytkownik uzytkownik : filteredUzytkownicy) {
+                // Dodawanie użytkowników do kontenera po filtracji
+                filteredUzytkownicy.forEach(uzytkownik -> {
                     VBox userBox = new VBox(5);
                     userBox.setStyle("-fx-border-color: #ccc; -fx-border-radius: 8; -fx-background-radius: 8; -fx-padding: 10; -fx-background-color: white;");
-
                     Label infoLabel = new Label(
                             "Imię: " + uzytkownik.getImie() + "\n" +
                                     "Nazwisko: " + uzytkownik.getNazwisko() + "\n" +
@@ -840,7 +913,7 @@ public class AdminDashboardView {
                     HBox btns = new HBox(10, usunBtn);
                     userBox.getChildren().addAll(infoLabel, btns);
                     listContainer.getChildren().add(userBox);
-                }
+                });
             });
 
             ScrollPane scrollPane = new ScrollPane(listContainer);
@@ -849,6 +922,7 @@ public class AdminDashboardView {
             VBox mainContainer = new VBox(10, searchField, scrollPane);
             centerContent.getChildren().add(mainContainer);
         });
+
 
         harmonogramyBtn.setOnAction(e -> {
             centerContent.getChildren().clear();

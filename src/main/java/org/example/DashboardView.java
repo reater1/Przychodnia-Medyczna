@@ -233,48 +233,48 @@ public class DashboardView {
             Label step2Label = new Label("2. Wybierz datę i godzinę:");
             step2Label.setFont(new Font("Segoe UI", 16));
             step2Label.setVisible(false);
-            
+
             HBox dateTimeBox = new HBox(15);
             dateTimeBox.setAlignment(Pos.CENTER_LEFT);
-            
+
             DatePicker datePicker = new DatePicker();
             datePicker.setPrefWidth(200);
             datePicker.setVisible(false);
-            
+
             // Kontener dla godzin
             GridPane hoursGrid = new GridPane();
             hoursGrid.setHgap(8);
             hoursGrid.setVgap(8);
             hoursGrid.setVisible(false);
-            
+
             // Przycisk znajdowania najbliższego wolnego terminu
             Button findNextAvailableBtn = new Button("Znajdź najbliższy wolny termin");
             findNextAvailableBtn.setStyle("-fx-background-color: #3498DB; -fx-text-fill: white;");
             findNextAvailableBtn.setVisible(false);
             findNextAvailableBtn.setTooltip(new Tooltip("System znajdzie najbliższy wolny termin dla wybranego lekarza"));
-            
+
             // Przycisk znajdowania następnego terminu
             Button findNextTermBtn = new Button("Szukaj następnego terminu");
             findNextTermBtn.setStyle("-fx-background-color: #9B59B6; -fx-text-fill: white;");
             findNextTermBtn.setVisible(false);
             findNextTermBtn.setTooltip(new Tooltip("Znajdź następny wolny termin po aktualnie wybranym"));
-            
+
             // Przechowuje wybraną godzinę
             Button[] selectedHourBtn = {null};
             LocalDateTime[] selectedDateTime = {null};
-            
+
             dateTimeBox.getChildren().addAll(datePicker, hoursGrid, findNextAvailableBtn, findNextTermBtn);
-            
+
             // Dodatkowy panel do wyszukiwania lekarza po specjalizacji
             VBox specjalizacjaBox = new VBox(10);
             specjalizacjaBox.setAlignment(Pos.CENTER_LEFT);
-            
+
             Label specjalizacjaLabel = new Label("Znajdź najszybszy termin do specjalisty:");
             specjalizacjaLabel.setFont(new Font("Segoe UI", 14));
-            
+
             HBox searchBox = new HBox(10);
             searchBox.setAlignment(Pos.CENTER_LEFT);
-            
+
             ComboBox<String> specjalizacjaComboBox = new ComboBox<>();
             // Pobierz wszystkie unikalne specjalizacje z bazy danych
             Set<String> specjalizacje = lekarzDAO.getAllLekarze().stream()
@@ -282,13 +282,13 @@ public class DashboardView {
                     .collect(Collectors.toSet());
             specjalizacjaComboBox.getItems().addAll(specjalizacje);
             specjalizacjaComboBox.setPromptText("Wybierz specjalizację");
-            
+
             Button szukajTerminuBtn = new Button("Szukaj terminu");
             szukajTerminuBtn.setStyle("-fx-background-color: #16A085; -fx-text-fill: white;");
-            
+
             searchBox.getChildren().addAll(specjalizacjaComboBox, szukajTerminuBtn);
             specjalizacjaBox.getChildren().addAll(specjalizacjaLabel, searchBox);
-            
+
             // Dodanie obsługi wyszukiwania po specjalizacji
             szukajTerminuBtn.setOnAction(ev -> {
                 String wybranaSpecjalizacja = specjalizacjaComboBox.getValue();
@@ -296,32 +296,32 @@ public class DashboardView {
                     new Alert(Alert.AlertType.WARNING, "Wybierz specjalizację!").showAndWait();
                     return;
                 }
-                
+
                 WizytaDAO wizytaDAO = new WizytaDAO();
                 WizytaDAO.WynikWyszukiwania wynik = wizytaDAO.znajdzNajblizszyWolnyTerminDlaSpecjalizacji(
-                        wybranaSpecjalizacja, 
+                        wybranaSpecjalizacja,
                         LocalDateTime.now()
                 );
-                
+
                 if (wynik == null) {
-                    new Alert(Alert.AlertType.INFORMATION, 
+                    new Alert(Alert.AlertType.INFORMATION,
                             "Nie znaleziono dostępnych terminów dla specjalizacji: " + wybranaSpecjalizacja)
                             .showAndWait();
                     return;
                 }
-                
+
                 // Ustaw znalezionego lekarza w combobox
                 lekarzComboBox.setValue(wynik.getLekarz());
-                
+
                 // Symuluj wybór lekarza
                 lekarzComboBox.fireEvent(new ActionEvent());
-                
+
                 // Ustaw datę w datePicker
                 datePicker.setValue(wynik.getTermin().toLocalDate());
-                
+
                 // Symuluj wybór daty, aby załadowały się godziny
                 datePicker.fireEvent(new ActionEvent());
-                
+
                 // Znajdź i zaznacz odpowiedni przycisk z godziną
                 Platform.runLater(() -> {
                     for (Node node : hoursGrid.getChildren()) {
@@ -656,7 +656,7 @@ public class DashboardView {
 
             // Lista pacjentów z bazy danych
             PacjentDAO pacjentDAO = new PacjentDAO();
-            List<Pacjent> pacjenci = pacjentDAO.getPacjenci();
+            List<Pacjent> pacjenci = pacjentDAO.getPacjenci();  // Załaduj wszystkich pacjentów
 
             VBox listContainer = new VBox(10);
             listContainer.setPadding(new Insets(20));
@@ -727,12 +727,59 @@ public class DashboardView {
                 }
             });
 
+            // Od razu po załadowaniu widoku pokazujemy wszystkich pacjentów
+            for (Pacjent pacjent : pacjenci) {
+                VBox pacjentBox = new VBox(5);
+                pacjentBox.setStyle("-fx-border-color: #ccc; -fx-border-radius: 8; -fx-background-radius: 8; -fx-padding: 10; -fx-background-color: white;");
+
+                Label infoLabel = new Label(
+                        "Imię: " + pacjent.getImie() + "\n" +
+                                "Nazwisko: " + pacjent.getNazwisko() + "\n" +
+                                "PESEL: " + pacjent.getPesel() + "\n" +
+                                "Data urodzenia: " + pacjent.getDataUrodzenia() + "\n" +
+                                "Adres: " + pacjent.getAdres() + "\n" +
+                                "Telefon: " + pacjent.getTelefon()
+                );
+                infoLabel.setFont(new Font("Segoe UI", 14));
+
+                Button edytujBtn = new Button("Edytuj");
+                Button usunBtn = new Button("Usuń");
+                Button wizytyBtn = new Button("Pokaż wizyty");
+
+                // Stylowanie przycisków
+                edytujBtn.setStyle("-fx-background-color: #2980B9; -fx-text-fill: white;");
+                usunBtn.setStyle("-fx-background-color: #E74C3C; -fx-text-fill: white;");
+                wizytyBtn.setStyle("-fx-background-color: #27AE60; -fx-text-fill: white;");
+
+                edytujBtn.setOnAction(ev -> {
+                    pokazFormularzEdycji(centerContent, pacjent);
+                });
+
+                usunBtn.setOnAction(ev -> {
+                    boolean success = pacjentDAO.usunPacjenta(pacjent.getId());
+                    if (success) {
+                        patientsBtn.fire(); // Odśwież widok
+                    } else {
+                        new Alert(Alert.AlertType.ERROR, "Nie udało się usunąć pacjenta.").showAndWait();
+                    }
+                });
+
+                wizytyBtn.setOnAction(ev -> {
+                    pokazWizytyPacjenta(centerContent, pacjent);
+                });
+
+                HBox btns = new HBox(10, edytujBtn, usunBtn, wizytyBtn);
+                pacjentBox.getChildren().addAll(infoLabel, btns);
+                listContainer.getChildren().add(pacjentBox);
+            }
+
             ScrollPane scrollPane = new ScrollPane(listContainer);
             scrollPane.setFitToWidth(true);
 
             VBox mainContainer = new VBox(10, searchField, scrollPane);
             centerContent.getChildren().add(mainContainer);
         });
+
 
         logoutBtn.setOnAction(e -> {
             primaryStage.setMaximized(false);
