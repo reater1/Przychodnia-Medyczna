@@ -76,7 +76,9 @@ public class DatabaseInitializer {
             String createReceptaTableSQL = "CREATE TABLE IF NOT EXISTS Recepta (" +
                     "id_recepty INT AUTO_INCREMENT PRIMARY KEY, " +
                     "id_wizyty INT NOT NULL, " +
-                    "opis TEXT NOT NULL, " +
+                    "leki TEXT NOT NULL, " +
+                    "dawkowanie TEXT NOT NULL, " +
+                    "uwagi TEXT, " +
                     "FOREIGN KEY (id_wizyty) REFERENCES Wizyta(id_wizyty) ON DELETE CASCADE);";
 
             String createSkierowanieTableSQL = "CREATE TABLE IF NOT EXISTS Skierowanie (" +
@@ -138,9 +140,9 @@ public class DatabaseInitializer {
                     "(1, 1, '2024-04-01 10:00:00', 'Badanie kontrolne')," +
                     "(2, 2, '2024-04-02 12:00:00', 'Problemy skórne');";
 
-            String insertReceptaDataSQL = "INSERT INTO Recepta (id_wizyty, opis) VALUES " +
-                    "(1, 'Tabletki na nadciśnienie')," +
-                    "(2, 'Maść przeciwzapalna');";
+            String insertReceptaDataSQL = "INSERT INTO Recepta (id_wizyty, leki, dawkowanie, uwagi) VALUES " +
+                    "(1, 'Tabletki na nadciśnienie', '1 tabletka rano i wieczorem', 'Nie przyjmować na pusty żołądek')," +
+                    "(2, 'Maść przeciwzapalna', 'Stosować 2 razy dziennie', 'Unikać kontaktu z oczami');";
 
             String insertSkierowanieDataSQL = "INSERT INTO Skierowanie (id_wizyty, opis) VALUES " +
                     "(1, 'Skierowanie na EKG')," +
