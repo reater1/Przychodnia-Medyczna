@@ -190,7 +190,8 @@ Gość
 
 ## Baza danych
 ###### Diagram ERD
-![Diagram ERD](https://i.imgur.com/E5VudDZ.png)
+![Zrzut ekranu 2025-05-15 142354](https://github.com/user-attachments/assets/bf347e4d-ffd3-4964-b9a5-68e868951f64)
+
 
 
 
