@@ -170,7 +170,8 @@ Gość
 
 
 - ###### [Diagram klas]
-  Wstawić rys. diagramu UML
+  ![Zrzut ekranu 2025-05-29 172346](https://github.com/user-attachments/assets/bb61e4cb-65d2-4021-8241-5901f8b2442f)
+
 
 ## Baza danych
 ###### Diagram ERD
