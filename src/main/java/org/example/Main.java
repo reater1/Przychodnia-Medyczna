@@ -17,14 +17,19 @@ public class Main extends Application {
     }
 
     public static void main(String[] args) {
-        // Inicjalizacja połączenia z bazą danych
-        conn = DatabaseConnection.connect();
+        try {
+            // Inicjalizacja połączenia z bazą danych
+            conn = DatabaseConnection.connect();
 
-        if (conn != null) {
-            System.out.println("Połączenie z bazą danych działa!");
-            DatabaseInitializer.initializeDatabase(conn);
-        } else {
-            System.out.println("Błąd połączenia z bazą danych!");
+            if (conn != null) {
+                System.out.println("Połączenie z bazą danych działa!");
+                DatabaseInitializer.initializeDatabase(conn);
+            } else {
+                System.out.println("Błąd połączenia z bazą danych!");
+            }
+        } catch (Exception e) {
+            System.out.println("Wystąpił błąd podczas inicjalizacji bazy danych: " + e.getMessage());
+            e.printStackTrace();
         }
 
         // Start JavaFX

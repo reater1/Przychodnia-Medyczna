@@ -7,38 +7,23 @@ import java.sql.SQLException;
 
 public class DatabaseInitializer {
 
-    private static final String URL = "jdbc:mysql://127.0.0.1:3306/";
-    private static final String USER = "root";
-    private static final String PASSWORD = "";
-
     // Główna metoda uruchamiająca proces inicjalizacji bazy danych
     public static void initializeDatabase(Connection conn) {
-
-        // Łączenie z bazą danych
-        try (Connection connection = DriverManager.getConnection(URL, USER, PASSWORD)) {
-            createDatabase(connection);
-            connection.setCatalog("przychodnia"); // Ustawiamy odpowiednią bazę danych
-
-            initializeTables(connection);
-            insertSampleData(connection);
-        } catch (SQLException e) {
-            e.printStackTrace();
-        }
-    }
-
-    // Tworzymy bazę danych jeśli nie istnieje
-    private static void createDatabase(Connection connection) {
-        try (Statement statement = connection.createStatement()) {
-            String createDatabaseSQL = "CREATE DATABASE IF NOT EXISTS przychodnia";
-            statement.executeUpdate(createDatabaseSQL);
-            System.out.println("Baza danych została utworzona lub już istnieje.");
-        } catch (SQLException e) {
-            e.printStackTrace();
+        // Używamy już istniejącego połączenia, które zostało utworzone w DatabaseConnection
+        if (conn != null) {
+            try {
+                initializeTables(conn);
+                insertSampleData(conn);
+            } catch (SQLException e) {
+                e.printStackTrace();
+            }
+        } else {
+            System.out.println("Nie można zainicjalizować bazy danych - brak połączenia.");
         }
     }
 
     // Tworzy tabele
-    private static void initializeTables(Connection connection) {
+    private static void initializeTables(Connection connection) throws SQLException {
         try (Statement statement = connection.createStatement()) {
             // Tworzenie tabel w oddzielnych komendach
             String createUzytkownikTableSQL = "CREATE TABLE IF NOT EXISTS Uzytkownik (" +
@@ -78,6 +63,7 @@ public class DatabaseInitializer {
                     "id_wizyty INT NOT NULL, " +
                     "leki TEXT NOT NULL, " +
                     "dawkowanie TEXT NOT NULL, " +
+                    "odplatnosc TEXT NOT NULL, " +
                     "uwagi TEXT, " +
                     "FOREIGN KEY (id_wizyty) REFERENCES Wizyta(id_wizyty) ON DELETE CASCADE);";
 
@@ -120,7 +106,7 @@ public class DatabaseInitializer {
     }
 
     // przykładowe dane w tabeli
-    private static void insertSampleData(Connection connection) {
+    private static void insertSampleData(Connection connection) throws SQLException {
         try (Statement statement = connection.createStatement()) {
             // Wstawianie danych do tabel w osobnych komendach
             String insertUzytkownikDataSQL = "INSERT INTO Uzytkownik (imie, nazwisko, email, haslo, rola) VALUES " +
@@ -140,9 +126,9 @@ public class DatabaseInitializer {
                     "(1, 1, '2024-04-01 10:00:00', 'Badanie kontrolne')," +
                     "(2, 2, '2024-04-02 12:00:00', 'Problemy skórne');";
 
-            String insertReceptaDataSQL = "INSERT INTO Recepta (id_wizyty, leki, dawkowanie, uwagi) VALUES " +
-                    "(1, 'Tabletki na nadciśnienie', '1 tabletka rano i wieczorem', 'Nie przyjmować na pusty żołądek')," +
-                    "(2, 'Maść przeciwzapalna', 'Stosować 2 razy dziennie', 'Unikać kontaktu z oczami');";
+                                String insertReceptaDataSQL = "INSERT INTO Recepta (id_wizyty, leki, dawkowanie, odplatnosc, uwagi) VALUES " +
+                    "(1, 'Tabletki na nadciśnienie', '1 tabletka rano i wieczorem', 'Ryczałt', 'Nie przyjmować na pusty żołądek')," +
+                    "(2, 'Maść przeciwzapalna', 'Stosować 2 razy dziennie', '100%', 'Unikać kontaktu z oczami');";
 
             String insertSkierowanieDataSQL = "INSERT INTO Skierowanie (id_wizyty, opis) VALUES " +
                     "(1, 'Skierowanie na EKG')," +

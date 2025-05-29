@@ -29,6 +29,8 @@ import java.util.Objects;
 import javafx.util.Pair;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
+import java.util.HashMap;
 import java.util.Optional;
 import java.util.ArrayList;
 import java.util.stream.IntStream;
@@ -36,6 +38,27 @@ import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import javafx.stage.Modality;
 import java.util.stream.Collectors;
+import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.collections.transformation.FilteredList;
+
+
+
+// Helper class for storing three values
+class Triple<K, V, T> {
+    private final K key;
+    private final V value;
+    private final T third;
+
+    public Triple(K key, V value, T third) {
+        this.key = key;
+        this.value = value;
+        this.third = third;
+    }
+
+    public K getKey() { return key; }
+    public V getValue() { return value; }
+    public T getThird() { return third; }
+}
 
 public class LekarzDashboardView {
 
@@ -934,7 +957,7 @@ public class LekarzDashboardView {
         }
 
         // Tworzymy okno dialogowe z możliwością dodawania wielu leków
-        Dialog<Pair<List<Pair<String, String>>, String>> dialog = new Dialog<>();
+        Dialog<Pair<List<Triple<String, String, String>>, String>> dialog = new Dialog<>();
         dialog.setTitle("Wystaw receptę");
         dialog.setHeaderText("Wprowadź dane recepty");
 
@@ -945,32 +968,36 @@ public class LekarzDashboardView {
         VBox mainContainer = new VBox(10);
         mainContainer.setPadding(new Insets(20, 10, 10, 10));
 
-        // Lista par lek-dawkowanie
-        List<Pair<TextField, TextField>> lekiDawkowanieFields = new ArrayList<>();
+        // Lista trojek lek-dawkowanie-odplatnosc
+        List<Triple<TextField, TextField, TextField>> lekiDawkowanieOdplatnoscFields = new ArrayList<>();
         VBox lekiContainer = new VBox(10);
         lekiContainer.setPadding(new Insets(0, 0, 10, 0));
 
-        // Funkcja dodająca nowe pole dla leku i dawkowania
+        // Funkcja dodająca nowe pole dla leku, dawkowania i odpłatności
         Runnable dodajPoleLeków = () -> {
             HBox lekRow = new HBox(10);
             TextField lekField = new TextField();
             lekField.setPromptText("Nazwa leku");
-            lekField.setPrefWidth(200);
+            lekField.setPrefWidth(150);
 
             TextField dawkowanieField = new TextField();
             dawkowanieField.setPromptText("Dawkowanie");
-            dawkowanieField.setPrefWidth(300);
+            dawkowanieField.setPrefWidth(200);
+
+            TextField odplatnoscField = new TextField();
+            odplatnoscField.setPromptText("Odpłatność");
+            odplatnoscField.setPrefWidth(100);
 
             Button usunBtn = new Button("Usuń");
             usunBtn.setStyle("-fx-background-color: #e74c3c; -fx-text-fill: white;");
             usunBtn.setOnAction(e -> {
                 lekiContainer.getChildren().remove(lekRow);
-                lekiDawkowanieFields.remove(new Pair<>(lekField, dawkowanieField));
+                lekiDawkowanieOdplatnoscFields.remove(new Triple<>(lekField, dawkowanieField, odplatnoscField));
             });
 
-            lekRow.getChildren().addAll(lekField, dawkowanieField, usunBtn);
+            lekRow.getChildren().addAll(lekField, dawkowanieField, odplatnoscField, usunBtn);
             lekiContainer.getChildren().add(lekRow);
-            lekiDawkowanieFields.add(new Pair<>(lekField, dawkowanieField));
+            lekiDawkowanieOdplatnoscFields.add(new Triple<>(lekField, dawkowanieField, odplatnoscField));
         };
 
         // Dodajmy pierwsze pole na start
@@ -1003,44 +1030,48 @@ public class LekarzDashboardView {
 
         dialog.setResultConverter(dialogButton -> {
             if (dialogButton == confirmButtonType) {
-                List<Pair<String, String>> lekiDawkowanie = new ArrayList<>();
-                for (Pair<TextField, TextField> pair : lekiDawkowanieFields) {
-                    String lek = pair.getKey().getText().trim();
-                    String dawkowanie = pair.getValue().getText().trim();
+                List<Triple<String, String, String>> lekiDawkowanieOdplatnosc = new ArrayList<>();
+                for (Triple<TextField, TextField, TextField> triple : lekiDawkowanieOdplatnoscFields) {
+                    String lek = triple.getKey().getText().trim();
+                    String dawkowanie = triple.getValue().getText().trim();
+                    String odplatnosc = triple.getThird().getText().trim();
                     if (!lek.isEmpty()) {
-                        lekiDawkowanie.add(new Pair<>(lek, dawkowanie));
+                        lekiDawkowanieOdplatnosc.add(new Triple<>(lek, dawkowanie, odplatnosc));
                     }
                 }
-                return new Pair<>(lekiDawkowanie, uwagiArea.getText());
+                return new Pair<>(lekiDawkowanieOdplatnosc, uwagiArea.getText());
             }
             return null;
         });
 
         dialog.showAndWait().ifPresent(result -> {
-            List<Pair<String, String>> lekiDawkowanie = result.getKey();
+            List<Triple<String, String, String>> lekiDawkowanieOdplatnosc = result.getKey();
             String uwagi = result.getValue();
 
-            if (lekiDawkowanie.isEmpty()) {
+            if (lekiDawkowanieOdplatnosc.isEmpty()) {
                 showAlert("Błąd", "Musisz dodać przynajmniej jeden lek", Alert.AlertType.ERROR);
                 return;
             }
 
-            // Konwertujemy listę leków i dawkowań do formatu tekstowego do zapisania w bazie
+            // Konwertujemy listę leków, dawkowań i odpłatności do formatu tekstowego do zapisania w bazie
             StringBuilder lekiSB = new StringBuilder();
             StringBuilder dawkowanieSB = new StringBuilder();
+            StringBuilder odplatnoscSB = new StringBuilder();
 
-            for (Pair<String, String> pair : lekiDawkowanie) {
+            for (Triple<String, String, String> triple : lekiDawkowanieOdplatnosc) {
                 if (lekiSB.length() > 0) {
                     lekiSB.append(", ");
                     dawkowanieSB.append(", ");
+                    odplatnoscSB.append(", ");
                 }
-                lekiSB.append(pair.getKey());
-                dawkowanieSB.append(pair.getValue());
+                lekiSB.append(triple.getKey());
+                dawkowanieSB.append(triple.getValue());
+                odplatnoscSB.append(triple.getThird());
             }
 
             ReceptaDAO receptaDAO = new ReceptaDAO();
-            if (receptaDAO.dodajRecepte(selected.getId(), lekiSB.toString(), dawkowanieSB.toString(), uwagi)) {
-                generujPDFRecepty(selected, lekiDawkowanie, uwagi);
+            if (receptaDAO.dodajRecepte(selected.getId(), lekiSB.toString(), dawkowanieSB.toString(), odplatnoscSB.toString(), uwagi)) {
+                generujPDFRecepty(selected, lekiDawkowanieOdplatnosc, uwagi);
                 showAlert("Sukces", "Recepta została wystawiona i zapisana", Alert.AlertType.INFORMATION);
             } else {
                 showAlert("Błąd", "Nie udało się zapisać recepty", Alert.AlertType.ERROR);
@@ -1196,7 +1227,134 @@ public class LekarzDashboardView {
         }
     }
 
-    private void generujPDFRecepty(Wizyta wizyta, List<Pair<String, String>> lekiDawkowanie, String uwagi) {
+    private void otworzFormularzEdycjiRecepty(Recepta recepta, Wizyta wizyta, Stage parentStage) {
+        // Tworzenie nowego okna dialogowego
+        Stage dialogStage = new Stage();
+        dialogStage.setTitle("Edycja recepty");
+        dialogStage.initModality(Modality.WINDOW_MODAL);
+        dialogStage.initOwner(parentStage);
+
+        VBox mainLayout = new VBox(15);
+        mainLayout.setPadding(new Insets(20));
+
+        // Informacje o recepcie
+        Label titleLabel = new Label("Edycja recepty nr " + recepta.getId());
+        titleLabel.setStyle("-fx-font-size: 18px; -fx-font-weight: bold;");
+
+        // Informacje o wizycie
+        PacjentDAO pacjentDAO = new PacjentDAO();
+        Pacjent pacjent = pacjentDAO.getPacjentById(wizyta.getIdPacjenta());
+
+        Label pacjentLabel = new Label("Pacjent: " + pacjent.getImie() + " " + pacjent.getNazwisko());
+        Label dataWizytyLabel = new Label("Data wizyty: " + wizyta.getDataWizyty());
+
+        // Pola formularza
+        GridPane formGrid = new GridPane();
+        formGrid.setHgap(10);
+        formGrid.setVgap(10);
+        formGrid.setPadding(new Insets(10, 0, 10, 0));
+
+        Label lekiLabel = new Label("Leki:");
+        TextArea lekiField = new TextArea(recepta.getLeki());
+        lekiField.setPrefRowCount(2);
+
+        Label dawkowanieLabel = new Label("Dawkowanie:");
+        TextArea dawkowanieField = new TextArea(recepta.getDawkowanie());
+        dawkowanieField.setPrefRowCount(2);
+
+        Label odplatnoscLabel = new Label("Odpłatność:");
+        ComboBox<String> odplatnoscCombo = new ComboBox<>();
+        odplatnoscCombo.getItems().addAll("100%", "50%", "30%", "Ryczałt", "Bezpłatne");
+        odplatnoscCombo.setValue(recepta.getOdplatnosc());
+
+        Label uwagiLabel = new Label("Uwagi:");
+        TextArea uwagiField = new TextArea(recepta.getUwagi());
+        uwagiField.setPrefRowCount(3);
+
+        formGrid.add(lekiLabel, 0, 0);
+        formGrid.add(lekiField, 1, 0);
+        formGrid.add(dawkowanieLabel, 0, 1);
+        formGrid.add(dawkowanieField, 1, 1);
+        formGrid.add(odplatnoscLabel, 0, 2);
+        formGrid.add(odplatnoscCombo, 1, 2);
+        formGrid.add(uwagiLabel, 0, 3);
+        formGrid.add(uwagiField, 1, 3);
+
+        formGrid.getColumnConstraints().add(new ColumnConstraints(100));
+        formGrid.getColumnConstraints().add(new ColumnConstraints(300));
+
+        // Przyciski
+        HBox buttonBar = new HBox(10);
+        buttonBar.setAlignment(Pos.CENTER_RIGHT);
+
+        Button cancelButton = new Button("Anuluj");
+        cancelButton.setOnAction(e -> dialogStage.close());
+
+        Button saveButton = new Button("Zapisz zmiany");
+        saveButton.setStyle("-fx-background-color: #2980b9; -fx-text-fill: white;");
+
+        saveButton.setOnAction(e -> {
+            // Walidacja
+            if (lekiField.getText().trim().isEmpty() || dawkowanieField.getText().trim().isEmpty() || odplatnoscCombo.getValue() == null) {
+                showAlert("Błąd", "Wypełnij wszystkie wymagane pola", Alert.AlertType.ERROR);
+                return;
+            }
+
+            // Zapisywanie zmian
+            ReceptaDAO dao = new ReceptaDAO();
+            boolean success = dao.aktualizujRecepte(
+                recepta.getId(),
+                lekiField.getText(),
+                dawkowanieField.getText(),
+                odplatnoscCombo.getValue(),
+                uwagiField.getText()
+            );
+
+            if (success) {
+                // Aktualizacja obiektu recepty w pamięci
+                recepta.setLeki(lekiField.getText());
+                recepta.setDawkowanie(dawkowanieField.getText());
+                recepta.setOdplatnosc(odplatnoscCombo.getValue());
+                recepta.setUwagi(uwagiField.getText());
+
+                // Regeneracja PDF
+                try {
+                    List<Triple<String, String, String>> lekiDawkowanieOdplatnosc = new ArrayList<>();
+                    lekiDawkowanieOdplatnosc.add(new Triple<>(
+                            recepta.getLeki(), 
+                            recepta.getDawkowanie(), 
+                            recepta.getOdplatnosc()));
+
+                    generujPDFRecepty(wizyta, lekiDawkowanieOdplatnosc, recepta.getUwagi());
+                    showAlert("Sukces", "Recepta została zaktualizowana", Alert.AlertType.INFORMATION);
+                    dialogStage.close();
+                } catch (Exception ex) {
+                    showAlert("Błąd", "Zapisano zmiany, ale nie udało się wygenerować PDF: " + ex.getMessage(), Alert.AlertType.WARNING);
+                    dialogStage.close();
+                }
+            } else {
+                showAlert("Błąd", "Nie udało się zaktualizować recepty", Alert.AlertType.ERROR);
+            }
+        });
+
+        buttonBar.getChildren().addAll(cancelButton, saveButton);
+
+        // Dodanie elementów do głównego układu
+        mainLayout.getChildren().addAll(
+                titleLabel, 
+                new Separator(), 
+                pacjentLabel, 
+                dataWizytyLabel, 
+                new Separator(), 
+                formGrid, 
+                buttonBar);
+
+        Scene scene = new Scene(mainLayout, 450, 500);
+        dialogStage.setScene(scene);
+        dialogStage.showAndWait();
+    }
+
+    private void generujPDFRecepty(Wizyta wizyta, List<Triple<String, String, String>> lekiDawkowanieOdplatnosc, String uwagi) {
         try {
             new File("src/receptyPDF").mkdirs();
 
@@ -1309,10 +1467,10 @@ public class LekarzDashboardView {
             lekiTitle.setSpacingBefore(15);
             document.add(lekiTitle);
 
-            // Tabela dla leków i dawkowania
-            com.itextpdf.text.pdf.PdfPTable lekiTable = new com.itextpdf.text.pdf.PdfPTable(2);
+            // Tabela dla leków, dawkowania i odpłatności
+            com.itextpdf.text.pdf.PdfPTable lekiTable = new com.itextpdf.text.pdf.PdfPTable(3);
             lekiTable.setWidthPercentage(100);
-            lekiTable.setWidths(new float[]{1, 2});
+            lekiTable.setWidths(new float[]{1, 2, 1});
             lekiTable.setSpacingBefore(10);
             lekiTable.setSpacingAfter(15);
 
@@ -1325,11 +1483,16 @@ public class LekarzDashboardView {
             dawkowanieHeader.setBackgroundColor(new com.itextpdf.text.BaseColor(240, 240, 240));
             dawkowanieHeader.setPadding(5);
 
+            com.itextpdf.text.pdf.PdfPCell odplatnoscHeader = new com.itextpdf.text.pdf.PdfPCell(new com.itextpdf.text.Phrase("Odpłatność", fontBold));
+            odplatnoscHeader.setBackgroundColor(new com.itextpdf.text.BaseColor(240, 240, 240));
+            odplatnoscHeader.setPadding(5);
+
             lekiTable.addCell(lekHeader);
             lekiTable.addCell(dawkowanieHeader);
+            lekiTable.addCell(odplatnoscHeader);
 
             // Dodawanie leków do tabeli
-            for (Pair<String, String> lek : lekiDawkowanie) {
+            for (Triple<String, String, String> lek : lekiDawkowanieOdplatnosc) {
                 com.itextpdf.text.pdf.PdfPCell lekCell = new com.itextpdf.text.pdf.PdfPCell(new com.itextpdf.text.Phrase(lek.getKey(), fontNormal));
                 lekCell.setPadding(5);
                 lekiTable.addCell(lekCell);
@@ -1337,6 +1500,10 @@ public class LekarzDashboardView {
                 com.itextpdf.text.pdf.PdfPCell dawkowanieCell = new com.itextpdf.text.pdf.PdfPCell(new com.itextpdf.text.Phrase(lek.getValue(), fontNormal));
                 dawkowanieCell.setPadding(5);
                 lekiTable.addCell(dawkowanieCell);
+
+                com.itextpdf.text.pdf.PdfPCell odplatnoscCell = new com.itextpdf.text.pdf.PdfPCell(new com.itextpdf.text.Phrase(lek.getThird(), fontNormal));
+                odplatnoscCell.setPadding(5);
+                lekiTable.addCell(odplatnoscCell);
             }
 
             document.add(lekiTable);
@@ -1462,15 +1629,34 @@ public class LekarzDashboardView {
 
     private void przegladajRecepty() {
         try {
-            File folder = new File("src/receptyPDF");
-            File[] recepty = folder.listFiles((dir, name) -> name.toLowerCase().endsWith(".pdf"));
+            // Pobieramy recepty z bazy danych
+            ReceptaDAO receptaDAO = new ReceptaDAO();
+            List<Wizyta> wizyty = new ArrayList<>();
 
-            if (recepty == null || recepty.length == 0) {
+            // Pobieramy wszystkie wizyty lekarza
+            WizytaDAO wizytaDAO = new WizytaDAO();
+            wizyty = wizytaDAO.getWizytyDlaLekarza(idLekarza);
+
+            // Lista przechowująca wszystkie recepty
+            List<Recepta> listaRecept = new ArrayList<>();
+            Map<Integer, Wizyta> mapaWizyt = new HashMap<>();
+
+            // Pobieramy recepty dla każdej wizyty
+            for (Wizyta wizyta : wizyty) {
+                List<Recepta> receptyWizyty = receptaDAO.getReceptyDlaWizyty(wizyta.getId());
+                listaRecept.addAll(receptyWizyty);
+                for (Recepta recepta : receptyWizyty) {
+                    mapaWizyt.put(recepta.getId(), wizyta);
+                }
+            }
+
+            if (listaRecept.isEmpty()) {
                 showAlert("Informacja", "Brak recept w systemie", Alert.AlertType.INFORMATION);
                 return;
             }
 
-            Arrays.sort(recepty, (f1, f2) -> Long.compare(f2.lastModified(), f1.lastModified()));
+            // Sortujemy recepty po ID (najnowsze pierwsze)
+            listaRecept.sort((r1, r2) -> Integer.compare(r2.getId(), r1.getId()));
 
             Stage dialogStage = new Stage();
             dialogStage.setTitle("Lista recept");
@@ -1479,56 +1665,147 @@ public class LekarzDashboardView {
             dialogVBox.setPadding(new Insets(15));
 
             TextField searchField = new TextField();
-            searchField.setPromptText("Wyszukaj receptę po nazwisku...");
+            searchField.setPromptText("Wyszukaj receptę po lekach...");
             searchField.setPrefWidth(300);
 
-            ListView<String> listView = new ListView<>();
-            for (File recepta : recepty) {
-                listView.getItems().add(recepta.getName());
-            }
+            // Tworzymy TableView dla recept z kolumnami
+            TableView<Recepta> receptaTable = new TableView<>();
+            receptaTable.setPrefHeight(400);
+
+            TableColumn<Recepta, Integer> idCol = new TableColumn<>("ID");
+            idCol.setCellValueFactory(new PropertyValueFactory<>("id"));
+            idCol.setPrefWidth(40);
+
+            TableColumn<Recepta, String> lekiCol = new TableColumn<>("Leki");
+            lekiCol.setCellValueFactory(new PropertyValueFactory<>("leki"));
+            lekiCol.setPrefWidth(150);
+
+            TableColumn<Recepta, String> dawkowanieCol = new TableColumn<>("Dawkowanie");
+            dawkowanieCol.setCellValueFactory(new PropertyValueFactory<>("dawkowanie"));
+            dawkowanieCol.setPrefWidth(150);
+
+            TableColumn<Recepta, String> odplatnoscCol = new TableColumn<>("Odpłatność");
+            odplatnoscCol.setCellValueFactory(new PropertyValueFactory<>("odplatnosc"));
+            odplatnoscCol.setPrefWidth(100);
+
+            TableColumn<Recepta, String> uwagiCol = new TableColumn<>("Uwagi");
+            uwagiCol.setCellValueFactory(new PropertyValueFactory<>("uwagi"));
+            uwagiCol.setPrefWidth(150);
+
+            receptaTable.getColumns().addAll(idCol, lekiCol, dawkowanieCol, odplatnoscCol, uwagiCol);
+            receptaTable.getItems().addAll(listaRecept);
+
+            // Filtrowanie recept po wpisanym tekście
+            FilteredList<Recepta> filteredList = new FilteredList<>(FXCollections.observableArrayList(listaRecept), p -> true);
 
             searchField.textProperty().addListener((obs, oldVal, newVal) -> {
-                listView.getItems().clear();
-                for (File recepta : recepty) {
-                    if (recepta.getName().toLowerCase().contains(newVal.toLowerCase())) {
-                        listView.getItems().add(recepta.getName());
+                filteredList.setPredicate(recepta -> {
+                    if (newVal == null || newVal.isEmpty()) {
+                        return true;
+                    }
+
+                    String lowerCaseFilter = newVal.toLowerCase();
+                    if (recepta.getLeki().toLowerCase().contains(lowerCaseFilter)) {
+                        return true;
+                    } else if (recepta.getDawkowanie().toLowerCase().contains(lowerCaseFilter)) {
+                        return true;
+                    } else if (recepta.getOdplatnosc().toLowerCase().contains(lowerCaseFilter)) {
+                        return true;
+                    } else if (recepta.getUwagi() != null && recepta.getUwagi().toLowerCase().contains(lowerCaseFilter)) {
+                        return true;
+                    }
+                    return false;
+                });
+                receptaTable.setItems(filteredList);
+            });
+
+            receptaTable.setItems(filteredList);
+
+            // Podwójne kliknięcie otwiera receptę do edycji
+            receptaTable.setOnMouseClicked(event -> {
+                if (event.getClickCount() == 2) {
+                    Recepta selectedRecepta = receptaTable.getSelectionModel().getSelectedItem();
+                    if (selectedRecepta != null) {
+                        otworzFormularzEdycjiRecepty(selectedRecepta, mapaWizyt.get(selectedRecepta.getId()), dialogStage);
                     }
                 }
             });
 
-            listView.setOnMouseClicked(event -> {
-                if (event.getClickCount() == 2) {
-                    String selected = listView.getSelectionModel().getSelectedItem();
-                    if (selected != null) {
+            // Przyciski akcji
+            HBox buttonBar = new HBox(10);
+
+            Button editBtn = new Button("Edytuj receptę");
+            editBtn.setOnAction(e -> {
+                Recepta selectedRecepta = receptaTable.getSelectionModel().getSelectedItem();
+                if (selectedRecepta != null) {
+                    otworzFormularzEdycjiRecepty(selectedRecepta, mapaWizyt.get(selectedRecepta.getId()), dialogStage);
+                } else {
+                    showAlert("Informacja", "Wybierz receptę do edycji", Alert.AlertType.INFORMATION);
+                }
+            });
+
+            Button showPdfBtn = new Button("Podgląd PDF");
+            showPdfBtn.setOnAction(e -> {
+                Recepta selectedRecepta = receptaTable.getSelectionModel().getSelectedItem();
+                if (selectedRecepta != null) {
+                    // Pobieramy dane pacjenta i lekarza dla wizyty
+                    Wizyta wizyta = mapaWizyt.get(selectedRecepta.getId());
+                    if (wizyta != null) {
                         try {
-                            Desktop.getDesktop().open(new File(folder, selected));
-                        } catch (IOException e) {
-                            showAlert("Błąd", "Nie można otworzyć pliku", Alert.AlertType.ERROR);
+                            // Generujemy nowy PDF recepty
+                            List<Triple<String, String, String>> lekiDawkowanieOdplatnosc = new ArrayList<>();
+                            lekiDawkowanieOdplatnosc.add(new Triple<>(selectedRecepta.getLeki(), 
+                                                                    selectedRecepta.getDawkowanie(), 
+                                                                    selectedRecepta.getOdplatnosc()));
+
+                            generujPDFRecepty(wizyta, lekiDawkowanieOdplatnosc, selectedRecepta.getUwagi());
+                        } catch (Exception ex) {
+                            showAlert("Błąd", "Nie można wygenerować podglądu recepty: " + ex.getMessage(), Alert.AlertType.ERROR);
                         }
                     }
+                } else {
+                    showAlert("Informacja", "Wybierz receptę do podglądu", Alert.AlertType.INFORMATION);
                 }
             });
 
-            Button openBtn = new Button("Otwórz wybrane");
-            openBtn.setOnAction(e -> {
-                String selected = listView.getSelectionModel().getSelectedItem();
-                if (selected != null) {
-                    try {
-                        Desktop.getDesktop().open(new File(folder, selected));
-                    } catch (IOException ex) {
-                        showAlert("Błąd", "Nie można otworzyć pliku", Alert.AlertType.ERROR);
+            Button deleteBtn = new Button("Usuń receptę");
+            deleteBtn.setStyle("-fx-background-color: #e74c3c; -fx-text-fill: white;");
+            deleteBtn.setOnAction(e -> {
+                Recepta selectedRecepta = receptaTable.getSelectionModel().getSelectedItem();
+                if (selectedRecepta != null) {
+                    Alert confirmDialog = new Alert(Alert.AlertType.CONFIRMATION);
+                    confirmDialog.setTitle("Potwierdzenie");
+                    confirmDialog.setHeaderText("Usuwanie recepty");
+                    confirmDialog.setContentText("Czy na pewno chcesz usunąć wybraną receptę?");
+
+                    Optional<ButtonType> result = confirmDialog.showAndWait();
+                    if (result.isPresent() && result.get() == ButtonType.OK) {
+                        ReceptaDAO dao = new ReceptaDAO();
+                        if (dao.usunRecepte(selectedRecepta.getId())) {
+                            filteredList.getSource().remove(selectedRecepta);
+                            receptaTable.refresh();
+                            showAlert("Sukces", "Recepta została usunięta", Alert.AlertType.INFORMATION);
+                        } else {
+                            showAlert("Błąd", "Nie udało się usunąć recepty", Alert.AlertType.ERROR);
+                        }
                     }
+                } else {
+                    showAlert("Informacja", "Wybierz receptę do usunięcia", Alert.AlertType.INFORMATION);
                 }
             });
 
-            dialogVBox.getChildren().addAll(searchField, listView, openBtn);
+            buttonBar.getChildren().addAll(editBtn, showPdfBtn, deleteBtn);
+            buttonBar.setAlignment(Pos.CENTER);
 
-            Scene scene = new Scene(dialogVBox, 400, 300);
+            dialogVBox.getChildren().addAll(searchField, receptaTable, buttonBar);
+
+            Scene scene = new Scene(dialogVBox, 650, 500);
             dialogStage.setScene(scene);
             dialogStage.initModality(Modality.APPLICATION_MODAL);
             dialogStage.showAndWait();
 
         } catch (Exception e) {
+            e.printStackTrace();
             showAlert("Błąd", "Błąd podczas wczytywania recept: " + e.getMessage(), Alert.AlertType.ERROR);
         }
     }
