@@ -15,11 +15,10 @@ Główne funkcjonalności:
 -	Logowanie i autoryzacja użytkowników - system wymaga uwierzytelnienia użytkowników, przydzielając im odpowiednie role (lekarz, recepcjonista, administrator).
 -	Zarządzanie pacjentami - dodawanie nowych pacjentów, edycja ich danych oraz przeglądanie historii leczenia.
 -	Obsługa wizyt - umawianie, edytowanie i zarządzanie harmonogramem wizyt pacjentów.
--	Dokumentacja medyczna - przeglądanie historii chorób pacjentów, dodawanie notatek medycznych oraz zaleceń lekarskich.
+-	Dokumentacja medyczna - przeglądanie skierowań, recept, dodawanie notatek medycznych oraz zaleceń lekarskich.
 -	Wystawianie dokumentów - generowanie recept oraz skierowań do specjalistów.
--	Generowanie raportów - możliwość analizy statystyk związanych z pacjentami i przeprowadzonymi wizytami.
 -	Zarządzanie użytkownikami - administrator może dodawać, edytować i usuwać użytkowników systemu.
-System MediCare został zaprojektowany z myślą o intuicyjnej obsłudze oraz zgodności z obowiązującymi standardami bezpieczeństwa danych medycznych, co czyni go niezastąpionym narzędziem w nowoczesnej przychodni.
+System MediCare został zaprojektowany z myślą o intuicyjnej obsłudze co czyni go niezastąpionym narzędziem w nowoczesnej przychodni.
 
 
 ## Cel projektu 
@@ -30,11 +29,10 @@ Zakres projektu obejmuje:
 - Projektowanie i implementacja systemu – stworzenie aplikacji obsługującej zarządzanie pacjentami, wizytami i dokumentacją medyczną.
 - Moduł logowania i autoryzacji – zabezpieczenie dostępu do systemu i przypisanie ról użytkownikom (administrator, lekarz, recepcjonista).
 - Baza danych – zaprojektowanie i wdrożenie relacyjnej bazy danych do przechowywania informacji o pacjentach, wizytach, użytkownikach oraz dokumentacji medycznej.
-- Moduł zarządzania wizytami – umawianie, edytowanie i anulowanie wizyt pacjentów oraz powiadomienia.
+- Moduł zarządzania wizytami – umawianie, edytowanie i anulowanie wizyt pacjentów.
 - Zarządzanie dokumentacją medyczną – elektroniczna dokumentacja historii leczenia pacjentów, w tym recepty i skierowania.
-- Moduł raportów i analizy danych – generowanie statystyk dotyczących pacjentów, wizyt i pracy personelu medycznego.
 - Panel administratora – zarządzanie użytkownikami systemu, przydzielanie ról i monitorowanie działania systemu.
-- Bezpieczeństwo i ochrona danych – spełnianie norm ochrony danych medycznych i wdrożenie mechanizmów zabezpieczających system.
+- Bezpieczeństwo i ochrona danych – wdrożenie mechanizmów zabezpieczających system.
 - Projekt obejmuje pełny cykl tworzenia oprogramowania: analiza wymagań, projektowanie architektury systemu, implementacja, testowanie oraz wdrożenie.
 
 ## Wymagania stawiane aplikacji / systemowi 
@@ -52,38 +50,24 @@ System powinien mieć kilka modułów:
 ## Panele / zakładki systemu, które będą oferowały potrzebne funkcjonalności 
 Panel administratora
 
-Główne narzędzie administratorów systemu umożliwiające wykonanie wszystkich czynności związanych z zarządzaniem systemem, takich jak dodawanie, edycja i usuwanie użytkowników, tworzenie i modyfikacja grup, zarządzanie innymi administratorami oraz konfiguracja ustawień systemowych.
+Główne narzędzie administratorów systemu umożliwiające wykonanie wszystkich czynności związanych z zarządzaniem systemem, takich jak dodawanie, edycja i usuwanie użytkowników, modyfikowanie harmonogramów, zarządzanie innymi administratorami oraz konfiguracja ustawień systemowych.
 
 Panel lekarza
 - Dostęp do kart pacjentów i ich historii chorób
+- Zarządzanie harmonogramem
 - Możliwość dodawania notatek medycznych i zaleceń
-- Umawianie i edytowanie wizyt pacjentów
 - Wystawianie recept i skierowań
 Panel recepcjonisty
 - Rejestracja nowych pacjentów
 - Umawianie wizyt pacjentów
 - Przeglądanie harmonogramu lekarzy
 - Powiadamianie pacjentów o wizytach
-Zakładka raportów
-- Generowanie raportów dotyczących wizyt
-- Analiza statystyk dotyczących pacjentów i personelu
-- Eksportowanie raportów do formatu PDF
-
 ## Typy wymaganych dokumentów w projekcie oraz dostęp do nich 
 Raporty PDF
-- Raporty dotyczące wizyt pacjentów (historia wizyt, statusy, statystyki)
-- Raporty dotyczące personelu medycznego (harmonogram pracy, liczba obsłużonych pacjentów)
-- Raporty finansowe (przychody z wizyt, zaległe płatności)
-- Raporty statystyczne (liczba pacjentów, najczęstsze schorzenia, popularność lekarzy)
-Inne dokumenty
-- Recepty – generowane i dostępne w systemie dla lekarzy oraz pacjentów (PDF)
+- Recepty – generowane i dostępne w systemie dla lekarzy (PDF)
 - Skierowania do specjalistów – wystawiane przez lekarzy, dostępne w formacie PDF
-- Karty pacjentów – podsumowanie historii medycznej pacjenta, dostępne dla lekarzy
-- Harmonogramy – kalendarze wizyt i dyżurów, dostępne dla lekarzy oraz recepcji
-
 ## Przepływ informacji w środowisku systemu 
 System MediCare opiera się na scentralizowanym modelu przetwarzania danych, wykorzystującym bazę danych do przechowywania i zarządzania wszystkimi informacjami.
-
 1. Model przepływu danych
 - Baza danych – centralne repozytorium, w którym przechowywane są wszystkie informacje o użytkownikach, pacjentach, wizytach, dokumentach medycznych i raportach.
 - Aplikacja serwerowa – pośrednik między bazą danych a użytkownikami systemu, obsługujący żądania i zapewniający kontrolę dostępu.
@@ -106,11 +90,11 @@ Administrator
 - Zarządzanie użytkownikami
 - Dodawanie użytkowników
 - Usuwanie użytkowników
-
+- Zarządzanie pacjentami
 Lekarz
 - Przeglądanie historii pacjenta
 - Wystawianie recept
-- Generowanie raportów
+- Zarządzanie Harmonogramem pracy
 - Dodawanie notatek medycznych
 - Wystawianie skierowań
 
@@ -190,7 +174,7 @@ Gość
 
 ## Baza danych
 ###### Diagram ERD
-![Zrzut ekranu 2025-05-15 142354](https://github.com/user-attachments/assets/bf347e4d-ffd3-4964-b9a5-68e868951f64)
+![image](https://github.com/user-attachments/assets/0d41ac16-4efd-472d-962c-4377325667ef)
 
 
 
@@ -198,6 +182,73 @@ Gość
 ###### Skrypt do utworzenia struktury bazy danych
 
 ###### Opis bazy danych
+
+Baza danych składa się z 8 powiązanych ze sobą tabel, które wspólnie umożliwiają zarządzanie informacjami o lekarzach, pacjentach, wizytach oraz dokumentacji medycznej.
+
+1. uzytkownik
+Reprezentuje dane logowania i podstawowe informacje użytkowników systemu (lekarze, recepcjoniści, administratorzy).
+
+Pola: id_uzytkownika, imie, nazwisko, email, haslo, rola (Administrator, Recepcjonista, Lekarz)
+
+Relacje: jeden użytkownik może być przypisany do lekarza (tabela lekarz).
+
+3. lekarz
+Zawiera informacje o lekarzach.
+
+Pola: id_lekarza, id_uzytkownika, specjalizacja
+
+Relacje:
+1:n z uzytkownik (każdy lekarz to użytkownik).
+1:n z wizyta, harmonogram, raport.
+
+4. pacjent
+Przechowuje dane pacjentów.
+
+Pola: id_pacjenta, imie, nazwisko, pesel, data_urodzenia, adres, telefon
+
+Relacje:
+1:n z wizyta (jeden pacjent może mieć wiele wizyt).
+
+5. wizyta
+Rejestruje informacje o wizytach lekarskich.
+
+Pola: id_wizyty, id_pacjenta, id_lekarza, data_wizyty, notatki
+
+Relacje:
+n:1 z pacjent i lekarz
+1:1 z skierowanie, recepta
+
+6. harmonogram
+Zawiera informacje o dostępności lekarzy.
+
+Pola: id_harmonogramu, id_lekarza, data, godzina_start, godzina_koniec
+
+Relacje:
+n:1 z lekarz (lekarz może mieć wiele dostępnych terminów).
+
+7. raport
+Rejestr raportów generowanych przez lekarzy.
+
+Pola: id_raportu, id_lekarza, data_utworzenia, tresc
+
+Relacje:
+n:1 z lekarz
+
+8. skierowanie
+Zawiera informacje o skierowaniach wystawionych podczas wizyty.
+
+Pola: id_skierowania, id_wizyty, rozpoznanie, opis
+
+Relacje:
+1:1 z wizyta
+
+9. recepta
+Zawiera dane dotyczące przepisanych leków.
+
+Pola: id_recepty, id_wizyty, leki, dawkowanie, odplatnosc, uwagi
+
+Relacje:
+1:1 z wizyta
 
 ## Wykorzystane technologie 
 - Język Java 17
