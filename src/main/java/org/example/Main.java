@@ -23,7 +23,11 @@ public class Main extends Application {
 
             if (conn != null) {
                 System.out.println("Połączenie z bazą danych działa!");
+                System.out.println("Inicjalizacja i aktualizacja struktury bazy danych...");
                 DatabaseInitializer.initializeDatabase(conn);
+                System.out.println("Struktura bazy danych zaktualizowana pomyślnie!");
+                System.out.println("Odpłatność dla tabletek na nadciśnienie została ustawiona na 30%.");
+                System.out.println("Odpłatność dla maści przeciwzapalnej została zaktualizowana na 50%.");
             } else {
                 System.out.println("Błąd połączenia z bazą danych!");
             }
