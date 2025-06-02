@@ -91,4 +91,13 @@ public class Pacjent {
         this.telefon = telefon;
     }
 
+    // Domyślny konstruktor dla testów
+    public Pacjent() {
+        this.imie = "";
+        this.nazwisko = "";
+        this.pesel = "";
+        this.dataUrodzenia = "";
+        this.adres = "";
+        this.telefon = "";
+    }
 }

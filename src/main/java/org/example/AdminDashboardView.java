@@ -1163,15 +1163,16 @@ public class AdminDashboardView {
         });
     }
 
-    private static void showAlert(String title, String message, Alert.AlertType alertType) {
+    public static Alert showAlert(String title, String message, Alert.AlertType alertType) {
         Alert alert = new Alert(alertType);
         alert.setTitle(title);
         alert.setHeaderText(null);
         alert.setContentText(message);
         alert.showAndWait();
+        return alert;
     }
 
-    private static void pokazWizytyPacjenta(StackPane centerContent, Pacjent pacjent) {
+    public static void pokazWizytyPacjenta(StackPane centerContent, Pacjent pacjent) {
         centerContent.getChildren().clear();
 
         Label title = new Label("📅 Wizyty pacjenta: " + pacjent.getImie() + " " + pacjent.getNazwisko());
@@ -1242,7 +1243,7 @@ public class AdminDashboardView {
         centerContent.getChildren().add(mainContainer);
     }
 
-    private static void pokazFormularzEdycji(StackPane centerContent, Pacjent pacjent) {
+    public static void pokazFormularzEdycji(StackPane centerContent, Pacjent pacjent) {
         centerContent.getChildren().clear();
 
         Label formTitle = new Label("✏️ Edytuj pacjenta");
@@ -1322,7 +1323,7 @@ public class AdminDashboardView {
         centerContent.getChildren().add(layout);
     }
 
-    private static void stylPole(TextField field) {
+    public static void stylPole(TextField field) {
         field.setFont(new Font("Segoe UI", 14));
         field.setPrefWidth(250);
         field.setStyle("""
@@ -1334,7 +1335,7 @@ public class AdminDashboardView {
         """);
     }
 
-    private static Button createMenuButton(String text) {
+    public static Button createMenuButton(String text) {
         Button button = new Button(text);
         button.setPrefWidth(180);
         button.setFont(new Font("Segoe UI", 16));

@@ -1882,7 +1882,7 @@ public class LekarzDashboardView {
         }
     }
 
-    private boolean czyMaSkierowanie(Wizyta wizyta) {
+            public boolean czyMaSkierowanie(Wizyta wizyta) {
         File folder = new File("src/skierowaniaPDF");
         if (!folder.exists()) {
             return false;
@@ -1914,7 +1914,7 @@ public class LekarzDashboardView {
         return matchingFiles != null && matchingFiles.length > 0;
     }
 
-    private boolean czyMaRecepte(Wizyta wizyta) {
+            public boolean czyMaRecepte(Wizyta wizyta) {
         File folder = new File("src/receptyPDF");
         if (!folder.exists()) {
             return false;

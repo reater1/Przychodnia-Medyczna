@@ -133,4 +133,8 @@ public class PacjentDAO {
         return dodajPacjenta(pacjent);
     }
 
+    // Metoda używana w testach
+    public boolean savePacjent(Pacjent pacjent) {
+        return dodajPacjenta(pacjent);
+    }
 }

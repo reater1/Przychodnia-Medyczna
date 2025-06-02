@@ -18,11 +18,19 @@ public class Wizyta {
         this.dataWizyty = dataWizyty;
     }
 
+    // Domyślny konstruktor dla testów
+    public Wizyta() {
+    }
+
     // Gettery i settery
     public int getId() { return id; }
+    public void setId(int id) { this.id = id; }
     public int getIdPacjenta() { return idPacjenta; }
+    public void setIdPacjenta(int idPacjenta) { this.idPacjenta = idPacjenta; }
     public int getIdLekarza() { return idLekarza; }
+    public void setIdLekarza(int idLekarza) { this.idLekarza = idLekarza; }
     public LocalDateTime getDataWizyty() { return dataWizyty; }
+    public void setDataWizyty(LocalDateTime dataWizyty) { this.dataWizyty = dataWizyty; }
     public String getPacjentImieNazwisko() { return pacjentImieNazwisko; }
     public void setPacjentImieNazwisko(String pacjentImieNazwisko) { this.pacjentImieNazwisko = pacjentImieNazwisko; }
     public String getNotatki() { return notatki; }
