@@ -1,0 +1,222 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > HarmonogramDAO</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">org.example</a>
+</div>
+
+<h1>Coverage Summary for Class: HarmonogramDAO (org.example)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Class, %
+</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">HarmonogramDAO</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (6/6)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    58,3%
+  </span>
+  <span class="absValue">
+    (7/12)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    82,7%
+  </span>
+  <span class="absValue">
+    (43/52)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package org.example;
+&nbsp;
+&nbsp;import java.sql.*;
+&nbsp;import java.time.LocalDate;
+&nbsp;import java.time.LocalTime;
+&nbsp;import java.util.ArrayList;
+&nbsp;import java.util.List;
+&nbsp;
+&nbsp;public class HarmonogramDAO {
+&nbsp;    private Connection connection;
+&nbsp;
+<b class="fc">&nbsp;    public HarmonogramDAO() {</b>
+<b class="fc">&nbsp;        this.connection = DatabaseConnection.connect();</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public boolean dodajHarmonogram(int idLekarza, LocalDate data, LocalTime godzinaStart, LocalTime godzinaKoniec) {
+<b class="fc">&nbsp;        String sql = &quot;INSERT INTO Harmonogram (id_lekarza, data, godzina_start, godzina_koniec) VALUES (?, ?, ?, ?)&quot;;</b>
+&nbsp;
+<b class="fc">&nbsp;        try (PreparedStatement stmt = connection.prepareStatement(sql)) {</b>
+<b class="fc">&nbsp;            stmt.setInt(1, idLekarza);</b>
+<b class="fc">&nbsp;            stmt.setDate(2, Date.valueOf(data));</b>
+<b class="fc">&nbsp;            stmt.setTime(3, Time.valueOf(godzinaStart));</b>
+<b class="fc">&nbsp;            stmt.setTime(4, Time.valueOf(godzinaKoniec));</b>
+&nbsp;
+<b class="pc">&nbsp;            return stmt.executeUpdate() &gt; 0;</b>
+&nbsp;        } catch (SQLException e) {
+<b class="fc">&nbsp;            System.out.println(&quot;Błąd przy dodawaniu harmonogramu: &quot; + e.getMessage());</b>
+<b class="fc">&nbsp;            return false;</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    public boolean usunHarmonogram(int idLekarza, LocalDate data) {
+<b class="fc">&nbsp;        String sql = &quot;DELETE FROM Harmonogram WHERE id_lekarza = ? AND data = ?&quot;;</b>
+&nbsp;
+<b class="fc">&nbsp;        try (PreparedStatement stmt = connection.prepareStatement(sql)) {</b>
+<b class="fc">&nbsp;            stmt.setInt(1, idLekarza);</b>
+<b class="fc">&nbsp;            stmt.setDate(2, Date.valueOf(data));</b>
+&nbsp;
+<b class="pc">&nbsp;            return stmt.executeUpdate() &gt; 0;</b>
+&nbsp;        } catch (SQLException e) {
+<b class="nc">&nbsp;            System.out.println(&quot;Błąd przy usuwaniu harmonogramu: &quot; + e.getMessage());</b>
+<b class="nc">&nbsp;            return false;</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    public List&lt;Harmonogram&gt; getHarmonogramLekarza(int idLekarza) {
+<b class="fc">&nbsp;        List&lt;Harmonogram&gt; harmonogram = new ArrayList&lt;&gt;();</b>
+<b class="fc">&nbsp;        String sql = &quot;SELECT * FROM Harmonogram WHERE id_lekarza = ? ORDER BY data&quot;;</b>
+&nbsp;
+<b class="fc">&nbsp;        try (PreparedStatement stmt = connection.prepareStatement(sql)) {</b>
+<b class="fc">&nbsp;            stmt.setInt(1, idLekarza);</b>
+<b class="fc">&nbsp;            ResultSet rs = stmt.executeQuery();</b>
+&nbsp;
+<b class="fc">&nbsp;            while (rs.next()) {</b>
+<b class="fc">&nbsp;                Harmonogram h = new Harmonogram(</b>
+<b class="fc">&nbsp;                        rs.getInt(&quot;id_harmonogramu&quot;),</b>
+<b class="fc">&nbsp;                        rs.getInt(&quot;id_lekarza&quot;),</b>
+<b class="fc">&nbsp;                        rs.getDate(&quot;data&quot;).toLocalDate(),</b>
+<b class="fc">&nbsp;                        rs.getTime(&quot;godzina_start&quot;).toLocalTime(),</b>
+<b class="fc">&nbsp;                        rs.getTime(&quot;godzina_koniec&quot;).toLocalTime()</b>
+&nbsp;                );
+<b class="fc">&nbsp;                harmonogram.add(h);</b>
+&nbsp;            }
+&nbsp;        } catch (SQLException e) {
+<b class="nc">&nbsp;            System.out.println(&quot;Błąd przy pobieraniu harmonogramu: &quot; + e.getMessage());</b>
+&nbsp;        }
+&nbsp;
+<b class="fc">&nbsp;        return harmonogram;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public boolean czyLekarzPracuje(int idLekarza, LocalDate data) {
+<b class="fc">&nbsp;        String sql = &quot;SELECT COUNT(*) FROM Harmonogram WHERE id_lekarza = ? AND data = ?&quot;;</b>
+&nbsp;
+<b class="fc">&nbsp;        try (PreparedStatement stmt = connection.prepareStatement(sql)) {</b>
+<b class="fc">&nbsp;            stmt.setInt(1, idLekarza);</b>
+<b class="fc">&nbsp;            stmt.setDate(2, Date.valueOf(data));</b>
+&nbsp;
+<b class="fc">&nbsp;            ResultSet rs = stmt.executeQuery();</b>
+<b class="pc">&nbsp;            return rs.next() &amp;&amp; rs.getInt(1) &gt; 0;</b>
+&nbsp;        } catch (SQLException e) {
+<b class="nc">&nbsp;            System.out.println(&quot;Błąd przy sprawdzaniu harmonogramu: &quot; + e.getMessage());</b>
+<b class="nc">&nbsp;            return false;</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    public LocalTime[] getGodzinyPracy(int idLekarza, LocalDate data) {
+<b class="fc">&nbsp;        String sql = &quot;SELECT godzina_start, godzina_koniec FROM Harmonogram WHERE id_lekarza = ? AND data = ?&quot;;</b>
+&nbsp;
+<b class="fc">&nbsp;        try (PreparedStatement stmt = connection.prepareStatement(sql)) {</b>
+<b class="fc">&nbsp;            stmt.setInt(1, idLekarza);</b>
+<b class="fc">&nbsp;            stmt.setDate(2, Date.valueOf(data));</b>
+&nbsp;
+<b class="fc">&nbsp;            ResultSet rs = stmt.executeQuery();</b>
+<b class="pc">&nbsp;            if (rs.next()) {</b>
+<b class="nc">&nbsp;                return new LocalTime[] {</b>
+<b class="nc">&nbsp;                        rs.getTime(&quot;godzina_start&quot;).toLocalTime(),</b>
+<b class="nc">&nbsp;                        rs.getTime(&quot;godzina_koniec&quot;).toLocalTime()</b>
+&nbsp;                };
+&nbsp;            }
+&nbsp;        } catch (SQLException e) {
+<b class="nc">&nbsp;            System.out.println(&quot;Błąd przy pobieraniu godzin pracy: &quot; + e.getMessage());</b>
+&nbsp;        }
+&nbsp;
+<b class="fc">&nbsp;        return null;</b>
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2025-06-02 17:41</div>
+</div>
+</body>
+</html>

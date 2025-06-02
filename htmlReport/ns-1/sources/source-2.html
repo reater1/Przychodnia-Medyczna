@@ -1,0 +1,1162 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > DashboardView</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">org.example</a>
+</div>
+
+<h1>Coverage Summary for Class: DashboardView (org.example)</h1>
+
+<table class="coverageStats">
+
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">DashboardView</td>
+<td class="coverageStat">
+  <span class="percent">
+    5,7%
+  </span>
+  <span class="absValue">
+    (2/35)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/128)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    8,4%
+  </span>
+  <span class="absValue">
+    (46/546)
+  </span>
+</td>
+</tr>
+  <tr>
+    <td class="name">DashboardView$1</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/2)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/4)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/4)
+  </span>
+</td>
+  </tr>
+  <tr>
+    <td class="name">DashboardView$2</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/2)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/4)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/8)
+  </span>
+</td>
+  </tr>
+<tr>
+  <td class="name"><strong>Total</strong></td>
+<td class="coverageStat">
+  <span class="percent">
+    5,1%
+  </span>
+  <span class="absValue">
+    (2/39)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/136)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    8,2%
+  </span>
+  <span class="absValue">
+    (46/558)
+  </span>
+</td>
+</tr>
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package org.example;
+&nbsp;
+&nbsp;import javafx.application.Platform;
+&nbsp;import javafx.event.ActionEvent;
+&nbsp;import javafx.geometry.Insets;
+&nbsp;import javafx.geometry.Pos;
+&nbsp;import javafx.scene.Node;
+&nbsp;import javafx.scene.Scene;
+&nbsp;import javafx.scene.control.*;
+&nbsp;import java.util.Set;
+&nbsp;import java.util.Map;
+&nbsp;import java.util.HashMap;
+&nbsp;import javafx.scene.layout.*;
+&nbsp;import javafx.scene.paint.Color;
+&nbsp;import javafx.scene.text.Font;
+&nbsp;import javafx.stage.Stage;
+&nbsp;
+&nbsp;import java.time.LocalDate;
+&nbsp;import java.time.LocalTime;
+&nbsp;import java.time.LocalDateTime;
+&nbsp;import java.util.Arrays;
+&nbsp;import java.util.List;
+&nbsp;import java.util.stream.Collectors;
+&nbsp;
+<b class="nc">&nbsp;public class DashboardView {</b>
+&nbsp;
+&nbsp;    private static Button patientsBtn;
+&nbsp;
+&nbsp;    public static void show(Stage primaryStage, String username) {
+<b class="fc">&nbsp;        Label title = new Label(&quot;👩‍⚕️ Zalogowano jako, &quot; + username + &quot;!&quot;);</b>
+<b class="fc">&nbsp;        title.setFont(new Font(&quot;Segoe UI Semibold&quot;, 22));</b>
+<b class="fc">&nbsp;        title.setTextFill(Color.WHITE);</b>
+&nbsp;
+<b class="fc">&nbsp;        Button logoutBtn = new Button(&quot;🚪 Wyloguj się&quot;);</b>
+<b class="fc">&nbsp;        logoutBtn.setFont(new Font(&quot;Segoe UI&quot;, 14));</b>
+<b class="fc">&nbsp;        logoutBtn.setStyle(&quot;&quot;&quot;</b>
+&nbsp;                -fx-background-color: #E74C3C;
+&nbsp;                -fx-text-fill: white;
+&nbsp;                -fx-background-radius: 6;
+&nbsp;                -fx-cursor: hand;
+&nbsp;                &quot;&quot;&quot;);
+&nbsp;
+<b class="fc">&nbsp;        HBox topBar = new HBox(20, title, new Region(), logoutBtn);</b>
+<b class="fc">&nbsp;        HBox.setHgrow(topBar.getChildren().get(1), Priority.ALWAYS);</b>
+<b class="fc">&nbsp;        topBar.setPadding(new Insets(20));</b>
+<b class="fc">&nbsp;        topBar.setStyle(&quot;-fx-background-color: #2C3E50;&quot;);</b>
+<b class="fc">&nbsp;        topBar.setAlignment(Pos.CENTER_LEFT);</b>
+&nbsp;
+<b class="fc">&nbsp;        Button addPatientBtn = createMenuButton(&quot;➕ Dodaj pacjenta&quot;);</b>
+<b class="fc">&nbsp;        Button scheduleVisitBtn = createMenuButton(&quot;📅 Umów wizytę&quot;);</b>
+<b class="fc">&nbsp;        patientsBtn = createMenuButton(&quot;👥 Pacjenci&quot;);</b>
+&nbsp;
+<b class="fc">&nbsp;        VBox sideMenu = new VBox(20, addPatientBtn, scheduleVisitBtn, patientsBtn);</b>
+<b class="fc">&nbsp;        sideMenu.setPadding(new Insets(30));</b>
+<b class="fc">&nbsp;        sideMenu.setStyle(&quot;-fx-background-color: #34495E;&quot;);</b>
+<b class="fc">&nbsp;        sideMenu.setPrefWidth(220);</b>
+<b class="fc">&nbsp;        sideMenu.setAlignment(Pos.TOP_CENTER);</b>
+&nbsp;
+<b class="fc">&nbsp;        StackPane centerContent = new StackPane();</b>
+<b class="fc">&nbsp;        centerContent.setStyle(&quot;-fx-background-color: #ECF0F1;&quot;);</b>
+<b class="fc">&nbsp;        centerContent.setPadding(new Insets(30));</b>
+<b class="fc">&nbsp;        Label placeholder = new Label(&quot;Witaj, wybierz sekcje z menu po lewej stronie.&quot;);</b>
+<b class="fc">&nbsp;        placeholder.setFont(new Font(&quot;Segoe UI&quot;, 18));</b>
+<b class="fc">&nbsp;        placeholder.setTextFill(Color.web(&quot;#7F8C8D&quot;));</b>
+<b class="fc">&nbsp;        centerContent.getChildren().add(placeholder);</b>
+&nbsp;
+<b class="fc">&nbsp;        BorderPane root = new BorderPane();</b>
+<b class="fc">&nbsp;        root.setTop(topBar);</b>
+<b class="fc">&nbsp;        root.setLeft(sideMenu);</b>
+<b class="fc">&nbsp;        root.setCenter(centerContent);</b>
+&nbsp;
+<b class="fc">&nbsp;        Scene scene = new Scene(root, 1200, 800);</b>
+<b class="fc">&nbsp;        primaryStage.setScene(scene);</b>
+<b class="fc">&nbsp;        primaryStage.setTitle(&quot;Panel Recepcjonistki&quot;);</b>
+<b class="fc">&nbsp;        primaryStage.setMaximized(true);</b>
+<b class="fc">&nbsp;        primaryStage.show();</b>
+&nbsp;
+<b class="fc">&nbsp;        addPatientBtn.setOnAction(e -&gt; {</b>
+<b class="nc">&nbsp;            centerContent.getChildren().clear();</b>
+&nbsp;
+<b class="nc">&nbsp;            Label formTitle = new Label(&quot;📝 Dodaj nowego pacjenta&quot;);</b>
+<b class="nc">&nbsp;            formTitle.setFont(new Font(&quot;Segoe UI Semibold&quot;, 24));</b>
+<b class="nc">&nbsp;            formTitle.setTextFill(Color.web(&quot;#2C3E50&quot;));</b>
+&nbsp;
+<b class="nc">&nbsp;            GridPane formGrid = new GridPane();</b>
+<b class="nc">&nbsp;            formGrid.setHgap(20);</b>
+<b class="nc">&nbsp;            formGrid.setVgap(15);</b>
+<b class="nc">&nbsp;            formGrid.setPadding(new Insets(20));</b>
+&nbsp;
+<b class="nc">&nbsp;            Label imieLabel = new Label(&quot;Imię:&quot;);</b>
+<b class="nc">&nbsp;            TextField imieField = new TextField();</b>
+<b class="nc">&nbsp;            stylPole(imieField);</b>
+&nbsp;
+<b class="nc">&nbsp;            Label nazwiskoLabel = new Label(&quot;Nazwisko:&quot;);</b>
+<b class="nc">&nbsp;            TextField nazwiskoField = new TextField();</b>
+<b class="nc">&nbsp;            stylPole(nazwiskoField);</b>
+&nbsp;
+<b class="nc">&nbsp;            Label peselLabel = new Label(&quot;PESEL:&quot;);</b>
+<b class="nc">&nbsp;            TextField peselField = new TextField();</b>
+<b class="nc">&nbsp;            stylPole(peselField);</b>
+&nbsp;
+<b class="nc">&nbsp;            Label dataUrodzLabel = new Label(&quot;Data urodzenia:&quot;);</b>
+<b class="nc">&nbsp;            DatePicker dataUrodzeniaPicker = new DatePicker();</b>
+<b class="nc">&nbsp;            dataUrodzeniaPicker.setStyle(&quot;-fx-background-radius: 6;&quot;);</b>
+&nbsp;
+<b class="nc">&nbsp;            Label adresLabel = new Label(&quot;Adres:&quot;);</b>
+<b class="nc">&nbsp;            TextField adresField = new TextField();</b>
+<b class="nc">&nbsp;            stylPole(adresField);</b>
+&nbsp;
+<b class="nc">&nbsp;            Label telLabel = new Label(&quot;Numer telefonu:&quot;);</b>
+<b class="nc">&nbsp;            TextField telefonField = new TextField();</b>
+<b class="nc">&nbsp;            stylPole(telefonField);</b>
+&nbsp;
+<b class="nc">&nbsp;            formGrid.add(imieLabel, 0, 0);</b>
+<b class="nc">&nbsp;            formGrid.add(imieField, 1, 0);</b>
+<b class="nc">&nbsp;            formGrid.add(nazwiskoLabel, 0, 1);</b>
+<b class="nc">&nbsp;            formGrid.add(nazwiskoField, 1, 1);</b>
+<b class="nc">&nbsp;            formGrid.add(peselLabel, 0, 2);</b>
+<b class="nc">&nbsp;            formGrid.add(peselField, 1, 2);</b>
+<b class="nc">&nbsp;            formGrid.add(dataUrodzLabel, 0, 3);</b>
+<b class="nc">&nbsp;            formGrid.add(dataUrodzeniaPicker, 1, 3);</b>
+<b class="nc">&nbsp;            formGrid.add(adresLabel, 0, 4);</b>
+<b class="nc">&nbsp;            formGrid.add(adresField, 1, 4);</b>
+<b class="nc">&nbsp;            formGrid.add(telLabel, 0, 5);</b>
+<b class="nc">&nbsp;            formGrid.add(telefonField, 1, 5);</b>
+&nbsp;
+<b class="nc">&nbsp;            Button saveBtn = new Button(&quot;💾 Zapisz pacjenta&quot;);</b>
+<b class="nc">&nbsp;            saveBtn.setFont(new Font(&quot;Segoe UI&quot;, 16));</b>
+<b class="nc">&nbsp;            saveBtn.setStyle(&quot;&quot;&quot;</b>
+&nbsp;                    -fx-background-color: #27AE60;
+&nbsp;                    -fx-text-fill: white;
+&nbsp;                    -fx-padding: 10 20;
+&nbsp;                    -fx-background-radius: 8;
+&nbsp;                    -fx-cursor: hand;
+&nbsp;            &quot;&quot;&quot;);
+&nbsp;
+<b class="nc">&nbsp;            Label statusLabel = new Label();</b>
+<b class="nc">&nbsp;            statusLabel.setFont(new Font(&quot;Segoe UI&quot;, 14));</b>
+<b class="nc">&nbsp;            statusLabel.setTextFill(Color.FIREBRICK);</b>
+&nbsp;
+<b class="nc">&nbsp;            saveBtn.setOnAction(event -&gt; {</b>
+<b class="nc">&nbsp;                boolean isValid = true;</b>
+&nbsp;
+&nbsp;                // Walidacja pól
+<b class="nc">&nbsp;                TextField[] fields = {imieField, nazwiskoField, peselField, adresField, telefonField};</b>
+<b class="nc">&nbsp;                for (TextField field : fields) {</b>
+<b class="nc">&nbsp;                    if (field.getText().trim().isEmpty()) {</b>
+<b class="nc">&nbsp;                        field.setStyle(field.getStyle() + &quot;-fx-border-color: red;&quot;);</b>
+<b class="nc">&nbsp;                        isValid = false;</b>
+&nbsp;                    } else {
+<b class="nc">&nbsp;                        stylPole(field);</b>
+&nbsp;                    }
+&nbsp;                }
+&nbsp;
+<b class="nc">&nbsp;                if (dataUrodzeniaPicker.getValue() == null) {</b>
+<b class="nc">&nbsp;                    dataUrodzeniaPicker.setStyle(&quot;-fx-border-color: red;&quot;);</b>
+<b class="nc">&nbsp;                    isValid = false;</b>
+&nbsp;                } else {
+<b class="nc">&nbsp;                    dataUrodzeniaPicker.setStyle(&quot;-fx-background-radius: 6;&quot;);</b>
+&nbsp;                }
+&nbsp;
+<b class="nc">&nbsp;                if (isValid) {</b>
+<b class="nc">&nbsp;                    Pacjent nowyPacjent = new Pacjent(</b>
+&nbsp;                            0,
+<b class="nc">&nbsp;                            imieField.getText(),</b>
+<b class="nc">&nbsp;                            nazwiskoField.getText(),</b>
+<b class="nc">&nbsp;                            peselField.getText(),</b>
+<b class="nc">&nbsp;                            dataUrodzeniaPicker.getValue().toString(),</b>
+<b class="nc">&nbsp;                            adresField.getText(),</b>
+<b class="nc">&nbsp;                            telefonField.getText()</b>
+&nbsp;                    );
+&nbsp;
+<b class="nc">&nbsp;                    PacjentDAO dao = new PacjentDAO();</b>
+<b class="nc">&nbsp;                    boolean sukces = dao.dodajPacjenta(nowyPacjent);</b>
+&nbsp;
+<b class="nc">&nbsp;                    if (sukces) {</b>
+<b class="nc">&nbsp;                        statusLabel.setTextFill(Color.GREEN);</b>
+<b class="nc">&nbsp;                        statusLabel.setText(&quot;✅ Pacjent został zapisany!&quot;);</b>
+&nbsp;                        // Wyczyść formularz
+<b class="nc">&nbsp;                        Arrays.asList(fields).forEach(f -&gt; f.setText(&quot;&quot;));</b>
+<b class="nc">&nbsp;                        dataUrodzeniaPicker.setValue(null);</b>
+&nbsp;                    } else {
+<b class="nc">&nbsp;                        statusLabel.setTextFill(Color.FIREBRICK);</b>
+<b class="nc">&nbsp;                        statusLabel.setText(&quot;❌ Błąd zapisu pacjenta do bazy danych.&quot;);</b>
+&nbsp;                    }
+&nbsp;                } else {
+<b class="nc">&nbsp;                    statusLabel.setTextFill(Color.FIREBRICK);</b>
+<b class="nc">&nbsp;                    statusLabel.setText(&quot;❗ Uzupełnij wszystkie pola.&quot;);</b>
+&nbsp;                }
+&nbsp;            });
+&nbsp;
+<b class="nc">&nbsp;            VBox layout = new VBox(25, formTitle, formGrid, saveBtn, statusLabel);</b>
+<b class="nc">&nbsp;            layout.setAlignment(Pos.TOP_LEFT);</b>
+<b class="nc">&nbsp;            layout.setPadding(new Insets(40));</b>
+<b class="nc">&nbsp;            layout.setStyle(&quot;-fx-background-color: #ffffff; -fx-background-radius: 10;&quot;);</b>
+<b class="nc">&nbsp;            layout.setMaxWidth(500);</b>
+&nbsp;
+<b class="nc">&nbsp;            centerContent.getChildren().add(layout);</b>
+&nbsp;        });
+&nbsp;
+<b class="fc">&nbsp;        scheduleVisitBtn.setOnAction(e -&gt; {</b>
+<b class="nc">&nbsp;            centerContent.getChildren().clear();</b>
+&nbsp;
+&nbsp;            // Tytuł sekcji
+<b class="nc">&nbsp;            Label sectionTitle = new Label(&quot;📅 Umów wizytę&quot;);</b>
+<b class="nc">&nbsp;            sectionTitle.setFont(new Font(&quot;Segoe UI Semibold&quot;, 24));</b>
+<b class="nc">&nbsp;            sectionTitle.setTextFill(Color.web(&quot;#2C3E50&quot;));</b>
+&nbsp;
+<b class="nc">&nbsp;            VBox mainContainer = new VBox(15);</b>
+<b class="nc">&nbsp;            mainContainer.setPadding(new Insets(20));</b>
+<b class="nc">&nbsp;            mainContainer.setAlignment(Pos.TOP_LEFT);</b>
+&nbsp;
+&nbsp;            // Krok 1: Wybór lekarza
+<b class="nc">&nbsp;            Label step1Label = new Label(&quot;1. Wybierz lekarza:&quot;);</b>
+<b class="nc">&nbsp;            step1Label.setFont(new Font(&quot;Segoe UI&quot;, 16));</b>
+&nbsp;
+<b class="nc">&nbsp;            ComboBox&lt;Lekarz&gt; lekarzComboBox = new ComboBox&lt;&gt;();</b>
+<b class="nc">&nbsp;            lekarzComboBox.setPrefWidth(350);</b>
+<b class="nc">&nbsp;            lekarzComboBox.setCellFactory(param -&gt; new ListCell&lt;&gt;() {</b>
+&nbsp;                @Override
+&nbsp;                protected void updateItem(Lekarz lekarz, boolean empty) {
+<b class="nc">&nbsp;                    super.updateItem(lekarz, empty);</b>
+<b class="nc">&nbsp;                    setText(empty || lekarz == null ? null :</b>
+<b class="nc">&nbsp;                            lekarz.getImie() + &quot; &quot; + lekarz.getNazwisko() + &quot; (&quot; + lekarz.getSpecjalizacja() + &quot;)&quot;);</b>
+&nbsp;                }
+&nbsp;            });
+&nbsp;
+&nbsp;            // Załaduj listę lekarzy
+<b class="nc">&nbsp;            LekarzDAO lekarzDAO = new LekarzDAO();</b>
+<b class="nc">&nbsp;            lekarzComboBox.getItems().addAll(lekarzDAO.getAllLekarze());</b>
+&nbsp;
+&nbsp;            // Krok 2: Wybór terminu
+<b class="nc">&nbsp;            Label step2Label = new Label(&quot;2. Wybierz datę i godzinę:&quot;);</b>
+<b class="nc">&nbsp;            step2Label.setFont(new Font(&quot;Segoe UI&quot;, 16));</b>
+<b class="nc">&nbsp;            step2Label.setVisible(false);</b>
+&nbsp;
+<b class="nc">&nbsp;            HBox dateTimeBox = new HBox(15);</b>
+<b class="nc">&nbsp;            dateTimeBox.setAlignment(Pos.CENTER_LEFT);</b>
+&nbsp;
+<b class="nc">&nbsp;            DatePicker datePicker = new DatePicker();</b>
+<b class="nc">&nbsp;            datePicker.setPrefWidth(200);</b>
+<b class="nc">&nbsp;            datePicker.setVisible(false);</b>
+&nbsp;
+&nbsp;            // Kontener dla godzin
+<b class="nc">&nbsp;            GridPane hoursGrid = new GridPane();</b>
+<b class="nc">&nbsp;            hoursGrid.setHgap(8);</b>
+<b class="nc">&nbsp;            hoursGrid.setVgap(8);</b>
+<b class="nc">&nbsp;            hoursGrid.setVisible(false);</b>
+&nbsp;
+&nbsp;            // Przycisk znajdowania najbliższego wolnego terminu
+<b class="nc">&nbsp;            Button findNextAvailableBtn = new Button(&quot;Znajdź najbliższy wolny termin&quot;);</b>
+<b class="nc">&nbsp;            findNextAvailableBtn.setStyle(&quot;-fx-background-color: #3498DB; -fx-text-fill: white;&quot;);</b>
+<b class="nc">&nbsp;            findNextAvailableBtn.setVisible(false);</b>
+<b class="nc">&nbsp;            findNextAvailableBtn.setTooltip(new Tooltip(&quot;System znajdzie najbliższy wolny termin dla wybranego lekarza&quot;));</b>
+&nbsp;
+&nbsp;            // Przycisk znajdowania następnego terminu
+<b class="nc">&nbsp;            Button findNextTermBtn = new Button(&quot;Szukaj następnego terminu&quot;);</b>
+<b class="nc">&nbsp;            findNextTermBtn.setStyle(&quot;-fx-background-color: #9B59B6; -fx-text-fill: white;&quot;);</b>
+<b class="nc">&nbsp;            findNextTermBtn.setVisible(false);</b>
+<b class="nc">&nbsp;            findNextTermBtn.setTooltip(new Tooltip(&quot;Znajdź następny wolny termin po aktualnie wybranym&quot;));</b>
+&nbsp;
+&nbsp;            // Przechowuje wybraną godzinę
+<b class="nc">&nbsp;            Button[] selectedHourBtn = {null};</b>
+<b class="nc">&nbsp;            LocalDateTime[] selectedDateTime = {null};</b>
+&nbsp;
+<b class="nc">&nbsp;            dateTimeBox.getChildren().addAll(datePicker, hoursGrid, findNextAvailableBtn, findNextTermBtn);</b>
+&nbsp;
+&nbsp;            // Dodatkowy panel do wyszukiwania lekarza po specjalizacji
+<b class="nc">&nbsp;            VBox specjalizacjaBox = new VBox(10);</b>
+<b class="nc">&nbsp;            specjalizacjaBox.setAlignment(Pos.CENTER_LEFT);</b>
+&nbsp;
+<b class="nc">&nbsp;            Label specjalizacjaLabel = new Label(&quot;Znajdź najszybszy termin do specjalisty:&quot;);</b>
+<b class="nc">&nbsp;            specjalizacjaLabel.setFont(new Font(&quot;Segoe UI&quot;, 14));</b>
+&nbsp;
+<b class="nc">&nbsp;            HBox searchBox = new HBox(10);</b>
+<b class="nc">&nbsp;            searchBox.setAlignment(Pos.CENTER_LEFT);</b>
+&nbsp;
+<b class="nc">&nbsp;            ComboBox&lt;String&gt; specjalizacjaComboBox = new ComboBox&lt;&gt;();</b>
+&nbsp;            // Pobierz wszystkie unikalne specjalizacje z bazy danych
+<b class="nc">&nbsp;            Set&lt;String&gt; specjalizacje = lekarzDAO.getAllLekarze().stream()</b>
+<b class="nc">&nbsp;                    .map(Lekarz::getSpecjalizacja)</b>
+<b class="nc">&nbsp;                    .collect(Collectors.toSet());</b>
+<b class="nc">&nbsp;            specjalizacjaComboBox.getItems().addAll(specjalizacje);</b>
+<b class="nc">&nbsp;            specjalizacjaComboBox.setPromptText(&quot;Wybierz specjalizację&quot;);</b>
+&nbsp;
+<b class="nc">&nbsp;            Button szukajTerminuBtn = new Button(&quot;Szukaj terminu&quot;);</b>
+<b class="nc">&nbsp;            szukajTerminuBtn.setStyle(&quot;-fx-background-color: #16A085; -fx-text-fill: white;&quot;);</b>
+&nbsp;
+<b class="nc">&nbsp;            searchBox.getChildren().addAll(specjalizacjaComboBox, szukajTerminuBtn);</b>
+<b class="nc">&nbsp;            specjalizacjaBox.getChildren().addAll(specjalizacjaLabel, searchBox);</b>
+&nbsp;
+&nbsp;            // Dodanie obsługi wyszukiwania po specjalizacji
+<b class="nc">&nbsp;            szukajTerminuBtn.setOnAction(ev -&gt; {</b>
+<b class="nc">&nbsp;                String wybranaSpecjalizacja = specjalizacjaComboBox.getValue();</b>
+<b class="nc">&nbsp;                if (wybranaSpecjalizacja == null || wybranaSpecjalizacja.isEmpty()) {</b>
+<b class="nc">&nbsp;                    new Alert(Alert.AlertType.WARNING, &quot;Wybierz specjalizację!&quot;).showAndWait();</b>
+&nbsp;                    return;
+&nbsp;                }
+&nbsp;
+<b class="nc">&nbsp;                WizytaDAO wizytaDAO = new WizytaDAO();</b>
+<b class="nc">&nbsp;                WizytaDAO.WynikWyszukiwania wynik = wizytaDAO.znajdzNajblizszyWolnyTerminDlaSpecjalizacji(</b>
+&nbsp;                        wybranaSpecjalizacja,
+<b class="nc">&nbsp;                        LocalDateTime.now()</b>
+&nbsp;                );
+&nbsp;
+<b class="nc">&nbsp;                if (wynik == null) {</b>
+<b class="nc">&nbsp;                    new Alert(Alert.AlertType.INFORMATION,</b>
+&nbsp;                            &quot;Nie znaleziono dostępnych terminów dla specjalizacji: &quot; + wybranaSpecjalizacja)
+<b class="nc">&nbsp;                            .showAndWait();</b>
+&nbsp;                    return;
+&nbsp;                }
+&nbsp;
+&nbsp;                // Ustaw znalezionego lekarza w combobox
+<b class="nc">&nbsp;                lekarzComboBox.setValue(wynik.getLekarz());</b>
+&nbsp;
+&nbsp;                // Symuluj wybór lekarza
+<b class="nc">&nbsp;                lekarzComboBox.fireEvent(new ActionEvent());</b>
+&nbsp;
+&nbsp;                // Ustaw datę w datePicker
+<b class="nc">&nbsp;                datePicker.setValue(wynik.getTermin().toLocalDate());</b>
+&nbsp;
+&nbsp;                // Symuluj wybór daty, aby załadowały się godziny
+<b class="nc">&nbsp;                datePicker.fireEvent(new ActionEvent());</b>
+&nbsp;
+&nbsp;                // Znajdź i zaznacz odpowiedni przycisk z godziną
+<b class="nc">&nbsp;                Platform.runLater(() -&gt; {</b>
+<b class="nc">&nbsp;                    for (Node node : hoursGrid.getChildren()) {</b>
+<b class="nc">&nbsp;                        if (node instanceof Button) {</b>
+<b class="nc">&nbsp;                            Button hourBtn = (Button) node;</b>
+<b class="nc">&nbsp;                            if (hourBtn.getText().equals(wynik.getTermin().toLocalTime().toString().substring(0, 5))) {</b>
+<b class="nc">&nbsp;                                hourBtn.fire();</b>
+&nbsp;                                break;
+&nbsp;                            }
+&nbsp;                        }
+&nbsp;                    }
+&nbsp;                });
+&nbsp;            });
+&nbsp;
+&nbsp;            // Krok 3: Wyszukiwanie pacjenta
+<b class="nc">&nbsp;            Label step3Label = new Label(&quot;3. Wyszukaj pacjenta (możesz wpisać kilka parametrów oddzielonych spacją):&quot;);</b>
+<b class="nc">&nbsp;            step3Label.setFont(new Font(&quot;Segoe UI&quot;, 16));</b>
+<b class="nc">&nbsp;            step3Label.setVisible(false);</b>
+&nbsp;
+<b class="nc">&nbsp;            VBox patientBox = new VBox(10);</b>
+<b class="nc">&nbsp;            patientBox.setVisible(false);</b>
+&nbsp;
+&nbsp;            // Wyszukiwarka pacjentów
+<b class="nc">&nbsp;            TextField searchField = new TextField();</b>
+<b class="nc">&nbsp;            searchField.setPromptText(&quot;np. Jan Kowalski 850101 lub Warszawa&quot;);</b>
+<b class="nc">&nbsp;            searchField.setPrefWidth(350);</b>
+&nbsp;
+<b class="nc">&nbsp;            ListView&lt;Pacjent&gt; patientsList = new ListView&lt;&gt;();</b>
+<b class="nc">&nbsp;            patientsList.setPrefHeight(200);</b>
+<b class="nc">&nbsp;            patientsList.setCellFactory(param -&gt; new ListCell&lt;&gt;() {</b>
+&nbsp;                @Override
+&nbsp;                protected void updateItem(Pacjent pacjent, boolean empty) {
+<b class="nc">&nbsp;                    super.updateItem(pacjent, empty);</b>
+<b class="nc">&nbsp;                    if (empty || pacjent == null) {</b>
+<b class="nc">&nbsp;                        setText(null);</b>
+&nbsp;                    } else {
+<b class="nc">&nbsp;                        setText(pacjent.getImie() + &quot; &quot; + pacjent.getNazwisko() +</b>
+<b class="nc">&nbsp;                                &quot; | PESEL: &quot; + pacjent.getPesel() +</b>
+<b class="nc">&nbsp;                                &quot; | Tel: &quot; + pacjent.getTelefon() +</b>
+<b class="nc">&nbsp;                                &quot; | &quot; + pacjent.getAdres());</b>
+&nbsp;                    }
+&nbsp;                }
+&nbsp;            });
+&nbsp;
+&nbsp;            // Przycisk potwierdzenia
+<b class="nc">&nbsp;            Button confirmBtn = new Button(&quot;Umów wizytę&quot;);</b>
+<b class="nc">&nbsp;            confirmBtn.setStyle(&quot;-fx-background-color: #27AE60; -fx-text-fill: white;&quot;);</b>
+<b class="nc">&nbsp;            confirmBtn.setVisible(false);</b>
+&nbsp;
+&nbsp;            // Status
+<b class="nc">&nbsp;            Label statusLabel = new Label();</b>
+&nbsp;
+&nbsp;            // Obsługa wyboru lekarza
+<b class="nc">&nbsp;            lekarzComboBox.setOnAction(event -&gt; {</b>
+<b class="nc">&nbsp;                if (lekarzComboBox.getValue() != null) {</b>
+<b class="nc">&nbsp;                    step2Label.setVisible(true);</b>
+<b class="nc">&nbsp;                    datePicker.setVisible(true);</b>
+<b class="nc">&nbsp;                    findNextAvailableBtn.setVisible(true);</b>
+&nbsp;
+&nbsp;                    // Załaduj pacjentów
+<b class="nc">&nbsp;                    PacjentDAO pacjentDAO = new PacjentDAO();</b>
+<b class="nc">&nbsp;                    patientsList.getItems().setAll(pacjentDAO.getPacjenci());</b>
+&nbsp;                }
+&nbsp;            });
+&nbsp;
+&nbsp;            // Obsługa przycisku znajdowania najbliższego terminu
+<b class="nc">&nbsp;            findNextAvailableBtn.setOnAction(event -&gt; {</b>
+<b class="nc">&nbsp;                Lekarz selectedDoctor = lekarzComboBox.getValue();</b>
+<b class="nc">&nbsp;                if (selectedDoctor == null) {</b>
+<b class="nc">&nbsp;                    new Alert(Alert.AlertType.WARNING, &quot;Najpierw wybierz lekarza&quot;).showAndWait();</b>
+&nbsp;                    return;
+&nbsp;                }
+&nbsp;
+<b class="nc">&nbsp;                WizytaDAO wizytaDAO = new WizytaDAO();</b>
+<b class="nc">&nbsp;                LocalDateTime najblizszyWolny = wizytaDAO.znajdzNajblizszyWolnyTermin(</b>
+<b class="nc">&nbsp;                        selectedDoctor.getId(),</b>
+<b class="nc">&nbsp;                        LocalDateTime.now()</b>
+&nbsp;                );
+&nbsp;
+<b class="nc">&nbsp;                if (najblizszyWolny != null) {</b>
+&nbsp;                    // Ustaw datę i godzinę
+<b class="nc">&nbsp;                    datePicker.setValue(najblizszyWolny.toLocalDate());</b>
+&nbsp;
+&nbsp;                    // Symuluj wybór daty, aby załadowały się godziny
+<b class="nc">&nbsp;                    datePicker.fireEvent(new ActionEvent());</b>
+&nbsp;
+&nbsp;                    // Znajdź i zaznacz odpowiedni przycisk z godziną
+<b class="nc">&nbsp;                    Platform.runLater(() -&gt; {</b>
+<b class="nc">&nbsp;                        for (Node node : hoursGrid.getChildren()) {</b>
+<b class="nc">&nbsp;                            if (node instanceof Button) {</b>
+<b class="nc">&nbsp;                                Button hourBtn = (Button) node;</b>
+<b class="nc">&nbsp;                                if (hourBtn.getText().equals(najblizszyWolny.toLocalTime().toString().substring(0, 5))) {</b>
+<b class="nc">&nbsp;                                    hourBtn.fire();</b>
+&nbsp;                                    break;
+&nbsp;                                }
+&nbsp;                            }
+&nbsp;                        }
+&nbsp;                    });
+&nbsp;                } else {
+<b class="nc">&nbsp;                    new Alert(Alert.AlertType.INFORMATION, &quot;Nie znaleziono wolnego terminu&quot;).showAndWait();</b>
+&nbsp;                }
+&nbsp;            });
+&nbsp;
+&nbsp;            // Obsługa przycisku znajdowania następnego terminu
+<b class="nc">&nbsp;            findNextTermBtn.setOnAction(event -&gt; {</b>
+<b class="nc">&nbsp;                Lekarz selectedDoctor = lekarzComboBox.getValue();</b>
+<b class="nc">&nbsp;                if (selectedDoctor == null || selectedDateTime[0] == null) {</b>
+<b class="nc">&nbsp;                    new Alert(Alert.AlertType.WARNING, &quot;Najpierw wybierz lekarza i termin&quot;).showAndWait();</b>
+&nbsp;                    return;
+&nbsp;                }
+&nbsp;
+<b class="nc">&nbsp;                WizytaDAO wizytaDAO = new WizytaDAO();</b>
+<b class="nc">&nbsp;                LocalDateTime najblizszyWolny = wizytaDAO.znajdzNajblizszyWolnyTermin(</b>
+<b class="nc">&nbsp;                        selectedDoctor.getId(),</b>
+<b class="nc">&nbsp;                        selectedDateTime[0].plusMinutes(30) // Szukamy od następnego terminu</b>
+&nbsp;                );
+&nbsp;
+<b class="nc">&nbsp;                if (najblizszyWolny != null) {</b>
+&nbsp;                    // Ustaw datę i godzinę
+<b class="nc">&nbsp;                    datePicker.setValue(najblizszyWolny.toLocalDate());</b>
+&nbsp;
+&nbsp;                    // Symuluj wybór daty, aby załadowały się godziny
+<b class="nc">&nbsp;                    datePicker.fireEvent(new ActionEvent());</b>
+&nbsp;
+&nbsp;                    // Znajdź i zaznacz odpowiedni przycisk z godziną
+<b class="nc">&nbsp;                    Platform.runLater(() -&gt; {</b>
+<b class="nc">&nbsp;                        for (Node node : hoursGrid.getChildren()) {</b>
+<b class="nc">&nbsp;                            if (node instanceof Button) {</b>
+<b class="nc">&nbsp;                                Button hourBtn = (Button) node;</b>
+<b class="nc">&nbsp;                                if (hourBtn.getText().equals(najblizszyWolny.toLocalTime().toString().substring(0, 5))) {</b>
+<b class="nc">&nbsp;                                    hourBtn.fire();</b>
+&nbsp;                                    break;
+&nbsp;                                }
+&nbsp;                            }
+&nbsp;                        }
+&nbsp;                    });
+&nbsp;                } else {
+<b class="nc">&nbsp;                    new Alert(Alert.AlertType.INFORMATION, &quot;Nie znaleziono kolejnego wolnego terminu&quot;).showAndWait();</b>
+&nbsp;                }
+&nbsp;            });
+&nbsp;
+&nbsp;            // Filtrowanie pacjentów z wieloma parametrami
+<b class="nc">&nbsp;            searchField.textProperty().addListener((obs, oldVal, newVal) -&gt; {</b>
+<b class="nc">&nbsp;                String[] searchTerms = newVal.toLowerCase().split(&quot;\\s+&quot;);</b>
+<b class="nc">&nbsp;                List&lt;Pacjent&gt; filtered = new PacjentDAO().getPacjenci().stream()</b>
+<b class="nc">&nbsp;                        .filter(p -&gt; {</b>
+<b class="nc">&nbsp;                            boolean matchesAll = true;</b>
+<b class="nc">&nbsp;                            for (String term : searchTerms) {</b>
+<b class="nc">&nbsp;                                if (!term.isEmpty()) {</b>
+<b class="nc">&nbsp;                                    matchesAll &amp;= p.getImie().toLowerCase().contains(term) ||</b>
+<b class="nc">&nbsp;                                            p.getNazwisko().toLowerCase().contains(term) ||</b>
+<b class="nc">&nbsp;                                            p.getPesel().contains(term) ||</b>
+<b class="nc">&nbsp;                                            p.getTelefon().contains(term) ||</b>
+<b class="nc">&nbsp;                                            p.getAdres().toLowerCase().contains(term);</b>
+&nbsp;                                }
+&nbsp;                            }
+<b class="nc">&nbsp;                            return matchesAll;</b>
+&nbsp;                        })
+<b class="nc">&nbsp;                        .collect(Collectors.toList());</b>
+<b class="nc">&nbsp;                patientsList.getItems().setAll(filtered);</b>
+&nbsp;            });
+&nbsp;
+&nbsp;            // Obsługa wyboru daty - sprawdza tylko terminy dla wybranego lekarza (po ID)
+<b class="nc">&nbsp;            datePicker.setOnAction(event -&gt; {</b>
+<b class="nc">&nbsp;                if (datePicker.getValue() != null &amp;&amp; lekarzComboBox.getValue() != null) {</b>
+<b class="nc">&nbsp;                    LocalDate selectedDate = datePicker.getValue();</b>
+<b class="nc">&nbsp;                    LocalDate today = LocalDate.now();</b>
+&nbsp;
+&nbsp;                    // Walidacja daty - nie może być w przeszłości
+<b class="nc">&nbsp;                    if (selectedDate.isBefore(today)) {</b>
+<b class="nc">&nbsp;                        new Alert(Alert.AlertType.WARNING, &quot;Nie można umówić wizyty na przeszłą datę!&quot;).showAndWait();</b>
+<b class="nc">&nbsp;                        datePicker.setValue(null);</b>
+<b class="nc">&nbsp;                        hoursGrid.setVisible(false);</b>
+&nbsp;                        return;
+&nbsp;                    }
+&nbsp;
+&nbsp;                    // Sprawdź czy lekarz pracuje w wybranym dniu
+<b class="nc">&nbsp;                    HarmonogramDAO harmonogramDAO = new HarmonogramDAO();</b>
+<b class="nc">&nbsp;                    if (!harmonogramDAO.czyLekarzPracuje(lekarzComboBox.getValue().getId(), selectedDate)) {</b>
+<b class="nc">&nbsp;                        new Alert(Alert.AlertType.WARNING, &quot;Lekarz nie przyjmuje w wybranym dniu&quot;).showAndWait();</b>
+<b class="nc">&nbsp;                        datePicker.setValue(null);</b>
+<b class="nc">&nbsp;                        hoursGrid.setVisible(false);</b>
+&nbsp;                        return;
+&nbsp;                    }
+&nbsp;
+&nbsp;                    // Pobierz godziny pracy lekarza
+<b class="nc">&nbsp;                    LocalTime[] godzinyPracy = harmonogramDAO.getGodzinyPracy(</b>
+<b class="nc">&nbsp;                            lekarzComboBox.getValue().getId(),</b>
+&nbsp;                            selectedDate
+&nbsp;                    );
+&nbsp;
+<b class="nc">&nbsp;                    if (godzinyPracy == null) {</b>
+<b class="nc">&nbsp;                        new Alert(Alert.AlertType.WARNING, &quot;Brak danych o godzinach pracy lekarza&quot;).showAndWait();</b>
+<b class="nc">&nbsp;                        datePicker.setValue(null);</b>
+<b class="nc">&nbsp;                        hoursGrid.setVisible(false);</b>
+&nbsp;                        return;
+&nbsp;                    }
+&nbsp;
+<b class="nc">&nbsp;                    hoursGrid.getChildren().clear();</b>
+<b class="nc">&nbsp;                    selectedHourBtn[0] = null;</b>
+<b class="nc">&nbsp;                    selectedDateTime[0] = null;</b>
+&nbsp;
+<b class="nc">&nbsp;                    Lekarz lekarz = lekarzComboBox.getValue();</b>
+<b class="nc">&nbsp;                    LocalDate date = datePicker.getValue();</b>
+&nbsp;
+&nbsp;                    // Pobierz zajęte terminy tylko dla tego lekarza
+<b class="nc">&nbsp;                    WizytaDAO wizytaDAO = new WizytaDAO();</b>
+<b class="nc">&nbsp;                    List&lt;Wizyta&gt; appointments = wizytaDAO.getWizytyLekarza(</b>
+<b class="nc">&nbsp;                            lekarz.getId(),</b>
+<b class="nc">&nbsp;                            date.atStartOfDay(),</b>
+<b class="nc">&nbsp;                            date.atTime(23, 59, 59)</b>
+&nbsp;                    );
+&nbsp;
+&nbsp;                    // Generuj godziny wizyt zgodnie z harmonogramem pracy lekarza
+<b class="nc">&nbsp;                    int row = 0, col = 0;</b>
+<b class="nc">&nbsp;                    for (LocalTime time = godzinyPracy[0];</b>
+<b class="nc">&nbsp;                         time.isBefore(godzinyPracy[1]);</b>
+<b class="nc">&nbsp;                         time = time.plusMinutes(30)) {</b>
+&nbsp;
+<b class="nc">&nbsp;                        LocalDateTime dateTime = date.atTime(time);</b>
+<b class="nc">&nbsp;                        boolean isTaken = appointments.stream()</b>
+<b class="nc">&nbsp;                                .anyMatch(a -&gt; a.getDataWizyty().equals(dateTime));</b>
+&nbsp;
+<b class="nc">&nbsp;                        Button hourBtn = new Button(time.toString());</b>
+<b class="nc">&nbsp;                        hourBtn.setPrefSize(80, 35);</b>
+<b class="nc">&nbsp;                        hourBtn.setDisable(isTaken);</b>
+&nbsp;
+<b class="nc">&nbsp;                        if (isTaken) {</b>
+<b class="nc">&nbsp;                            hourBtn.setStyle(&quot;-fx-background-color: #E74C3C; -fx-text-fill: white;&quot;);</b>
+<b class="nc">&nbsp;                            hourBtn.setTooltip(new Tooltip(&quot;Termin zajęty&quot;));</b>
+&nbsp;                        } else {
+<b class="nc">&nbsp;                            hourBtn.setStyle(&quot;-fx-background-color: #2ECC71; -fx-text-fill: white;&quot;);</b>
+&nbsp;
+<b class="nc">&nbsp;                            hourBtn.setOnAction(ev -&gt; {</b>
+<b class="nc">&nbsp;                                if (selectedHourBtn[0] != null) {</b>
+<b class="nc">&nbsp;                                    selectedHourBtn[0].setStyle(&quot;-fx-background-color: #2ECC71; -fx-text-fill: white;&quot;);</b>
+&nbsp;                                }
+<b class="nc">&nbsp;                                hourBtn.setStyle(&quot;-fx-background-color: #3498DB; -fx-text-fill: white; -fx-font-weight: bold;&quot;);</b>
+<b class="nc">&nbsp;                                selectedHourBtn[0] = hourBtn;</b>
+<b class="nc">&nbsp;                                selectedDateTime[0] = dateTime;</b>
+&nbsp;
+&nbsp;                                // Pokaż przycisk szukania następnego terminu
+<b class="nc">&nbsp;                                findNextTermBtn.setVisible(true);</b>
+&nbsp;
+&nbsp;                                // Pokaż krok 3
+<b class="nc">&nbsp;                                step3Label.setVisible(true);</b>
+<b class="nc">&nbsp;                                patientBox.setVisible(true);</b>
+<b class="nc">&nbsp;                                confirmBtn.setVisible(patientsList.getSelectionModel().getSelectedItem() != null);</b>
+&nbsp;                            });
+&nbsp;                        }
+&nbsp;
+<b class="nc">&nbsp;                        hoursGrid.add(hourBtn, col++, row);</b>
+<b class="nc">&nbsp;                        if (col &gt; 3) { col = 0; row++; }</b>
+&nbsp;                    }
+&nbsp;
+<b class="nc">&nbsp;                    hoursGrid.setVisible(true);</b>
+&nbsp;                }
+&nbsp;            });
+&nbsp;
+&nbsp;            // Obsługa wyboru pacjenta
+<b class="nc">&nbsp;            patientsList.getSelectionModel().selectedItemProperty().addListener((obs, oldVal, newVal) -&gt; {</b>
+<b class="nc">&nbsp;                confirmBtn.setVisible(newVal != null &amp;&amp; selectedDateTime[0] != null);</b>
+&nbsp;            });
+&nbsp;
+&nbsp;            // Obsługa potwierdzenia wizyty
+<b class="nc">&nbsp;            confirmBtn.setOnAction(event -&gt; {</b>
+<b class="nc">&nbsp;                Pacjent selectedPatient = patientsList.getSelectionModel().getSelectedItem();</b>
+<b class="nc">&nbsp;                Lekarz selectedDoctor = lekarzComboBox.getValue();</b>
+&nbsp;
+<b class="nc">&nbsp;                if (selectedPatient == null || selectedDoctor == null || selectedDateTime[0] == null) {</b>
+<b class="nc">&nbsp;                    statusLabel.setText(&quot;Wypełnij wszystkie pola!&quot;);</b>
+<b class="nc">&nbsp;                    statusLabel.setTextFill(Color.RED);</b>
+&nbsp;                    return;
+&nbsp;                }
+&nbsp;
+<b class="nc">&nbsp;                Wizyta wizyta = new Wizyta(0, selectedPatient.getId(), selectedDoctor.getId(), selectedDateTime[0]);</b>
+<b class="nc">&nbsp;                WizytaDAO wizytaDAO = new WizytaDAO();</b>
+&nbsp;
+<b class="nc">&nbsp;                if (wizytaDAO.dodajWizyte(wizyta)) {</b>
+<b class="nc">&nbsp;                    statusLabel.setText(&quot;Wizyta umówiona!\n&quot; +</b>
+<b class="nc">&nbsp;                            &quot;Lekarz: &quot; + selectedDoctor.getImie() + &quot; &quot; + selectedDoctor.getNazwisko() + &quot;\n&quot; +</b>
+<b class="nc">&nbsp;                            &quot;Pacjent: &quot; + selectedPatient.getImie() + &quot; &quot; + selectedPatient.getNazwisko() + &quot;\n&quot; +</b>
+<b class="nc">&nbsp;                            &quot;Termin: &quot; + selectedDateTime[0].toLocalDate() + &quot; &quot; + selectedDateTime[0].toLocalTime());</b>
+<b class="nc">&nbsp;                    statusLabel.setTextFill(Color.GREEN);</b>
+&nbsp;
+&nbsp;                    // Reset formularza
+<b class="nc">&nbsp;                    lekarzComboBox.getSelectionModel().clearSelection();</b>
+<b class="nc">&nbsp;                    datePicker.setValue(null);</b>
+<b class="nc">&nbsp;                    patientsList.getSelectionModel().clearSelection();</b>
+<b class="nc">&nbsp;                    searchField.clear();</b>
+<b class="nc">&nbsp;                    hoursGrid.getChildren().clear();</b>
+&nbsp;
+<b class="nc">&nbsp;                    step2Label.setVisible(false);</b>
+<b class="nc">&nbsp;                    step3Label.setVisible(false);</b>
+<b class="nc">&nbsp;                    datePicker.setVisible(false);</b>
+<b class="nc">&nbsp;                    hoursGrid.setVisible(false);</b>
+<b class="nc">&nbsp;                    patientBox.setVisible(false);</b>
+<b class="nc">&nbsp;                    confirmBtn.setVisible(false);</b>
+<b class="nc">&nbsp;                    findNextAvailableBtn.setVisible(false);</b>
+<b class="nc">&nbsp;                    findNextTermBtn.setVisible(false);</b>
+&nbsp;                } else {
+<b class="nc">&nbsp;                    statusLabel.setText(&quot;Błąd podczas umawiania wizyty!&quot;);</b>
+<b class="nc">&nbsp;                    statusLabel.setTextFill(Color.RED);</b>
+&nbsp;                }
+&nbsp;            });
+&nbsp;
+&nbsp;            // Składanie interfejsu
+<b class="nc">&nbsp;            patientBox.getChildren().addAll(searchField, patientsList);</b>
+<b class="nc">&nbsp;            mainContainer.getChildren().addAll(</b>
+&nbsp;                    sectionTitle,
+&nbsp;                    specjalizacjaBox,
+&nbsp;                    new Separator(),
+&nbsp;                    step1Label,
+&nbsp;                    lekarzComboBox,
+&nbsp;                    step2Label,
+&nbsp;                    dateTimeBox,
+&nbsp;                    step3Label,
+&nbsp;                    patientBox,
+&nbsp;                    confirmBtn,
+&nbsp;                    statusLabel
+&nbsp;            );
+<b class="nc">&nbsp;            centerContent.getChildren().add(mainContainer);</b>
+&nbsp;        });
+&nbsp;
+<b class="fc">&nbsp;        patientsBtn.setOnAction(e -&gt; {</b>
+<b class="nc">&nbsp;            centerContent.getChildren().clear();</b>
+&nbsp;
+&nbsp;            // Pole tekstowe do wyszukiwania
+<b class="nc">&nbsp;            TextField searchField = new TextField();</b>
+<b class="nc">&nbsp;            searchField.setPromptText(&quot;Wyszukaj pacjenta po imieniu, nazwisku, adresie, PESEL...&quot;);</b>
+<b class="nc">&nbsp;            searchField.setPrefWidth(300);</b>
+&nbsp;
+&nbsp;            // Lista pacjentów z bazy danych
+<b class="nc">&nbsp;            PacjentDAO pacjentDAO = new PacjentDAO();</b>
+<b class="nc">&nbsp;            List&lt;Pacjent&gt; pacjenci = pacjentDAO.getPacjenci();  // Załaduj wszystkich pacjentów</b>
+&nbsp;
+<b class="nc">&nbsp;            VBox listContainer = new VBox(10);</b>
+<b class="nc">&nbsp;            listContainer.setPadding(new Insets(20));</b>
+&nbsp;
+&nbsp;            // Funkcja do filtrowania pacjentów
+<b class="nc">&nbsp;            searchField.textProperty().addListener((observable, oldValue, newValue) -&gt; {</b>
+<b class="nc">&nbsp;                listContainer.getChildren().clear();</b>
+&nbsp;
+<b class="nc">&nbsp;                String[] queryParts = newValue.toLowerCase().split(&quot;\\s+&quot;);</b>
+&nbsp;
+<b class="nc">&nbsp;                List&lt;Pacjent&gt; filteredPacjenci = pacjenci.stream()</b>
+<b class="nc">&nbsp;                        .filter(p -&gt; {</b>
+<b class="nc">&nbsp;                            boolean matches = true;</b>
+<b class="nc">&nbsp;                            for (String part : queryParts) {</b>
+<b class="nc">&nbsp;                                matches &amp;= p.getImie().toLowerCase().contains(part) ||</b>
+<b class="nc">&nbsp;                                        p.getNazwisko().toLowerCase().contains(part) ||</b>
+<b class="nc">&nbsp;                                        p.getAdres().toLowerCase().contains(part) ||</b>
+<b class="nc">&nbsp;                                        p.getPesel().toLowerCase().contains(part);</b>
+&nbsp;                            }
+<b class="nc">&nbsp;                            return matches;</b>
+&nbsp;                        })
+<b class="nc">&nbsp;                        .collect(Collectors.toList());</b>
+&nbsp;
+&nbsp;                // Dodawanie pacjentów do kontenera
+<b class="nc">&nbsp;                for (Pacjent pacjent : filteredPacjenci) {</b>
+<b class="nc">&nbsp;                    VBox pacjentBox = new VBox(5);</b>
+<b class="nc">&nbsp;                    pacjentBox.setStyle(&quot;-fx-border-color: #ccc; -fx-border-radius: 8; -fx-background-radius: 8; -fx-padding: 10; -fx-background-color: white;&quot;);</b>
+&nbsp;
+<b class="nc">&nbsp;                    Label infoLabel = new Label(</b>
+<b class="nc">&nbsp;                            &quot;Imię: &quot; + pacjent.getImie() + &quot;\n&quot; +</b>
+<b class="nc">&nbsp;                                    &quot;Nazwisko: &quot; + pacjent.getNazwisko() + &quot;\n&quot; +</b>
+<b class="nc">&nbsp;                                    &quot;PESEL: &quot; + pacjent.getPesel() + &quot;\n&quot; +</b>
+<b class="nc">&nbsp;                                    &quot;Data urodzenia: &quot; + pacjent.getDataUrodzenia() + &quot;\n&quot; +</b>
+<b class="nc">&nbsp;                                    &quot;Adres: &quot; + pacjent.getAdres() + &quot;\n&quot; +</b>
+<b class="nc">&nbsp;                                    &quot;Telefon: &quot; + pacjent.getTelefon()</b>
+&nbsp;                    );
+<b class="nc">&nbsp;                    infoLabel.setFont(new Font(&quot;Segoe UI&quot;, 14));</b>
+&nbsp;
+<b class="nc">&nbsp;                    Button edytujBtn = new Button(&quot;Edytuj&quot;);</b>
+<b class="nc">&nbsp;                    Button usunBtn = new Button(&quot;Usuń&quot;);</b>
+<b class="nc">&nbsp;                    Button wizytyBtn = new Button(&quot;Pokaż wizyty&quot;);</b>
+&nbsp;
+&nbsp;                    // Stylowanie przycisków
+<b class="nc">&nbsp;                    edytujBtn.setStyle(&quot;-fx-background-color: #2980B9; -fx-text-fill: white;&quot;);</b>
+<b class="nc">&nbsp;                    usunBtn.setStyle(&quot;-fx-background-color: #E74C3C; -fx-text-fill: white;&quot;);</b>
+<b class="nc">&nbsp;                    wizytyBtn.setStyle(&quot;-fx-background-color: #27AE60; -fx-text-fill: white;&quot;);</b>
+&nbsp;
+<b class="nc">&nbsp;                    edytujBtn.setOnAction(ev -&gt; {</b>
+<b class="nc">&nbsp;                        pokazFormularzEdycji(centerContent, pacjent);</b>
+&nbsp;                    });
+&nbsp;
+<b class="nc">&nbsp;                    usunBtn.setOnAction(ev -&gt; {</b>
+<b class="nc">&nbsp;                        boolean success = pacjentDAO.usunPacjenta(pacjent.getId());</b>
+<b class="nc">&nbsp;                        if (success) {</b>
+<b class="nc">&nbsp;                            patientsBtn.fire(); // Odśwież widok</b>
+&nbsp;                        } else {
+<b class="nc">&nbsp;                            new Alert(Alert.AlertType.ERROR, &quot;Nie udało się usunąć pacjenta.&quot;).showAndWait();</b>
+&nbsp;                        }
+&nbsp;                    });
+&nbsp;
+<b class="nc">&nbsp;                    wizytyBtn.setOnAction(ev -&gt; {</b>
+<b class="nc">&nbsp;                        pokazWizytyPacjenta(centerContent, pacjent);</b>
+&nbsp;                    });
+&nbsp;
+<b class="nc">&nbsp;                    HBox btns = new HBox(10, edytujBtn, usunBtn, wizytyBtn);</b>
+<b class="nc">&nbsp;                    pacjentBox.getChildren().addAll(infoLabel, btns);</b>
+<b class="nc">&nbsp;                    listContainer.getChildren().add(pacjentBox);</b>
+&nbsp;                }
+&nbsp;            });
+&nbsp;
+&nbsp;            // Od razu po załadowaniu widoku pokazujemy wszystkich pacjentów
+<b class="nc">&nbsp;            for (Pacjent pacjent : pacjenci) {</b>
+<b class="nc">&nbsp;                VBox pacjentBox = new VBox(5);</b>
+<b class="nc">&nbsp;                pacjentBox.setStyle(&quot;-fx-border-color: #ccc; -fx-border-radius: 8; -fx-background-radius: 8; -fx-padding: 10; -fx-background-color: white;&quot;);</b>
+&nbsp;
+<b class="nc">&nbsp;                Label infoLabel = new Label(</b>
+<b class="nc">&nbsp;                        &quot;Imię: &quot; + pacjent.getImie() + &quot;\n&quot; +</b>
+<b class="nc">&nbsp;                                &quot;Nazwisko: &quot; + pacjent.getNazwisko() + &quot;\n&quot; +</b>
+<b class="nc">&nbsp;                                &quot;PESEL: &quot; + pacjent.getPesel() + &quot;\n&quot; +</b>
+<b class="nc">&nbsp;                                &quot;Data urodzenia: &quot; + pacjent.getDataUrodzenia() + &quot;\n&quot; +</b>
+<b class="nc">&nbsp;                                &quot;Adres: &quot; + pacjent.getAdres() + &quot;\n&quot; +</b>
+<b class="nc">&nbsp;                                &quot;Telefon: &quot; + pacjent.getTelefon()</b>
+&nbsp;                );
+<b class="nc">&nbsp;                infoLabel.setFont(new Font(&quot;Segoe UI&quot;, 14));</b>
+&nbsp;
+<b class="nc">&nbsp;                Button edytujBtn = new Button(&quot;Edytuj&quot;);</b>
+<b class="nc">&nbsp;                Button usunBtn = new Button(&quot;Usuń&quot;);</b>
+<b class="nc">&nbsp;                Button wizytyBtn = new Button(&quot;Pokaż wizyty&quot;);</b>
+&nbsp;
+&nbsp;                // Stylowanie przycisków
+<b class="nc">&nbsp;                edytujBtn.setStyle(&quot;-fx-background-color: #2980B9; -fx-text-fill: white;&quot;);</b>
+<b class="nc">&nbsp;                usunBtn.setStyle(&quot;-fx-background-color: #E74C3C; -fx-text-fill: white;&quot;);</b>
+<b class="nc">&nbsp;                wizytyBtn.setStyle(&quot;-fx-background-color: #27AE60; -fx-text-fill: white;&quot;);</b>
+&nbsp;
+<b class="nc">&nbsp;                edytujBtn.setOnAction(ev -&gt; {</b>
+<b class="nc">&nbsp;                    pokazFormularzEdycji(centerContent, pacjent);</b>
+&nbsp;                });
+&nbsp;
+<b class="nc">&nbsp;                usunBtn.setOnAction(ev -&gt; {</b>
+<b class="nc">&nbsp;                    boolean success = pacjentDAO.usunPacjenta(pacjent.getId());</b>
+<b class="nc">&nbsp;                    if (success) {</b>
+<b class="nc">&nbsp;                        patientsBtn.fire(); // Odśwież widok</b>
+&nbsp;                    } else {
+<b class="nc">&nbsp;                        new Alert(Alert.AlertType.ERROR, &quot;Nie udało się usunąć pacjenta.&quot;).showAndWait();</b>
+&nbsp;                    }
+&nbsp;                });
+&nbsp;
+<b class="nc">&nbsp;                wizytyBtn.setOnAction(ev -&gt; {</b>
+<b class="nc">&nbsp;                    pokazWizytyPacjenta(centerContent, pacjent);</b>
+&nbsp;                });
+&nbsp;
+<b class="nc">&nbsp;                HBox btns = new HBox(10, edytujBtn, usunBtn, wizytyBtn);</b>
+<b class="nc">&nbsp;                pacjentBox.getChildren().addAll(infoLabel, btns);</b>
+<b class="nc">&nbsp;                listContainer.getChildren().add(pacjentBox);</b>
+&nbsp;            }
+&nbsp;
+<b class="nc">&nbsp;            ScrollPane scrollPane = new ScrollPane(listContainer);</b>
+<b class="nc">&nbsp;            scrollPane.setFitToWidth(true);</b>
+&nbsp;
+<b class="nc">&nbsp;            VBox mainContainer = new VBox(10, searchField, scrollPane);</b>
+<b class="nc">&nbsp;            centerContent.getChildren().add(mainContainer);</b>
+&nbsp;        });
+&nbsp;
+&nbsp;
+<b class="fc">&nbsp;        logoutBtn.setOnAction(e -&gt; {</b>
+<b class="nc">&nbsp;            primaryStage.setMaximized(false);</b>
+<b class="nc">&nbsp;            LoginView.show(primaryStage);</b>
+&nbsp;        });
+&nbsp;    }
+&nbsp;
+&nbsp;    private static void pokazWizytyPacjenta(StackPane centerContent, Pacjent pacjent) {
+<b class="nc">&nbsp;        centerContent.getChildren().clear();</b>
+&nbsp;
+<b class="nc">&nbsp;        Label title = new Label(&quot;📅 Wizyty pacjenta: &quot; + pacjent.getImie() + &quot; &quot; + pacjent.getNazwisko());</b>
+<b class="nc">&nbsp;        title.setFont(new Font(&quot;Segoe UI Semibold&quot;, 24));</b>
+<b class="nc">&nbsp;        title.setTextFill(Color.web(&quot;#2C3E50&quot;));</b>
+&nbsp;
+&nbsp;        // Pobierz wizyty pacjenta z bazy danych
+<b class="nc">&nbsp;        WizytaDAO wizytaDAO = new WizytaDAO();</b>
+<b class="nc">&nbsp;        List&lt;Wizyta&gt; wizyty = wizytaDAO.getWizytyPacjenta(pacjent.getId());</b>
+&nbsp;
+&nbsp;        // Pobierz listę lekarzy do mapowania ID na dane
+<b class="nc">&nbsp;        LekarzDAO lekarzDAO = new LekarzDAO();</b>
+<b class="nc">&nbsp;        List&lt;Lekarz&gt; lekarze = lekarzDAO.getAllLekarze();</b>
+&nbsp;
+<b class="nc">&nbsp;        VBox visitsContainer = new VBox(10);</b>
+<b class="nc">&nbsp;        visitsContainer.setPadding(new Insets(20));</b>
+&nbsp;
+<b class="nc">&nbsp;        if (wizyty.isEmpty()) {</b>
+<b class="nc">&nbsp;            Label noVisitsLabel = new Label(&quot;Brak wizyt dla tego pacjenta&quot;);</b>
+<b class="nc">&nbsp;            noVisitsLabel.setFont(new Font(&quot;Segoe UI&quot;, 16));</b>
+<b class="nc">&nbsp;            visitsContainer.getChildren().add(noVisitsLabel);</b>
+&nbsp;        } else {
+<b class="nc">&nbsp;            for (Wizyta wizyta : wizyty) {</b>
+<b class="nc">&nbsp;                HBox visitBox = new HBox(10);</b>
+<b class="nc">&nbsp;                visitBox.setStyle(&quot;-fx-border-color: #ddd; -fx-border-radius: 5; -fx-padding: 10;&quot;);</b>
+<b class="nc">&nbsp;                visitBox.setAlignment(Pos.CENTER_LEFT);</b>
+&nbsp;
+&nbsp;                // Znajdź lekarza dla tej wizyty
+<b class="nc">&nbsp;                String lekarzInfo = lekarze.stream()</b>
+<b class="nc">&nbsp;                        .filter(l -&gt; l.getId() == wizyta.getIdLekarza())</b>
+<b class="nc">&nbsp;                        .findFirst()</b>
+<b class="nc">&nbsp;                        .map(l -&gt; l.getImie() + &quot; &quot; + l.getNazwisko() + &quot; (&quot; + l.getSpecjalizacja() + &quot;)&quot;)</b>
+<b class="nc">&nbsp;                        .orElse(&quot;Nieznany lekarz&quot;);</b>
+&nbsp;
+<b class="nc">&nbsp;                Label visitInfo = new Label(</b>
+<b class="nc">&nbsp;                        &quot;Data: &quot; + wizyta.getDataWizyty().toLocalDate() + &quot; &quot; +</b>
+<b class="nc">&nbsp;                                wizyta.getDataWizyty().toLocalTime() + &quot;\n&quot; +</b>
+&nbsp;                                &quot;Lekarz: &quot; + lekarzInfo
+&nbsp;                );
+<b class="nc">&nbsp;                visitInfo.setFont(new Font(&quot;Segoe UI&quot;, 14));</b>
+&nbsp;
+<b class="nc">&nbsp;                Button deleteBtn = new Button(&quot;Usuń&quot;);</b>
+<b class="nc">&nbsp;                deleteBtn.setStyle(&quot;-fx-background-color: #E74C3C; -fx-text-fill: white;&quot;);</b>
+&nbsp;
+<b class="nc">&nbsp;                deleteBtn.setOnAction(e -&gt; {</b>
+<b class="nc">&nbsp;                    boolean success = wizytaDAO.usunWizyte(wizyta.getId());</b>
+<b class="nc">&nbsp;                    if (success) {</b>
+<b class="nc">&nbsp;                        pokazWizytyPacjenta(centerContent, pacjent); // Odśwież widok</b>
+&nbsp;                    } else {
+<b class="nc">&nbsp;                        new Alert(Alert.AlertType.ERROR, &quot;Nie udało się usunąć wizyty&quot;).showAndWait();</b>
+&nbsp;                    }
+&nbsp;                });
+&nbsp;
+<b class="nc">&nbsp;                visitBox.getChildren().addAll(visitInfo, new Region(), deleteBtn);</b>
+<b class="nc">&nbsp;                HBox.setHgrow(visitBox.getChildren().get(1), Priority.ALWAYS);</b>
+<b class="nc">&nbsp;                visitsContainer.getChildren().add(visitBox);</b>
+&nbsp;            }
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        Button backBtn = new Button(&quot;Powrót&quot;);</b>
+<b class="nc">&nbsp;        backBtn.setStyle(&quot;-fx-background-color: #3498DB; -fx-text-fill: white;&quot;);</b>
+<b class="nc">&nbsp;        backBtn.setOnAction(e -&gt; {</b>
+<b class="nc">&nbsp;            patientsBtn.fire(); // Odśwież widok listy pacjentów</b>
+&nbsp;        });
+&nbsp;
+<b class="nc">&nbsp;        VBox mainContainer = new VBox(15, title, visitsContainer, backBtn);</b>
+<b class="nc">&nbsp;        mainContainer.setPadding(new Insets(20));</b>
+<b class="nc">&nbsp;        centerContent.getChildren().add(mainContainer);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    private static void stylPole(TextField field) {
+<b class="nc">&nbsp;        field.setFont(new Font(&quot;Segoe UI&quot;, 14));</b>
+<b class="nc">&nbsp;        field.setPrefWidth(250);</b>
+<b class="nc">&nbsp;        field.setStyle(&quot;&quot;&quot;</b>
+&nbsp;                -fx-background-color: white;
+&nbsp;                -fx-border-color: #bdc3c7;
+&nbsp;                -fx-border-radius: 6;
+&nbsp;                -fx-background-radius: 6;
+&nbsp;                -fx-padding: 6 10;
+&nbsp;        &quot;&quot;&quot;);
+&nbsp;    }
+&nbsp;
+&nbsp;    private static Button createMenuButton(String text) {
+<b class="fc">&nbsp;        Button button = new Button(text);</b>
+<b class="fc">&nbsp;        button.setPrefWidth(180);</b>
+<b class="fc">&nbsp;        button.setFont(new Font(&quot;Segoe UI&quot;, 16));</b>
+<b class="fc">&nbsp;        button.setStyle(&quot;&quot;&quot;</b>
+&nbsp;                -fx-background-color: #2980B9;
+&nbsp;                -fx-text-fill: white;
+&nbsp;                -fx-background-radius: 8;
+&nbsp;                -fx-cursor: hand;
+&nbsp;        &quot;&quot;&quot;);
+<b class="fc">&nbsp;        button.setOnMouseEntered(e -&gt; button.setStyle(&quot;&quot;&quot;</b>
+&nbsp;                -fx-background-color: #1F618D;
+&nbsp;                -fx-text-fill: white;
+&nbsp;                -fx-background-radius: 8;
+&nbsp;                -fx-cursor: hand;
+&nbsp;        &quot;&quot;&quot;));
+<b class="fc">&nbsp;        button.setOnMouseExited(e -&gt; button.setStyle(&quot;&quot;&quot;</b>
+&nbsp;                -fx-background-color: #2980B9;
+&nbsp;                -fx-text-fill: white;
+&nbsp;                -fx-background-radius: 8;
+&nbsp;                -fx-cursor: hand;
+&nbsp;        &quot;&quot;&quot;));
+<b class="fc">&nbsp;        return button;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    private static void pokazFormularzEdycji(StackPane centerContent, Pacjent pacjent) {
+<b class="nc">&nbsp;        centerContent.getChildren().clear();</b>
+&nbsp;
+<b class="nc">&nbsp;        Label formTitle = new Label(&quot;✏️ Edytuj pacjenta&quot;);</b>
+<b class="nc">&nbsp;        formTitle.setFont(new Font(&quot;Segoe UI Semibold&quot;, 24));</b>
+<b class="nc">&nbsp;        formTitle.setTextFill(Color.web(&quot;#2C3E50&quot;));</b>
+&nbsp;
+<b class="nc">&nbsp;        GridPane formGrid = new GridPane();</b>
+<b class="nc">&nbsp;        formGrid.setHgap(20);</b>
+<b class="nc">&nbsp;        formGrid.setVgap(15);</b>
+<b class="nc">&nbsp;        formGrid.setPadding(new Insets(20));</b>
+&nbsp;
+<b class="nc">&nbsp;        TextField imieField = new TextField(pacjent.getImie());</b>
+<b class="nc">&nbsp;        stylPole(imieField);</b>
+&nbsp;
+<b class="nc">&nbsp;        TextField nazwiskoField = new TextField(pacjent.getNazwisko());</b>
+<b class="nc">&nbsp;        stylPole(nazwiskoField);</b>
+&nbsp;
+<b class="nc">&nbsp;        TextField peselField = new TextField(pacjent.getPesel());</b>
+<b class="nc">&nbsp;        stylPole(peselField);</b>
+&nbsp;
+<b class="nc">&nbsp;        DatePicker dataPicker = new DatePicker(java.time.LocalDate.parse(pacjent.getDataUrodzenia()));</b>
+<b class="nc">&nbsp;        dataPicker.setStyle(&quot;-fx-background-radius: 6;&quot;);</b>
+&nbsp;
+<b class="nc">&nbsp;        TextField adresField = new TextField(pacjent.getAdres());</b>
+<b class="nc">&nbsp;        stylPole(adresField);</b>
+&nbsp;
+<b class="nc">&nbsp;        TextField telefonField = new TextField(pacjent.getTelefon());</b>
+<b class="nc">&nbsp;        stylPole(telefonField);</b>
+&nbsp;
+<b class="nc">&nbsp;        formGrid.add(new Label(&quot;Imię:&quot;), 0, 0); formGrid.add(imieField, 1, 0);</b>
+<b class="nc">&nbsp;        formGrid.add(new Label(&quot;Nazwisko:&quot;), 0, 1); formGrid.add(nazwiskoField, 1, 1);</b>
+<b class="nc">&nbsp;        formGrid.add(new Label(&quot;PESEL:&quot;), 0, 2); formGrid.add(peselField, 1, 2);</b>
+<b class="nc">&nbsp;        formGrid.add(new Label(&quot;Data urodzenia:&quot;), 0, 3); formGrid.add(dataPicker, 1, 3);</b>
+<b class="nc">&nbsp;        formGrid.add(new Label(&quot;Adres:&quot;), 0, 4); formGrid.add(adresField, 1, 4);</b>
+<b class="nc">&nbsp;        formGrid.add(new Label(&quot;Telefon:&quot;), 0, 5); formGrid.add(telefonField, 1, 5);</b>
+&nbsp;
+<b class="nc">&nbsp;        Button saveBtn = new Button(&quot;💾 Zapisz zmiany&quot;);</b>
+<b class="nc">&nbsp;        saveBtn.setFont(new Font(&quot;Segoe UI&quot;, 16));</b>
+<b class="nc">&nbsp;        saveBtn.setStyle(&quot;&quot;&quot;</b>
+&nbsp;                -fx-background-color: #2980B9;
+&nbsp;                -fx-text-fill: white;
+&nbsp;                -fx-padding: 10 20;
+&nbsp;                -fx-background-radius: 8;
+&nbsp;                -fx-cursor: hand;
+&nbsp;        &quot;&quot;&quot;);
+&nbsp;
+<b class="nc">&nbsp;        Label status = new Label();</b>
+&nbsp;
+<b class="nc">&nbsp;        saveBtn.setOnAction(e -&gt; {</b>
+&nbsp;            // Walidacja pól
+<b class="nc">&nbsp;            if (imieField.getText().isEmpty() || nazwiskoField.getText().isEmpty() || peselField.getText().isEmpty() ||</b>
+<b class="nc">&nbsp;                    dataPicker.getValue() == null || adresField.getText().isEmpty() || telefonField.getText().isEmpty()) {</b>
+<b class="nc">&nbsp;                status.setTextFill(Color.RED);</b>
+<b class="nc">&nbsp;                status.setText(&quot;❌ Wszystkie pola muszą być wypełnione.&quot;);</b>
+&nbsp;            } else {
+&nbsp;                // Jeśli wszystkie pola są poprawnie wypełnione, zapisujemy zmiany
+<b class="nc">&nbsp;                pacjent.setImie(imieField.getText());</b>
+<b class="nc">&nbsp;                pacjent.setNazwisko(nazwiskoField.getText());</b>
+<b class="nc">&nbsp;                pacjent.setPesel(peselField.getText());</b>
+<b class="nc">&nbsp;                pacjent.setDataUrodzenia(dataPicker.getValue().toString());</b>
+<b class="nc">&nbsp;                pacjent.setAdres(adresField.getText());</b>
+<b class="nc">&nbsp;                pacjent.setTelefon(telefonField.getText());</b>
+&nbsp;
+<b class="nc">&nbsp;                PacjentDAO dao = new PacjentDAO();</b>
+<b class="nc">&nbsp;                if (dao.edytujPacjenta(pacjent)) {</b>
+<b class="nc">&nbsp;                    status.setTextFill(Color.GREEN);</b>
+<b class="nc">&nbsp;                    status.setText(&quot;✅ Zapisano zmiany!&quot;);</b>
+&nbsp;                } else {
+<b class="nc">&nbsp;                    status.setTextFill(Color.RED);</b>
+<b class="nc">&nbsp;                    status.setText(&quot;❌ Nie udało się zapisać zmian.&quot;);</b>
+&nbsp;                }
+&nbsp;            }
+&nbsp;        });
+&nbsp;
+<b class="nc">&nbsp;        VBox layout = new VBox(20, formTitle, formGrid, saveBtn, status);</b>
+<b class="nc">&nbsp;        layout.setPadding(new Insets(40));</b>
+<b class="nc">&nbsp;        centerContent.getChildren().add(layout);</b>
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2025-06-02 17:41</div>
+</div>
+</body>
+</html>

@@ -1,0 +1,149 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > DatabaseConnection</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">org.example</a>
+</div>
+
+<h1>Coverage Summary for Class: DatabaseConnection (org.example)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Class, %
+</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">DatabaseConnection</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    50%
+  </span>
+  <span class="absValue">
+    (1/2)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    11,1%
+  </span>
+  <span class="absValue">
+    (1/9)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package org.example;
+&nbsp;
+&nbsp;import java.sql.Connection;
+&nbsp;import java.sql.DriverManager;
+&nbsp;import java.sql.SQLException;
+&nbsp;
+&nbsp;    import java.sql.Connection;
+&nbsp;    import java.sql.DriverManager;
+&nbsp;    import java.sql.SQLException;
+&nbsp;    import java.sql.Statement;
+&nbsp;
+<b class="nc">&nbsp;public class DatabaseConnection {</b>
+&nbsp;
+&nbsp;    private static final String BASE_URL = &quot;jdbc:mysql://127.0.0.1:3306/&quot;;
+&nbsp;    private static final String DB_NAME = &quot;przychodnia&quot;;
+&nbsp;    private static final String USER = &quot;root&quot;;
+&nbsp;    private static final String PASSWORD = &quot;&quot;;
+&nbsp;
+&nbsp;    // Metoda do nawiązywania połączenia z bazą danych
+&nbsp;    public static Connection connect() {
+&nbsp;        try {
+&nbsp;            // Najpierw próbujemy połączyć się z konkretną bazą danych
+<b class="fc">&nbsp;            return DriverManager.getConnection(BASE_URL + DB_NAME, USER, PASSWORD);</b>
+&nbsp;        } catch (SQLException e) {
+&nbsp;            // Jeśli nie udało się połączyć, próbujemy utworzyć bazę danych
+&nbsp;            try {
+&nbsp;                // Łączymy się z serwerem MySQL bez wskazywania bazy danych
+<b class="nc">&nbsp;                Connection connection = DriverManager.getConnection(BASE_URL, USER, PASSWORD);</b>
+&nbsp;
+&nbsp;                // Tworzymy bazę danych
+<b class="nc">&nbsp;                Statement statement = connection.createStatement();</b>
+<b class="nc">&nbsp;                statement.executeUpdate(&quot;CREATE DATABASE IF NOT EXISTS &quot; + DB_NAME);</b>
+&nbsp;                statement.close();
+&nbsp;
+&nbsp;                // Zamykamy połączenie i łączymy się ponownie, tym razem z utworzoną bazą
+&nbsp;                connection.close();
+<b class="nc">&nbsp;                return DriverManager.getConnection(BASE_URL + DB_NAME, USER, PASSWORD);</b>
+&nbsp;            } catch (SQLException ex) {
+<b class="nc">&nbsp;                System.out.println(&quot;Nie można utworzyć bazy danych: &quot; + ex.getMessage());</b>
+<b class="nc">&nbsp;                ex.printStackTrace();</b>
+<b class="nc">&nbsp;                return null;</b>
+&nbsp;            }
+&nbsp;        }
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2025-06-02 17:41</div>
+</div>
+</body>
+</html>

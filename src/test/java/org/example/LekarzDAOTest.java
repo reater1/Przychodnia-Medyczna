@@ -28,7 +28,7 @@ class LekarzDAOTest {
     }
 
     @Test
-    void testFindByIdExisting() throws SQLException {
+    void testFindByIdExisting() {
         Lekarz lekarz = lekarzDAO.findById(2);
         assertNotNull(lekarz);
         assertEquals(2, lekarz.getIdLekarza());
@@ -38,13 +38,13 @@ class LekarzDAOTest {
     }
 
     @Test
-    void testFindByIdNotFound() throws SQLException {
+    void testFindByIdNotFound() {
         Lekarz lekarz = lekarzDAO.findById(-1);
         assertNull(lekarz);
     }
 
     @Test
-    void testGetAll() throws SQLException {
+    void testGetAll() {
         List<Lekarz> lekarze = lekarzDAO.getAll();
         assertFalse(lekarze.isEmpty());
         boolean found = lekarze.stream()
@@ -53,7 +53,7 @@ class LekarzDAOTest {
     }
 
     @Test
-    void testInsert() throws SQLException {
+    void testInsert() {
         // Dodaj nowego użytkownika
         Uzytkownik newUser = new Uzytkownik("Adam", "NowyLekarz", "adam.nowy@test.com", "doc123", "Lekarz");
         assertTrue(uzytkownikDAO.insert(newUser));
@@ -79,5 +79,69 @@ class LekarzDAOTest {
 
         assertNotNull(inserted, "Lekarz nie został znaleziony po dodaniu");
         assertEquals("Kardiolog", inserted.getSpecjalizacja());
+    }
+
+    @Test
+    void testGetLekarzIdByEmailExisting() {
+        int id = lekarzDAO.getLekarzIdByEmail("anna@example.com");
+        assertTrue(id > 0);
+    }
+
+    @Test
+    void testGetLekarzIdByEmailNotFound() {
+        int id = lekarzDAO.getLekarzIdByEmail("nieistnieje@test.com");
+        assertEquals(-1, id);
+    }
+
+    @Test
+    void testGetAllLekarzeAlias() {
+        List<Lekarz> lekarze = lekarzDAO.getAllLekarze();
+        List<Lekarz> lekarzeFromGetAll = lekarzDAO.getAll();
+        assertEquals(lekarzeFromGetAll.size(), lekarze.size());
+    }
+
+    @Test
+    void testDodajLekarzaAliasByObject() {
+        Uzytkownik newUser = new Uzytkownik("Marek", "AliasTest", "marek.alias@test.com", "pass123", "Lekarz");
+        assertTrue(uzytkownikDAO.insert(newUser));
+        Uzytkownik user = uzytkownikDAO.getAll().stream()
+                .filter(u -> u.getEmail().equals("marek.alias@test.com"))
+                .findFirst()
+                .orElse(null);
+        assertNotNull(user);
+
+        Lekarz lekarz = new Lekarz(user.getId(), "Neurolog");
+        boolean result = lekarzDAO.dodajLekarza(lekarz);
+        assertTrue(result);
+    }
+
+    @Test
+    void testDodajLekarzaAliasByParams() {
+        Uzytkownik newUser = new Uzytkownik("Ewa", "AliasParams", "ewa.alias@test.com", "pass456", "Lekarz");
+        assertTrue(uzytkownikDAO.insert(newUser));
+        Uzytkownik user = uzytkownikDAO.getAll().stream()
+                .filter(u -> u.getEmail().equals("ewa.alias@test.com"))
+                .findFirst()
+                .orElse(null);
+        assertNotNull(user);
+
+        boolean result = lekarzDAO.dodajLekarza(user.getId(), "Pediatra");
+        assertTrue(result);
+    }
+
+    @Test
+    void testGetLekarzByIdExisting() {
+        Lekarz lekarz = lekarzDAO.getLekarzById(2);
+        assertNotNull(lekarz);
+        assertEquals(2, lekarz.getIdLekarza());
+        assertEquals("Anna", lekarz.getImie());
+        assertEquals("Nowak", lekarz.getNazwisko());
+        assertEquals("Dermatolog", lekarz.getSpecjalizacja());
+    }
+
+    @Test
+    void testGetLekarzByIdNotFound() {
+        Lekarz lekarz = lekarzDAO.getLekarzById(-5);
+        assertNull(lekarz);
     }
 }

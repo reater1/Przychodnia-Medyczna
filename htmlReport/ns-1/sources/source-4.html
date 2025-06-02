@@ -1,0 +1,337 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > DatabaseInitializer</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">org.example</a>
+</div>
+
+<h1>Coverage Summary for Class: DatabaseInitializer (org.example)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Class, %
+</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">DatabaseInitializer</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    80%
+  </span>
+  <span class="absValue">
+    (4/5)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    35,7%
+  </span>
+  <span class="absValue">
+    (5/14)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    62,9%
+  </span>
+  <span class="absValue">
+    (44/70)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package org.example;
+&nbsp;
+&nbsp;import java.sql.Connection;
+&nbsp;import java.sql.DriverManager;
+&nbsp;import java.sql.Statement;
+&nbsp;import java.sql.SQLException;
+&nbsp;
+<b class="nc">&nbsp;public class DatabaseInitializer {</b>
+&nbsp;
+&nbsp;    // Główna metoda uruchamiająca proces inicjalizacji bazy danych
+&nbsp;    public static void initializeDatabase(Connection conn) {
+&nbsp;        // Używamy już istniejącego połączenia, które zostało utworzone w DatabaseConnection
+<b class="pc">&nbsp;        if (conn != null) {</b>
+&nbsp;            try {
+<b class="fc">&nbsp;                initializeTables(conn);</b>
+<b class="fc">&nbsp;                updateTableSchemas(conn);</b>
+<b class="fc">&nbsp;                insertSampleData(conn);</b>
+&nbsp;            } catch (SQLException e) {
+<b class="nc">&nbsp;                e.printStackTrace();</b>
+&nbsp;            }
+&nbsp;        } else {
+<b class="nc">&nbsp;            System.out.println(&quot;Nie można zainicjalizować bazy danych - brak połączenia.&quot;);</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    // Tworzy tabele
+&nbsp;    private static void initializeTables(Connection connection) throws SQLException {
+<b class="fc">&nbsp;        try (Statement statement = connection.createStatement()) {</b>
+&nbsp;            // Tworzenie tabel w oddzielnych komendach
+<b class="fc">&nbsp;            String createUzytkownikTableSQL = &quot;CREATE TABLE IF NOT EXISTS Uzytkownik (&quot; +</b>
+&nbsp;                    &quot;id_uzytkownika INT AUTO_INCREMENT PRIMARY KEY, &quot; +
+&nbsp;                    &quot;imie VARCHAR(50) NOT NULL, &quot; +
+&nbsp;                    &quot;nazwisko VARCHAR(50) NOT NULL, &quot; +
+&nbsp;                    &quot;email VARCHAR(100) UNIQUE NOT NULL, &quot; +
+&nbsp;                    &quot;haslo VARCHAR(255) NOT NULL, &quot; +
+&nbsp;                    &quot;rola ENUM(&#39;Administrator&#39;, &#39;Recepcjonista&#39;, &#39;Lekarz&#39;) NOT NULL);&quot;;  // Dodano &#39;Lekarz&#39;
+&nbsp;
+<b class="fc">&nbsp;            String createLekarzTableSQL = &quot;CREATE TABLE IF NOT EXISTS Lekarz (&quot; +</b>
+&nbsp;                    &quot;id_lekarza INT AUTO_INCREMENT PRIMARY KEY, &quot; +
+&nbsp;                    &quot;id_uzytkownika INT NOT NULL, &quot; +
+&nbsp;                    &quot;specjalizacja VARCHAR(100) NOT NULL, &quot; +
+&nbsp;                    &quot;FOREIGN KEY (id_uzytkownika) REFERENCES Uzytkownik(id_uzytkownika) ON DELETE CASCADE);&quot;;
+&nbsp;
+<b class="fc">&nbsp;            String createPacjentTableSQL = &quot;CREATE TABLE IF NOT EXISTS Pacjent (&quot; +</b>
+&nbsp;                    &quot;id_pacjenta INT AUTO_INCREMENT PRIMARY KEY, &quot; +
+&nbsp;                    &quot;imie VARCHAR(50) NOT NULL, &quot; +
+&nbsp;                    &quot;nazwisko VARCHAR(50) NOT NULL, &quot; +
+&nbsp;                    &quot;pesel VARCHAR(11) UNIQUE NOT NULL, &quot; +
+&nbsp;                    &quot;data_urodzenia DATE NOT NULL, &quot; +
+&nbsp;                    &quot;adres TEXT NOT NULL, &quot; +
+&nbsp;                    &quot;telefon VARCHAR(15) NOT NULL);&quot;;
+&nbsp;
+<b class="fc">&nbsp;            String createWizytaTableSQL = &quot;CREATE TABLE IF NOT EXISTS Wizyta (&quot; +</b>
+&nbsp;                    &quot;id_wizyty INT AUTO_INCREMENT PRIMARY KEY, &quot; +
+&nbsp;                    &quot;id_pacjenta INT NOT NULL, &quot; +
+&nbsp;                    &quot;id_lekarza INT NOT NULL, &quot; +
+&nbsp;                    &quot;data_wizyty DATETIME NOT NULL, &quot; +
+&nbsp;                    &quot;notatki TEXT, &quot; +
+&nbsp;                    &quot;FOREIGN KEY (id_pacjenta) REFERENCES Pacjent(id_pacjenta) ON DELETE CASCADE, &quot; +
+&nbsp;                    &quot;FOREIGN KEY (id_lekarza) REFERENCES Lekarz(id_lekarza) ON DELETE CASCADE);&quot;;
+&nbsp;
+<b class="fc">&nbsp;            String createReceptaTableSQL = &quot;CREATE TABLE IF NOT EXISTS Recepta (&quot; +</b>
+&nbsp;                    &quot;id_recepty INT AUTO_INCREMENT PRIMARY KEY, &quot; +
+&nbsp;                    &quot;id_wizyty INT NOT NULL, &quot; +
+&nbsp;                    &quot;leki TEXT NOT NULL, &quot; +
+&nbsp;                    &quot;dawkowanie TEXT NOT NULL, &quot; +
+&nbsp;                    &quot;odplatnosc TEXT NOT NULL, &quot; +
+&nbsp;                    &quot;uwagi TEXT, &quot; +
+&nbsp;                    &quot;FOREIGN KEY (id_wizyty) REFERENCES Wizyta(id_wizyty) ON DELETE CASCADE);&quot;;
+&nbsp;
+<b class="fc">&nbsp;            String createSkierowanieTableSQL = &quot;CREATE TABLE IF NOT EXISTS Skierowanie (&quot; +</b>
+&nbsp;                    &quot;id_skierowania INT AUTO_INCREMENT PRIMARY KEY, &quot; +
+&nbsp;                    &quot;id_wizyty INT NOT NULL, &quot; +
+&nbsp;                    &quot;rozpoznanie TEXT, &quot; +
+&nbsp;                    &quot;opis TEXT NOT NULL, &quot; +
+&nbsp;                    &quot;FOREIGN KEY (id_wizyty) REFERENCES Wizyta(id_wizyty) ON DELETE CASCADE);&quot;;
+&nbsp;
+<b class="fc">&nbsp;            String createHarmonogramTableSQL = &quot;CREATE TABLE IF NOT EXISTS Harmonogram (&quot; +</b>
+&nbsp;                    &quot;id_harmonogramu INT AUTO_INCREMENT PRIMARY KEY, &quot; +
+&nbsp;                    &quot;id_lekarza INT NOT NULL, &quot; +
+&nbsp;                    &quot;data DATE NOT NULL, &quot; +
+&nbsp;                    &quot;godzina_start TIME NOT NULL, &quot; +
+&nbsp;                    &quot;godzina_koniec TIME NOT NULL, &quot; +
+&nbsp;                    &quot;FOREIGN KEY (id_lekarza) REFERENCES Lekarz(id_lekarza) ON DELETE CASCADE);&quot;;
+&nbsp;
+<b class="fc">&nbsp;            String createRaportTableSQL = &quot;CREATE TABLE IF NOT EXISTS Raport (&quot; +</b>
+&nbsp;                    &quot;id_raportu INT AUTO_INCREMENT PRIMARY KEY, &quot; +
+&nbsp;                    &quot;id_lekarza INT NOT NULL, &quot; +
+&nbsp;                    &quot;data_utworzenia DATETIME DEFAULT CURRENT_TIMESTAMP, &quot; +
+&nbsp;                    &quot;tresc TEXT NOT NULL, &quot; +
+&nbsp;                    &quot;FOREIGN KEY (id_lekarza) REFERENCES Lekarz(id_lekarza) ON DELETE CASCADE);&quot;;
+&nbsp;
+&nbsp;            // Wykonanie każdej komendy tworzenia tabeli
+<b class="fc">&nbsp;            statement.executeUpdate(createUzytkownikTableSQL);</b>
+<b class="fc">&nbsp;            statement.executeUpdate(createLekarzTableSQL);</b>
+<b class="fc">&nbsp;            statement.executeUpdate(createPacjentTableSQL);</b>
+<b class="fc">&nbsp;            statement.executeUpdate(createWizytaTableSQL);</b>
+<b class="fc">&nbsp;            statement.executeUpdate(createReceptaTableSQL);</b>
+<b class="fc">&nbsp;            statement.executeUpdate(createSkierowanieTableSQL);</b>
+<b class="fc">&nbsp;            statement.executeUpdate(createHarmonogramTableSQL);</b>
+<b class="fc">&nbsp;            statement.executeUpdate(createRaportTableSQL);</b>
+&nbsp;
+<b class="fc">&nbsp;            System.out.println(&quot;Tabele zostały utworzone.&quot;);</b>
+&nbsp;        } catch (SQLException e) {
+<b class="nc">&nbsp;            e.printStackTrace();</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    // przykładowe dane w tabeli
+&nbsp;            // Metoda aktualizująca schematy tabel w bazie danych
+&nbsp;            private static void updateTableSchemas(Connection connection) throws SQLException {
+<b class="fc">&nbsp;        try (Statement statement = connection.createStatement()) {</b>
+&nbsp;            // Sprawdzanie i aktualizacja schematów tabel
+&nbsp;            // Przykład: Dodanie kolumny &#39;odplatnosc&#39; do tabeli &#39;Recepta&#39; jeśli nie istnieje
+&nbsp;            try {
+&nbsp;                // Najpierw sprawdzamy czy kolumna już istnieje
+<b class="fc">&nbsp;                statement.executeUpdate(&quot;ALTER TABLE Recepta ADD COLUMN IF NOT EXISTS odplatnosc TEXT NOT NULL&quot;);</b>
+&nbsp;
+&nbsp;                // Aktualizacja odpłatności dla tabletek na nadciśnienie
+<b class="fc">&nbsp;                statement.executeUpdate(&quot;UPDATE Recepta SET odplatnosc = &#39;30%&#39; WHERE leki = &#39;Tabletki na nadciśnienie&#39; AND (odplatnosc = &#39;&#39; OR odplatnosc = &#39;Ryczałt&#39;)&quot;);</b>
+&nbsp;
+&nbsp;                // Aktualizacja odpłatności dla maści przeciwzapalnej - używamy LIKE dla lepszego dopasowania
+<b class="nc">&nbsp;                statement.executeUpdate(&quot;UPDATE Recepta SET odplatnosc = &#39;50%&#39; WHERE leki LIKE &#39;%Maść przeciwzapalna%&#39;&quot;);</b>
+&nbsp;
+&nbsp;                // Sprawdzenie czy są rekordy z maścią przeciwzapalną
+<b class="nc">&nbsp;                try (java.sql.ResultSet rs = statement.executeQuery(&quot;SELECT * FROM Recepta WHERE leki LIKE &#39;%Maść%&#39;&quot;)) {</b>
+<b class="nc">&nbsp;                    if (rs.next()) {</b>
+<b class="nc">&nbsp;                        System.out.println(&quot;Znaleziono rekord z maścią: &quot; + rs.getString(&quot;leki&quot;) + &quot;, odpłatność: &quot; + rs.getString(&quot;odplatnosc&quot;));</b>
+&nbsp;                    } else {
+<b class="nc">&nbsp;                        System.out.println(&quot;Nie znaleziono żadnych rekordów z maścią przeciwzapalną!&quot;);</b>
+&nbsp;                    }
+&nbsp;                }
+&nbsp;
+<b class="nc">&nbsp;                System.out.println(&quot;Aktualizacja schematu tabeli Recepta zakończona sukcesem.&quot;);</b>
+<b class="nc">&nbsp;                System.out.println(&quot;Odpłatność dla tabletek na nadciśnienie zaktualizowana.&quot;);</b>
+<b class="nc">&nbsp;                System.out.println(&quot;Odpłatność dla maści przeciwzapalnej zaktualizowana (nowa wartość: 50%).&quot;);</b>
+&nbsp;            } catch (SQLException e) {
+&nbsp;                // Obsługa błędu - różne systemy baz danych mogą mieć inne składnie
+<b class="pc">&nbsp;                if (e.getMessage().contains(&quot;Duplicate column&quot;) || e.getMessage().contains(&quot;column already exists&quot;)) {</b>
+<b class="nc">&nbsp;                    System.out.println(&quot;Kolumna &#39;odplatnosc&#39; już istnieje w tabeli Recepta.&quot;);</b>
+&nbsp;                } else {
+&nbsp;                    // Jeśli to inny błąd, wyświetlamy go
+<b class="fc">&nbsp;                    System.out.println(&quot;Błąd podczas aktualizacji schematu tabeli Recepta: &quot; + e.getMessage());</b>
+<b class="fc">&nbsp;                    e.printStackTrace();</b>
+&nbsp;                }
+&nbsp;            }
+&nbsp;        } catch (SQLException e) {
+<b class="nc">&nbsp;            System.out.println(&quot;Błąd podczas aktualizacji schematów tabel: &quot; + e.getMessage());</b>
+<b class="nc">&nbsp;            e.printStackTrace();</b>
+&nbsp;        }
+&nbsp;            }
+&nbsp;
+&nbsp;    private static void insertSampleData(Connection connection) throws SQLException {
+<b class="fc">&nbsp;        try (Statement statement = connection.createStatement()) {</b>
+&nbsp;            // Wstawianie danych do tabel w osobnych komendach
+<b class="fc">&nbsp;            String insertUzytkownikDataSQL = &quot;INSERT INTO Uzytkownik (imie, nazwisko, email, haslo, rola) VALUES &quot; +</b>
+&nbsp;                    &quot;(&#39;Jan&#39;, &#39;Kowalski&#39;, &#39;jan.kowalski@przychodnia.pl&#39;, &#39;haslo123&#39;, &#39;Lekarz&#39;),&quot; +
+&nbsp;                    &quot;(&#39;Anna&#39;, &#39;Nowak&#39;, &#39;anna.nowak@przychodnia.pl&#39;, &#39;haslo456&#39;, &#39;Lekarz&#39;),&quot; +
+&nbsp;                    &quot;(&#39;Andrzej&#39;, &#39;Wazny&#39;, &#39;admin@admin.pl&#39;, &#39;admin1&#39;, &#39;Administrator&#39;),&quot; +
+&nbsp;                    &quot;(&#39;Natalia&#39;, &#39;Konik&#39;, &#39;nataliakonik@email.pl&#39;, &#39;recepcja1&#39;, &#39;Recepcjonista&#39;);&quot;;
+&nbsp;
+<b class="fc">&nbsp;            String insertLekarzDataSQL = &quot;INSERT INTO Lekarz (id_uzytkownika, specjalizacja) VALUES &quot; +</b>
+&nbsp;                    &quot;(1, &#39;Kardiolog&#39;), (2, &#39;Dermatolog&#39;);&quot;;
+&nbsp;
+<b class="fc">&nbsp;            String insertPacjentDataSQL = &quot;INSERT INTO Pacjent (imie, nazwisko, pesel, data_urodzenia, adres, telefon) VALUES &quot; +</b>
+&nbsp;                    &quot;(&#39;Piotr&#39;, &#39;Wiśniewski&#39;, &#39;92010112345&#39;, &#39;1992-01-01&#39;, &#39;Warszawa, ul. Nowa 10&#39;, &#39;123456789&#39;),&quot; +
+&nbsp;                    &quot;(&#39;Ewa&#39;, &#39;Dąbrowska&#39;, &#39;85050567890&#39;, &#39;1985-05-05&#39;, &#39;Kraków, ul. Stara 15&#39;, &#39;987654321&#39;);&quot;;
+&nbsp;
+<b class="fc">&nbsp;            String insertWizytaDataSQL = &quot;INSERT INTO Wizyta (id_pacjenta, id_lekarza, data_wizyty, notatki) VALUES &quot; +</b>
+&nbsp;                    &quot;(1, 1, &#39;2024-04-01 10:00:00&#39;, &#39;Badanie kontrolne&#39;),&quot; +
+&nbsp;                    &quot;(2, 2, &#39;2024-04-02 12:00:00&#39;, &#39;Problemy skórne&#39;);&quot;;            
+&nbsp;
+&nbsp;                                // Sprawdzamy czy istnieją już recepty przed wstawieniem
+<b class="fc">&nbsp;                                boolean receptyIstnieja = false;</b>
+<b class="fc">&nbsp;                                try (java.sql.ResultSet rs = statement.executeQuery(&quot;SELECT COUNT(*) AS liczba FROM Recepta&quot;)) {</b>
+<b class="pc">&nbsp;                                    if (rs.next() &amp;&amp; rs.getInt(&quot;liczba&quot;) &gt; 0) {</b>
+<b class="fc">&nbsp;                    receptyIstnieja = true;</b>
+<b class="fc">&nbsp;                    System.out.println(&quot;Recepty już istnieją w bazie danych. Pomijamy wstawianie przykładowych recept.&quot;);</b>
+&nbsp;                                    }
+&nbsp;                                } catch (SQLException e) {
+<b class="nc">&nbsp;                                    System.out.println(&quot;Błąd sprawdzania istnienia recept: &quot; + e.getMessage());</b>
+&nbsp;                                }
+&nbsp;
+<b class="fc">&nbsp;                                String insertReceptaDataSQL = &quot;INSERT INTO Recepta (id_wizyty, leki, dawkowanie, odplatnosc, uwagi) VALUES &quot; +</b>
+&nbsp;                    &quot;(1, &#39;Tabletki na nadciśnienie&#39;, &#39;1 tabletka rano i wieczorem&#39;, &#39;30%&#39;, &#39;Nie przyjmować na pusty żołądek&#39;),&quot; +
+&nbsp;                    &quot;(2, &#39;Maść przeciwzapalna&#39;, &#39;Stosować 2 razy dziennie&#39;, &#39;50%&#39;, &#39;Unikać kontaktu z oczami&#39;);&quot;;
+&nbsp;
+<b class="fc">&nbsp;            String insertSkierowanieDataSQL = &quot;INSERT INTO Skierowanie (id_wizyty, opis) VALUES &quot; +</b>
+&nbsp;                    &quot;(1, &#39;Skierowanie na EKG&#39;),&quot; +
+&nbsp;                    &quot;(2, &#39;Skierowanie na badanie alergiczne&#39;);&quot;;
+&nbsp;
+<b class="fc">&nbsp;            String insertHarmonogramDataSQL = &quot;INSERT INTO Harmonogram (id_lekarza, data, godzina_start, godzina_koniec) VALUES &quot; +</b>
+&nbsp;                    &quot;(1, &#39;2024-04-01&#39;, &#39;08:00:00&#39;, &#39;16:00:00&#39;),&quot; +
+&nbsp;                    &quot;(2, &#39;2024-04-02&#39;, &#39;09:00:00&#39;, &#39;17:00:00&#39;);&quot;;
+&nbsp;
+<b class="fc">&nbsp;            String insertRaportDataSQL = &quot;INSERT INTO Raport (id_lekarza, data_utworzenia, tresc) VALUES &quot; +</b>
+&nbsp;                    &quot;(1, &#39;2024-04-01 18:00:00&#39;, &#39;Raport z badań kardiologicznych.&#39;),&quot; +
+&nbsp;                    &quot;(2, &#39;2024-04-02 19:00:00&#39;, &#39;Raport dotyczący problemów skórnych.&#39;);&quot;;
+&nbsp;
+&nbsp;            // Wykonanie komend wstawiania danych
+<b class="fc">&nbsp;            statement.executeUpdate(insertUzytkownikDataSQL);</b>
+<b class="nc">&nbsp;            statement.executeUpdate(insertLekarzDataSQL);</b>
+<b class="nc">&nbsp;            statement.executeUpdate(insertPacjentDataSQL);</b>
+<b class="nc">&nbsp;            statement.executeUpdate(insertWizytaDataSQL);</b>
+&nbsp;
+&nbsp;            // Wstawiamy recepty tylko jeśli nie istnieją
+<b class="nc">&nbsp;            if (!receptyIstnieja) {</b>
+<b class="nc">&nbsp;                statement.executeUpdate(insertReceptaDataSQL);</b>
+<b class="nc">&nbsp;                System.out.println(&quot;Dodano nowe recepty z prawidłowymi odpłatnościami.&quot;);</b>
+&nbsp;            }
+&nbsp;
+<b class="nc">&nbsp;            statement.executeUpdate(insertSkierowanieDataSQL);</b>
+<b class="nc">&nbsp;            statement.executeUpdate(insertHarmonogramDataSQL);</b>
+<b class="nc">&nbsp;            statement.executeUpdate(insertRaportDataSQL);</b>
+&nbsp;
+<b class="nc">&nbsp;            System.out.println(&quot;Przykładowe dane zostały wstawione.&quot;);</b>
+&nbsp;        } catch (SQLException e) {
+<b class="fc">&nbsp;            e.printStackTrace();</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2025-06-02 17:41</div>
+</div>
+</body>
+</html>

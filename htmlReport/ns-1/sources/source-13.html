@@ -1,0 +1,186 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > Uzytkownik</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">org.example</a>
+</div>
+
+<h1>Coverage Summary for Class: Uzytkownik (org.example)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Class, %
+</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">Uzytkownik</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    53,3%
+  </span>
+  <span class="absValue">
+    (8/15)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    73,1%
+  </span>
+  <span class="absValue">
+    (19/26)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package org.example;
+&nbsp;
+&nbsp;public class Uzytkownik {
+&nbsp;    private int id;
+&nbsp;    private String imie;
+&nbsp;    private String nazwisko;
+&nbsp;    private String email;
+&nbsp;    private String haslo;
+&nbsp;    private String rola;
+&nbsp;
+&nbsp;    // Konstruktor z ID (np. do SELECTów)
+<b class="fc">&nbsp;    public Uzytkownik(int id, String imie, String nazwisko, String email, String haslo, String rola) {</b>
+<b class="fc">&nbsp;        this.id = id;</b>
+<b class="fc">&nbsp;        this.imie = imie;</b>
+<b class="fc">&nbsp;        this.nazwisko = nazwisko;</b>
+<b class="fc">&nbsp;        this.email = email;</b>
+<b class="fc">&nbsp;        this.haslo = haslo;</b>
+<b class="fc">&nbsp;        this.rola = rola;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    // Konstruktor bez ID (np. do INSERTów)
+<b class="fc">&nbsp;    public Uzytkownik(String imie, String nazwisko, String email, String haslo, String rola) {</b>
+<b class="fc">&nbsp;        this.imie = imie;</b>
+<b class="fc">&nbsp;        this.nazwisko = nazwisko;</b>
+<b class="fc">&nbsp;        this.email = email;</b>
+<b class="fc">&nbsp;        this.haslo = haslo;</b>
+<b class="fc">&nbsp;        this.rola = rola;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    // Gettery i settery
+&nbsp;    public int getId() {
+<b class="fc">&nbsp;        return id;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public int getIdUzytkownika() {
+<b class="nc">&nbsp;        return id;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setId(int id) {
+<b class="nc">&nbsp;        this.id = id;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public String getImie() {
+<b class="fc">&nbsp;        return imie;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setImie(String imie) {
+<b class="nc">&nbsp;        this.imie = imie;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public String getNazwisko() {
+<b class="fc">&nbsp;        return nazwisko;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setNazwisko(String nazwisko) {
+<b class="nc">&nbsp;        this.nazwisko = nazwisko;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public String getEmail() {
+<b class="fc">&nbsp;        return email;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setEmail(String email) {
+<b class="nc">&nbsp;        this.email = email;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public String getHaslo() {
+<b class="fc">&nbsp;        return haslo;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setHaslo(String haslo) {
+<b class="nc">&nbsp;        this.haslo = haslo;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public String getRola() {
+<b class="fc">&nbsp;        return rola;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setRola(String rola) {
+<b class="nc">&nbsp;        this.rola = rola;</b>
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2025-06-02 17:41</div>
+</div>
+</body>
+</html>

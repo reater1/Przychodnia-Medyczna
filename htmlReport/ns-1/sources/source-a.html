@@ -1,0 +1,227 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > LoginView</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">org.example</a>
+</div>
+
+<h1>Coverage Summary for Class: LoginView (org.example)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Class, %
+</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">LoginView</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/3)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/9)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/64)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package org.example;
+&nbsp;
+&nbsp;import javafx.geometry.Insets;
+&nbsp;import javafx.geometry.Pos;
+&nbsp;import javafx.scene.Scene;
+&nbsp;import javafx.scene.control.*;
+&nbsp;import javafx.scene.effect.DropShadow;
+&nbsp;import javafx.scene.layout.*;
+&nbsp;import javafx.scene.paint.Color;
+&nbsp;import javafx.scene.text.Font;
+&nbsp;import javafx.stage.Stage;
+&nbsp;
+<b class="nc">&nbsp;public class LoginView {</b>
+&nbsp;
+&nbsp;    public static void show(Stage primaryStage) {
+<b class="nc">&nbsp;        Label clinicLabel = new Label(&quot;PRZYCHODNIA&quot;);</b>
+<b class="nc">&nbsp;        clinicLabel.setFont(new Font(&quot;Arial Black&quot;, 28));</b>
+<b class="nc">&nbsp;        clinicLabel.setTextFill(Color.WHITE);</b>
+&nbsp;
+<b class="nc">&nbsp;        VBox leftPane = new VBox(clinicLabel);</b>
+<b class="nc">&nbsp;        leftPane.setAlignment(Pos.CENTER);</b>
+<b class="nc">&nbsp;        leftPane.setPrefWidth(300);</b>
+<b class="nc">&nbsp;        leftPane.setStyle(&quot;-fx-background-color: #2980b9;&quot;);</b>
+<b class="nc">&nbsp;        leftPane.setPadding(new Insets(20));</b>
+&nbsp;
+<b class="nc">&nbsp;        Label titleLabel = new Label(&quot;Zaloguj się&quot;);</b>
+<b class="nc">&nbsp;        titleLabel.setFont(new Font(&quot;Arial&quot;, 22));</b>
+<b class="nc">&nbsp;        titleLabel.setTextFill(Color.web(&quot;#2c3e50&quot;));</b>
+&nbsp;
+<b class="nc">&nbsp;        Label emailLabel = new Label(&quot;E-mail:&quot;);</b>
+<b class="nc">&nbsp;        TextField emailField = new TextField();</b>
+<b class="nc">&nbsp;        emailField.setPromptText(&quot;Wpisz e-mail&quot;);</b>
+&nbsp;
+<b class="nc">&nbsp;        Label passLabel = new Label(&quot;Hasło:&quot;);</b>
+<b class="nc">&nbsp;        PasswordField passwordField = new PasswordField();</b>
+<b class="nc">&nbsp;        passwordField.setPromptText(&quot;Wpisz hasło&quot;);</b>
+&nbsp;
+<b class="nc">&nbsp;        Button loginButton = new Button(&quot;Zaloguj&quot;);</b>
+<b class="nc">&nbsp;        loginButton.setPrefWidth(200);</b>
+<b class="nc">&nbsp;        loginButton.setFont(new Font(14));</b>
+<b class="nc">&nbsp;        loginButton.setStyle(&quot;-fx-background-color: #3498db; -fx-text-fill: white;&quot;);</b>
+<b class="nc">&nbsp;        loginButton.setEffect(new DropShadow());</b>
+<b class="nc">&nbsp;        passwordField.setOnAction(e -&gt; loginButton.fire());</b>
+<b class="nc">&nbsp;        emailField.setOnAction(e -&gt; loginButton.fire());</b>
+&nbsp;
+<b class="nc">&nbsp;        Label messageLabel = new Label();</b>
+<b class="nc">&nbsp;        messageLabel.setTextFill(Color.RED);</b>
+&nbsp;
+<b class="nc">&nbsp;        loginButton.setOnAction(e -&gt; {</b>
+<b class="nc">&nbsp;            String email = emailField.getText().trim();</b>
+<b class="nc">&nbsp;            String pass = passwordField.getText();</b>
+&nbsp;
+<b class="nc">&nbsp;            if (!email.matches(&quot;^[\\w-\\.]+@([\\w-]+\\.)+[\\w-]{2,4}$&quot;)) {</b>
+<b class="nc">&nbsp;                messageLabel.setText(&quot;Niepoprawny adres e-mail.&quot;);</b>
+&nbsp;                return;
+&nbsp;            }
+&nbsp;
+<b class="nc">&nbsp;            if (pass.length() &lt; 2) {</b>
+<b class="nc">&nbsp;                messageLabel.setText(&quot;Hasło musi mieć co najmniej 2 znaki.&quot;);</b>
+&nbsp;                return;
+&nbsp;            }
+&nbsp;
+<b class="nc">&nbsp;            UzytkownikDAO dao = new UzytkownikDAO();</b>
+<b class="nc">&nbsp;            boolean poprawne = dao.czyPoprawneLogowanie(email, pass);</b>
+<b class="nc">&nbsp;            if (poprawne) {</b>
+<b class="nc">&nbsp;                String rola = dao.pobierzRole(email);</b>
+<b class="nc">&nbsp;                messageLabel.setText(&quot;Zalogowano pomyślnie!&quot;);</b>
+&nbsp;
+<b class="nc">&nbsp;                switch (rola) {</b>
+&nbsp;                    case &quot;Lekarz&quot;:
+<b class="nc">&nbsp;                        LekarzDAO lekarzDAO = new LekarzDAO();</b>
+<b class="nc">&nbsp;                        int idLekarza = lekarzDAO.getLekarzIdByEmail(email);</b>
+<b class="nc">&nbsp;                        new LekarzDashboardView().show(primaryStage, email, idLekarza);</b>
+&nbsp;                        break;
+&nbsp;                    case &quot;Administrator&quot;:
+<b class="nc">&nbsp;                        AdminDashboardView.show(primaryStage, email);</b>
+&nbsp;                        break;
+&nbsp;                    case &quot;Recepcjonista&quot;:
+<b class="nc">&nbsp;                        DashboardView.show(primaryStage, email);</b>
+&nbsp;                        break;
+&nbsp;                    default:
+<b class="nc">&nbsp;                        messageLabel.setText(&quot;Nieznana rola użytkownika.&quot;);</b>
+&nbsp;                        break;
+&nbsp;                }
+&nbsp;            } else {
+<b class="nc">&nbsp;                messageLabel.setText(&quot;Nieprawidłowy e-mail lub hasło.&quot;);</b>
+&nbsp;            }
+&nbsp;        });
+&nbsp;
+<b class="nc">&nbsp;        VBox loginForm = new VBox(10, titleLabel, emailLabel, emailField, passLabel, passwordField, loginButton, messageLabel);</b>
+<b class="nc">&nbsp;        loginForm.setAlignment(Pos.CENTER_LEFT);</b>
+<b class="nc">&nbsp;        loginForm.setPadding(new Insets(30));</b>
+<b class="nc">&nbsp;        loginForm.setMaxWidth(400);</b>
+<b class="nc">&nbsp;        loginForm.setStyle(&quot;-fx-background-color: #ffffff; -fx-background-radius: 10;&quot;);</b>
+&nbsp;
+<b class="nc">&nbsp;        StackPane loginContainer = new StackPane(loginForm);</b>
+<b class="nc">&nbsp;        loginContainer.setAlignment(Pos.CENTER);</b>
+<b class="nc">&nbsp;        loginContainer.setPadding(new Insets(20));</b>
+&nbsp;
+<b class="nc">&nbsp;        HBox root = new HBox(leftPane, loginContainer);</b>
+<b class="nc">&nbsp;        Scene scene = new Scene(root, 625, 400);</b>
+&nbsp;
+<b class="nc">&nbsp;        primaryStage.setScene(scene);</b>
+<b class="nc">&nbsp;        primaryStage.setTitle(&quot;Przychodnia&quot;);</b>
+<b class="nc">&nbsp;        primaryStage.setResizable(false);</b>
+<b class="nc">&nbsp;        primaryStage.setFullScreen(false);</b>
+<b class="nc">&nbsp;        primaryStage.setFullScreenExitHint(&quot;&quot;);</b>
+<b class="nc">&nbsp;        primaryStage.setMaximized(false);</b>
+<b class="nc">&nbsp;        primaryStage.show();</b>
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2025-06-02 17:41</div>
+</div>
+</body>
+</html>

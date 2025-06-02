@@ -1,0 +1,252 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > PacjentDAO</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">org.example</a>
+</div>
+
+<h1>Coverage Summary for Class: PacjentDAO (org.example)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Class, %
+</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">PacjentDAO</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    70%
+  </span>
+  <span class="absValue">
+    (7/10)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    50%
+  </span>
+  <span class="absValue">
+    (5/10)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    62,9%
+  </span>
+  <span class="absValue">
+    (44/70)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package org.example;
+&nbsp;
+&nbsp;import java.sql.Connection;
+&nbsp;import java.sql.PreparedStatement;
+&nbsp;import java.sql.ResultSet;
+&nbsp;import java.sql.SQLException;
+&nbsp;import java.util.ArrayList;
+&nbsp;import java.util.List;
+&nbsp;
+&nbsp;public class PacjentDAO {
+&nbsp;
+&nbsp;    private Connection connection;
+&nbsp;
+<b class="nc">&nbsp;    public PacjentDAO() {</b>
+<b class="nc">&nbsp;        this.connection = DatabaseConnection.connect();</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public boolean dodajPacjenta(Pacjent pacjent) {
+<b class="fc">&nbsp;        String sql = &quot;INSERT INTO pacjent (imie, nazwisko, pesel, data_urodzenia, adres, telefon) VALUES (?, ?, ?, ?, ?, ?)&quot;;</b>
+&nbsp;
+<b class="fc">&nbsp;        try (PreparedStatement stmt = connection.prepareStatement(sql)) {</b>
+<b class="fc">&nbsp;            stmt.setString(1, pacjent.getImie());</b>
+<b class="fc">&nbsp;            stmt.setString(2, pacjent.getNazwisko());</b>
+<b class="fc">&nbsp;            stmt.setString(3, pacjent.getPesel());</b>
+<b class="fc">&nbsp;            stmt.setString(4, pacjent.getDataUrodzenia());</b>
+<b class="fc">&nbsp;            stmt.setString(5, pacjent.getAdres());</b>
+<b class="fc">&nbsp;            stmt.setString(6, pacjent.getTelefon());</b>
+&nbsp;
+<b class="fc">&nbsp;            int rowsAffected = stmt.executeUpdate();</b>
+<b class="pc">&nbsp;            return rowsAffected &gt; 0;</b>
+&nbsp;        } catch (SQLException e) {
+<b class="nc">&nbsp;            System.out.println(&quot;Błąd dodawania pacjenta: &quot; + e.getMessage());</b>
+<b class="nc">&nbsp;            return false;</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    public List&lt;Pacjent&gt; getPacjenci() {
+<b class="fc">&nbsp;        List&lt;Pacjent&gt; pacjenci = new ArrayList&lt;&gt;();</b>
+<b class="fc">&nbsp;        String sql = &quot;SELECT * FROM pacjent&quot;;</b>
+&nbsp;
+<b class="fc">&nbsp;        try (PreparedStatement statement = connection.prepareStatement(sql);</b>
+<b class="fc">&nbsp;             ResultSet resultSet = statement.executeQuery()) {</b>
+&nbsp;
+<b class="fc">&nbsp;            while (resultSet.next()) {</b>
+<b class="fc">&nbsp;                int id = resultSet.getInt(&quot;id_pacjenta&quot;);</b>
+<b class="fc">&nbsp;                String imie = resultSet.getString(&quot;imie&quot;);</b>
+<b class="fc">&nbsp;                String nazwisko = resultSet.getString(&quot;nazwisko&quot;);</b>
+<b class="fc">&nbsp;                String pesel = resultSet.getString(&quot;pesel&quot;);</b>
+<b class="fc">&nbsp;                String dataUrodzenia = resultSet.getString(&quot;data_urodzenia&quot;);</b>
+<b class="fc">&nbsp;                String adres = resultSet.getString(&quot;adres&quot;);</b>
+<b class="fc">&nbsp;                String telefon = resultSet.getString(&quot;telefon&quot;);</b>
+&nbsp;
+<b class="fc">&nbsp;                Pacjent pacjent = new Pacjent(id, imie, nazwisko, pesel, dataUrodzenia, adres, telefon);</b>
+<b class="fc">&nbsp;                pacjenci.add(pacjent);</b>
+&nbsp;            }
+&nbsp;        } catch (SQLException e) {
+<b class="nc">&nbsp;            System.out.println(&quot;Błąd wykonania zapytania: &quot; + e.getMessage());</b>
+&nbsp;        }
+&nbsp;
+<b class="fc">&nbsp;        return pacjenci;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public Pacjent getPacjentById(int id) {
+<b class="fc">&nbsp;        String sql = &quot;SELECT * FROM pacjent WHERE id_pacjenta = ?&quot;;</b>
+&nbsp;
+<b class="fc">&nbsp;        try (PreparedStatement stmt = connection.prepareStatement(sql)) {</b>
+<b class="fc">&nbsp;            stmt.setInt(1, id);</b>
+<b class="fc">&nbsp;            ResultSet rs = stmt.executeQuery();</b>
+&nbsp;
+<b class="fc">&nbsp;            if (rs.next()) {</b>
+<b class="fc">&nbsp;                return new Pacjent(</b>
+<b class="fc">&nbsp;                        rs.getInt(&quot;id_pacjenta&quot;),</b>
+<b class="fc">&nbsp;                        rs.getString(&quot;imie&quot;),</b>
+<b class="fc">&nbsp;                        rs.getString(&quot;nazwisko&quot;),</b>
+<b class="fc">&nbsp;                        rs.getString(&quot;pesel&quot;),</b>
+<b class="fc">&nbsp;                        rs.getString(&quot;data_urodzenia&quot;),</b>
+<b class="fc">&nbsp;                        rs.getString(&quot;adres&quot;),</b>
+<b class="fc">&nbsp;                        rs.getString(&quot;telefon&quot;)</b>
+&nbsp;                );
+&nbsp;            }
+&nbsp;        } catch (SQLException e) {
+<b class="nc">&nbsp;            System.out.println(&quot;Błąd przy pobieraniu pacjenta: &quot; + e.getMessage());</b>
+&nbsp;        }
+&nbsp;
+<b class="fc">&nbsp;        return null;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public boolean edytujPacjenta(Pacjent pacjent) {
+<b class="nc">&nbsp;        String sql = &quot;UPDATE pacjent SET imie = ?, nazwisko = ?, pesel = ?, data_urodzenia = ?, adres = ?, telefon = ? WHERE id_pacjenta = ?&quot;;</b>
+&nbsp;
+<b class="nc">&nbsp;        try (PreparedStatement stmt = connection.prepareStatement(sql)) {</b>
+<b class="nc">&nbsp;            stmt.setString(1, pacjent.getImie());</b>
+<b class="nc">&nbsp;            stmt.setString(2, pacjent.getNazwisko());</b>
+<b class="nc">&nbsp;            stmt.setString(3, pacjent.getPesel());</b>
+<b class="nc">&nbsp;            stmt.setString(4, pacjent.getDataUrodzenia());</b>
+<b class="nc">&nbsp;            stmt.setString(5, pacjent.getAdres());</b>
+<b class="nc">&nbsp;            stmt.setString(6, pacjent.getTelefon());</b>
+<b class="nc">&nbsp;            stmt.setInt(7, pacjent.getId());</b>
+&nbsp;
+<b class="nc">&nbsp;            int rowsAffected = stmt.executeUpdate();</b>
+<b class="nc">&nbsp;            return rowsAffected &gt; 0;</b>
+&nbsp;        } catch (SQLException e) {
+<b class="nc">&nbsp;            System.out.println(&quot;Błąd aktualizacji pacjenta: &quot; + e.getMessage());</b>
+<b class="nc">&nbsp;            return false;</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    public boolean usunPacjenta(int id) {
+<b class="nc">&nbsp;        String sql = &quot;DELETE FROM pacjent WHERE id_pacjenta = ?&quot;;</b>
+&nbsp;
+<b class="nc">&nbsp;        try (PreparedStatement stmt = connection.prepareStatement(sql)) {</b>
+<b class="nc">&nbsp;            stmt.setInt(1, id);</b>
+<b class="nc">&nbsp;            int rowsAffected = stmt.executeUpdate();</b>
+<b class="nc">&nbsp;            return rowsAffected &gt; 0;</b>
+&nbsp;        } catch (SQLException e) {
+<b class="nc">&nbsp;            System.out.println(&quot;Błąd usuwania pacjenta: &quot; + e.getMessage());</b>
+<b class="nc">&nbsp;            return false;</b>
+&nbsp;        }
+&nbsp;    }
+<b class="fc">&nbsp;    public PacjentDAO(Connection connection) {</b>
+<b class="fc">&nbsp;        this.connection = connection;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public Pacjent findById(int id) {
+<b class="fc">&nbsp;        return getPacjentById(id);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public List&lt;Pacjent&gt; getAll() {
+<b class="fc">&nbsp;        return getPacjenci();</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public boolean insert(Pacjent pacjent) {
+<b class="fc">&nbsp;        return dodajPacjenta(pacjent);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2025-06-02 17:41</div>
+</div>
+</body>
+</html>

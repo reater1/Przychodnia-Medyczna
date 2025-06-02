@@ -1,0 +1,2052 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > Triple</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">org.example</a>
+</div>
+
+<h1>Coverage Summary for Class: Triple (org.example)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Class, %
+</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">Triple</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/4)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/7)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package org.example;
+&nbsp;
+&nbsp;import com.itextpdf.text.pdf.BaseFont;
+&nbsp;import javafx.application.Platform;
+&nbsp;import javafx.beans.property.SimpleStringProperty;
+&nbsp;import javafx.collections.FXCollections;
+&nbsp;import javafx.collections.ObservableList;
+&nbsp;import javafx.geometry.Insets;
+&nbsp;import javafx.geometry.Pos;
+&nbsp;import javafx.scene.Scene;
+&nbsp;import javafx.scene.control.*;
+&nbsp;import javafx.scene.control.Button;
+&nbsp;import javafx.scene.control.Dialog;
+&nbsp;import javafx.scene.control.Label;
+&nbsp;import javafx.scene.control.ScrollPane;
+&nbsp;import javafx.scene.control.TextArea;
+&nbsp;import javafx.scene.control.TextField;
+&nbsp;import javafx.scene.layout.*;
+&nbsp;import javafx.scene.paint.Color;
+&nbsp;import javafx.scene.text.Font;
+&nbsp;import javafx.stage.Stage;
+&nbsp;
+&nbsp;import java.awt.*;
+&nbsp;import java.io.File;
+&nbsp;import java.io.IOException;
+&nbsp;import java.time.LocalDateTime;
+&nbsp;import java.util.Arrays;
+&nbsp;import java.util.Objects;
+&nbsp;import javafx.util.Pair;
+&nbsp;import java.time.LocalDate;
+&nbsp;import java.util.List;
+&nbsp;import java.util.Map;
+&nbsp;import java.util.HashMap;
+&nbsp;import java.util.Optional;
+&nbsp;import java.util.ArrayList;
+&nbsp;import java.util.stream.IntStream;
+&nbsp;import java.time.LocalTime;
+&nbsp;import java.time.format.DateTimeFormatter;
+&nbsp;import javafx.stage.Modality;
+&nbsp;import java.util.stream.Collectors;
+&nbsp;import javafx.scene.control.cell.PropertyValueFactory;
+&nbsp;import javafx.collections.transformation.FilteredList;
+&nbsp;
+&nbsp;
+&nbsp;
+&nbsp;// Helper class for storing three values
+&nbsp;class Triple&lt;K, V, T&gt; {
+&nbsp;    private final K key;
+&nbsp;    private final V value;
+&nbsp;    private final T third;
+&nbsp;
+<b class="nc">&nbsp;    public Triple(K key, V value, T third) {</b>
+<b class="nc">&nbsp;        this.key = key;</b>
+<b class="nc">&nbsp;        this.value = value;</b>
+<b class="nc">&nbsp;        this.third = third;</b>
+&nbsp;    }
+&nbsp;
+<b class="nc">&nbsp;    public K getKey() { return key; }</b>
+<b class="nc">&nbsp;    public V getValue() { return value; }</b>
+<b class="nc">&nbsp;    public T getThird() { return third; }</b>
+&nbsp;}
+&nbsp;
+&nbsp;public class LekarzDashboardView {
+&nbsp;
+&nbsp;    private int idLekarza;
+&nbsp;    private TableView&lt;Harmonogram&gt; harmonogramTable;
+&nbsp;    private TableView&lt;Wizyta&gt; wizytaTable;
+&nbsp;    private Button pacjenciBtn;
+&nbsp;    private VBox listContainer;
+&nbsp;    private TextField searchField;
+&nbsp;
+&nbsp;    public void show(Stage primaryStage, String email, int idLekarza) {
+&nbsp;        this.idLekarza = idLekarza;
+&nbsp;
+&nbsp;        Label title = new Label(&quot;Panel Lekarza – &quot; + email);
+&nbsp;        title.setFont(new Font(&quot;Segoe UI Semibold&quot;, 22));
+&nbsp;        title.setTextFill(Color.WHITE);
+&nbsp;
+&nbsp;        Button logoutBtn = new Button(&quot;🚪 Wyloguj się&quot;);
+&nbsp;        logoutBtn.setFont(new Font(&quot;Segoe UI&quot;, 14));
+&nbsp;        logoutBtn.setStyle(&quot;&quot;&quot;
+&nbsp;                -fx-background-color: #e74c3c;
+&nbsp;                -fx-text-fill: white;
+&nbsp;                -fx-background-radius: 8;
+&nbsp;        &quot;&quot;&quot;);
+&nbsp;        logoutBtn.setOnAction(e -&gt; {
+&nbsp;            primaryStage.setMaximized(false);
+&nbsp;            LoginView.show(primaryStage);
+&nbsp;        });
+&nbsp;
+&nbsp;        BorderPane topBar = new BorderPane();
+&nbsp;        topBar.setLeft(title);
+&nbsp;        topBar.setRight(logoutBtn);
+&nbsp;        topBar.setPadding(new Insets(20));
+&nbsp;        topBar.setStyle(&quot;-fx-background-color: #2c3e50;&quot;);
+&nbsp;
+&nbsp;        VBox sideMenu = new VBox(15);
+&nbsp;        sideMenu.setPadding(new Insets(20));
+&nbsp;        sideMenu.setStyle(&quot;-fx-background-color: #34495e;&quot;);
+&nbsp;        sideMenu.setPrefWidth(200);
+&nbsp;
+&nbsp;        Button wizytyBtn = new Button(&quot;📋 Wizyty&quot;);
+&nbsp;        Button harmonogramBtn = new Button(&quot;📅 Harmonogram&quot;);
+&nbsp;        pacjenciBtn = new Button(&quot;👤 Pacjenci&quot;);
+&nbsp;
+&nbsp;        for (Button btn : new Button[]{wizytyBtn, harmonogramBtn, pacjenciBtn}) {
+&nbsp;            btn.setMaxWidth(Double.MAX_VALUE);
+&nbsp;            btn.setFont(new Font(&quot;Segoe UI&quot;, 16));
+&nbsp;            btn.setStyle(&quot;-fx-background-color: #5dade2; -fx-text-fill: white;&quot;);
+&nbsp;        }
+&nbsp;
+&nbsp;        sideMenu.getChildren().addAll(wizytyBtn, harmonogramBtn, pacjenciBtn);
+&nbsp;
+&nbsp;        StackPane contentArea = new StackPane();
+&nbsp;
+&nbsp;        VBox wizytyPane = createWizytyTab();
+&nbsp;        VBox harmonogramPane = createHarmonogramTab();
+&nbsp;        VBox pacjenciPane = createPacjenciTab();
+&nbsp;
+&nbsp;        contentArea.getChildren().addAll(wizytyPane, harmonogramPane, pacjenciPane);
+&nbsp;        wizytyPane.setVisible(true);
+&nbsp;        harmonogramPane.setVisible(false);
+&nbsp;        pacjenciPane.setVisible(false);
+&nbsp;
+&nbsp;        wizytyBtn.setOnAction(e -&gt; {
+&nbsp;            wizytyPane.setVisible(true);
+&nbsp;            harmonogramPane.setVisible(false);
+&nbsp;            pacjenciPane.setVisible(false);
+&nbsp;            loadWizyty();
+&nbsp;        });
+&nbsp;        harmonogramBtn.setOnAction(e -&gt; {
+&nbsp;            wizytyPane.setVisible(false);
+&nbsp;            harmonogramPane.setVisible(true);
+&nbsp;            pacjenciPane.setVisible(false);
+&nbsp;            loadHarmonogram();
+&nbsp;        });
+&nbsp;        pacjenciBtn.setOnAction(e -&gt; {
+&nbsp;            wizytyPane.setVisible(false);
+&nbsp;            harmonogramPane.setVisible(false);
+&nbsp;            pacjenciPane.setVisible(true);
+&nbsp;        });
+&nbsp;
+&nbsp;        BorderPane root = new BorderPane();
+&nbsp;        root.setTop(topBar);
+&nbsp;        root.setLeft(sideMenu);
+&nbsp;        root.setCenter(contentArea);
+&nbsp;
+&nbsp;        Scene scene = new Scene(root, 1000, 600);
+&nbsp;        primaryStage.setScene(scene);
+&nbsp;        primaryStage.setMaximized(true);
+&nbsp;        primaryStage.setTitle(&quot;Panel Lekarza&quot;);
+&nbsp;        primaryStage.show();
+&nbsp;        loadWizyty();
+&nbsp;    }
+&nbsp;
+&nbsp;    private VBox createWizytyTab() {
+&nbsp;        Label label = new Label(&quot;Wizyty przypisane do Ciebie&quot;);
+&nbsp;        label.setFont(new Font(&quot;Segoe UI&quot;, 16));
+&nbsp;        label.setStyle(&quot;-fx-text-fill: #2c3e50;&quot;);
+&nbsp;
+&nbsp;        DatePicker dateFilterPicker = new DatePicker();
+&nbsp;        dateFilterPicker.setPrefWidth(150);
+&nbsp;
+&nbsp;        Button filterButton = new Button(&quot;Filtruj&quot;);
+&nbsp;        filterButton.setStyle(&quot;-fx-background-color: #3498db; -fx-text-fill: white;&quot;);
+&nbsp;        filterButton.setOnAction(e -&gt; filterWizytyByDate(dateFilterPicker.getValue()));
+&nbsp;
+&nbsp;        Button showAllButton = new Button(&quot;Pokaż wszystkie&quot;);
+&nbsp;        showAllButton.setStyle(&quot;-fx-background-color: #3498db; -fx-text-fill: white;&quot;);
+&nbsp;        showAllButton.setOnAction(e -&gt; loadWizyty());
+&nbsp;
+&nbsp;        HBox filterBox = new HBox(10, new Label(&quot;Filtruj po dacie:&quot;), dateFilterPicker, filterButton, showAllButton);
+&nbsp;        filterBox.setAlignment(Pos.CENTER_LEFT);
+&nbsp;
+&nbsp;        wizytaTable = new TableView&lt;&gt;();
+&nbsp;        wizytaTable.setStyle(&quot;-fx-background-color: white; -fx-border-color: #bdc3c7;&quot;);
+&nbsp;
+&nbsp;        // Dodaj obsługę dwukrotnego kliknięcia
+&nbsp;        wizytaTable.setRowFactory(tv -&gt; {
+&nbsp;            TableRow&lt;Wizyta&gt; row = new TableRow&lt;&gt;();
+&nbsp;            row.setOnMouseClicked(event -&gt; {
+&nbsp;                if (event.getClickCount() == 2 &amp;&amp; !row.isEmpty()) {
+&nbsp;                    Wizyta wizyta = row.getItem();
+&nbsp;                    przejdzDoPacjentaZPacjentem(wizyta.getIdPacjenta());
+&nbsp;                }
+&nbsp;            });
+&nbsp;            return row;
+&nbsp;        });
+&nbsp;
+&nbsp;        TableColumn&lt;Wizyta, String&gt; dataCol = new TableColumn&lt;&gt;(&quot;Data&quot;);
+&nbsp;        dataCol.setCellValueFactory(w -&gt; new SimpleStringProperty(
+&nbsp;                w.getValue().getDataWizyty().toLocalDate().toString()
+&nbsp;        ));
+&nbsp;        dataCol.setPrefWidth(150);
+&nbsp;
+&nbsp;        TableColumn&lt;Wizyta, String&gt; godzinaCol = new TableColumn&lt;&gt;(&quot;Godzina&quot;);
+&nbsp;        godzinaCol.setCellValueFactory(w -&gt; new SimpleStringProperty(
+&nbsp;                w.getValue().getDataWizyty().toLocalTime().format(DateTimeFormatter.ofPattern(&quot;HH:mm&quot;))
+&nbsp;        ));
+&nbsp;        godzinaCol.setPrefWidth(100);
+&nbsp;
+&nbsp;        TableColumn&lt;Wizyta, String&gt; pacjentCol = new TableColumn&lt;&gt;(&quot;Pacjent&quot;);
+&nbsp;        pacjentCol.setCellValueFactory(w -&gt; new SimpleStringProperty(
+&nbsp;                w.getValue().getPacjentImieNazwisko()
+&nbsp;        ));
+&nbsp;        pacjentCol.setPrefWidth(200);
+&nbsp;
+&nbsp;        TableColumn&lt;Wizyta, String&gt; notatkiCol = new TableColumn&lt;&gt;(&quot;Notatki&quot;);
+&nbsp;        notatkiCol.setCellValueFactory(w -&gt; new SimpleStringProperty(
+&nbsp;                w.getValue().getNotatki() != null ? w.getValue().getNotatki() : &quot;&quot;
+&nbsp;        ));
+&nbsp;
+&nbsp;        TableColumn&lt;Wizyta, String&gt; statusCol = new TableColumn&lt;&gt;(&quot;Status&quot;);
+&nbsp;        statusCol.setCellValueFactory(w -&gt; {
+&nbsp;            boolean ukonczona = w.getValue().getDataWizyty().isBefore(LocalDateTime.now());
+&nbsp;            return new SimpleStringProperty(ukonczona ? &quot;Ukończona&quot; : &quot;Zaplanowana&quot;);
+&nbsp;        });
+&nbsp;        statusCol.setPrefWidth(100);
+&nbsp;
+&nbsp;        TableColumn&lt;Wizyta, String&gt; skierowanieCol = new TableColumn&lt;&gt;(&quot;Skierowanie&quot;);
+&nbsp;        skierowanieCol.setCellValueFactory(w -&gt; {
+&nbsp;            boolean maSkierowanie = czyMaSkierowanie(w.getValue());
+&nbsp;            return new SimpleStringProperty(maSkierowanie ? &quot;Wystawione&quot; : &quot;Brak&quot;);
+&nbsp;        });
+&nbsp;        skierowanieCol.setPrefWidth(80);
+&nbsp;
+&nbsp;        TableColumn&lt;Wizyta, String&gt; receptaCol = new TableColumn&lt;&gt;(&quot;Recepta&quot;);
+&nbsp;        receptaCol.setCellValueFactory(w -&gt; {
+&nbsp;            boolean maRecepte = czyMaRecepte(w.getValue());
+&nbsp;            return new SimpleStringProperty(maRecepte ? &quot;Wystawione&quot; : &quot;Brak&quot;);
+&nbsp;        });
+&nbsp;        receptaCol.setPrefWidth(80);
+&nbsp;
+&nbsp;        wizytaTable.getColumns().addAll(dataCol, godzinaCol, pacjentCol, statusCol, notatkiCol, skierowanieCol, receptaCol);
+&nbsp;
+&nbsp;        Button refreshBtn = new Button(&quot;Odśwież&quot;);
+&nbsp;        refreshBtn.setStyle(&quot;-fx-background-color: #3498db; -fx-text-fill: white;&quot;);
+&nbsp;        refreshBtn.setOnAction(e -&gt; loadWizyty());
+&nbsp;
+&nbsp;        Button detailsBtn = new Button(&quot;Szczegóły&quot;);
+&nbsp;        detailsBtn.setStyle(&quot;-fx-background-color: #2ecc71; -fx-text-fill: white;&quot;);
+&nbsp;        detailsBtn.setOnAction(e -&gt; showWizytaDetails());
+&nbsp;
+&nbsp;        Button addNoteBtn = new Button(&quot;Dodaj notatkę&quot;);
+&nbsp;        addNoteBtn.setStyle(&quot;-fx-background-color: #f39c12; -fx-text-fill: white;&quot;);
+&nbsp;        addNoteBtn.setOnAction(e -&gt; addNoteToSelectedVisit());
+&nbsp;
+&nbsp;        Button addSkierowanieBtn = new Button(&quot;Dodaj skierowanie&quot;);
+&nbsp;        addSkierowanieBtn.setStyle(&quot;-fx-background-color: #9b59b6; -fx-text-fill: white;&quot;);
+&nbsp;        addSkierowanieBtn.setOnAction(e -&gt; dodajSkierowanie());
+&nbsp;
+&nbsp;        Button przegladajSkierowaniaBtn = new Button(&quot;Przeglądaj skierowania&quot;);
+&nbsp;        przegladajSkierowaniaBtn.setStyle(&quot;-fx-background-color: #8e44ad; -fx-text-fill: white;&quot;);
+&nbsp;        przegladajSkierowaniaBtn.setOnAction(e -&gt; przegladajSkierowania());
+&nbsp;
+&nbsp;        Button addReceptaBtn = new Button(&quot;Dodaj receptę&quot;);
+&nbsp;        addReceptaBtn.setStyle(&quot;-fx-background-color: #16a085; -fx-text-fill: white;&quot;);
+&nbsp;        addReceptaBtn.setOnAction(e -&gt; dodajRecepte());
+&nbsp;
+&nbsp;        Button przegladajReceptyBtn = new Button(&quot;Przeglądaj recepty&quot;);
+&nbsp;        przegladajReceptyBtn.setStyle(&quot;-fx-background-color: #1abc9c; -fx-text-fill: white;&quot;);
+&nbsp;        przegladajReceptyBtn.setOnAction(e -&gt; przegladajRecepty());
+&nbsp;
+&nbsp;        HBox buttons = new HBox(10, refreshBtn, detailsBtn, addNoteBtn, addSkierowanieBtn, przegladajSkierowaniaBtn, addReceptaBtn, przegladajReceptyBtn);
+&nbsp;        buttons.setAlignment(Pos.CENTER);
+&nbsp;
+&nbsp;        VBox vbox = new VBox(10, label, filterBox, wizytaTable, buttons);
+&nbsp;        vbox.setPadding(new Insets(20));
+&nbsp;        vbox.setStyle(&quot;-fx-background-color: #ecf0f1;&quot;);
+&nbsp;        return vbox;
+&nbsp;    }
+&nbsp;
+&nbsp;    private void przejdzDoPacjentaZPacjentem(int idPacjenta) {
+&nbsp;        pacjenciBtn.fire();
+&nbsp;
+&nbsp;        PacjentDAO pacjentDAO = new PacjentDAO();
+&nbsp;        Pacjent pacjent = pacjentDAO.getPacjentById(idPacjenta);
+&nbsp;
+&nbsp;        if (pacjent != null) {
+&nbsp;            Platform.runLater(() -&gt; {
+&nbsp;                listContainer.getChildren().clear();
+&nbsp;                pokazWizytyPacjenta(listContainer, pacjent);
+&nbsp;            });
+&nbsp;        } else {
+&nbsp;            showAlert(&quot;Błąd&quot;, &quot;Nie znaleziono pacjenta&quot;, Alert.AlertType.ERROR);
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    private void addNoteToSelectedVisit() {
+&nbsp;        Wizyta selected = wizytaTable.getSelectionModel().getSelectedItem();
+&nbsp;        if (selected == null) {
+&nbsp;            showAlert(&quot;Błąd&quot;, &quot;Wybierz wizytę z listy&quot;, Alert.AlertType.WARNING);
+&nbsp;            return;
+&nbsp;        }
+&nbsp;
+&nbsp;        TextInputDialog dialog = new TextInputDialog(selected.getNotatki() != null ? selected.getNotatki() : &quot;&quot;);
+&nbsp;        dialog.setTitle(&quot;Dodaj notatkę&quot;);
+&nbsp;        dialog.setHeaderText(&quot;Wprowadź notatkę do wizyty&quot;);
+&nbsp;        dialog.setContentText(&quot;Notatka:&quot;);
+&nbsp;
+&nbsp;        dialog.showAndWait().ifPresent(note -&gt; {
+&nbsp;            WizytaDAO dao = new WizytaDAO();
+&nbsp;            if (dao.zaktualizujNotatke(selected.getId(), note)) {
+&nbsp;                selected.setNotatki(note);
+&nbsp;                wizytaTable.refresh();
+&nbsp;                showAlert(&quot;Sukces&quot;, &quot;Notatka została zapisana&quot;, Alert.AlertType.INFORMATION);
+&nbsp;            } else {
+&nbsp;                showAlert(&quot;Błąd&quot;, &quot;Nie udało się zapisać notatki&quot;, Alert.AlertType.ERROR);
+&nbsp;            }
+&nbsp;        });
+&nbsp;    }
+&nbsp;
+&nbsp;    private void showWizytaDetails() {
+&nbsp;        Wizyta selected = wizytaTable.getSelectionModel().getSelectedItem();
+&nbsp;        if (selected == null) {
+&nbsp;            Alert alert = new Alert(Alert.AlertType.WARNING);
+&nbsp;            alert.setTitle(&quot;Błąd&quot;);
+&nbsp;            alert.setHeaderText(null);
+&nbsp;            alert.setContentText(&quot;Wybierz wizytę z listy&quot;);
+&nbsp;            alert.showAndWait();
+&nbsp;            return;
+&nbsp;        }
+&nbsp;
+&nbsp;        PacjentDAO pacjentDAO = new PacjentDAO();
+&nbsp;        Pacjent pacjent = pacjentDAO.getPacjentById(selected.getIdPacjenta());
+&nbsp;
+&nbsp;        Alert alert = new Alert(Alert.AlertType.INFORMATION);
+&nbsp;        alert.setTitle(&quot;Szczegóły wizyty&quot;);
+&nbsp;        alert.setHeaderText(&quot;Informacje o wizycie&quot;);
+&nbsp;
+&nbsp;        String content = &quot;Pacjent: &quot; + pacjent.getImie() + &quot; &quot; + pacjent.getNazwisko() + &quot;\n&quot; +
+&nbsp;                &quot;PESEL: &quot; + pacjent.getPesel() + &quot;\n&quot; +
+&nbsp;                &quot;Telefon: &quot; + pacjent.getTelefon() + &quot;\n\n&quot; +
+&nbsp;                &quot;Data wizyty: &quot; + selected.getDataWizyty().toLocalDate() + &quot;\n&quot; +
+&nbsp;                &quot;Godzina: &quot; + selected.getDataWizyty().toLocalTime().format(java.time.format.DateTimeFormatter.ofPattern(&quot;HH:mm&quot;));
+&nbsp;
+&nbsp;        if (selected.getNotatki() != null &amp;&amp; !selected.getNotatki().isEmpty()) {
+&nbsp;            content += &quot;\n\nNotatki:\n&quot; + selected.getNotatki();
+&nbsp;        }
+&nbsp;
+&nbsp;        alert.setContentText(content);
+&nbsp;        alert.showAndWait();
+&nbsp;    }
+&nbsp;
+&nbsp;    private void loadWizyty() {
+&nbsp;        WizytaDAO dao = new WizytaDAO();
+&nbsp;        List&lt;Wizyta&gt; wizyty = dao.getWizytyDlaLekarza(idLekarza);
+&nbsp;        wizytaTable.setItems(FXCollections.observableArrayList(wizyty));
+&nbsp;    }
+&nbsp;
+&nbsp;    private void filterWizytyByDate(LocalDate date) {
+&nbsp;        if (date != null) {
+&nbsp;            WizytaDAO dao = new WizytaDAO();
+&nbsp;            List&lt;Wizyta&gt; filteredWizyty = dao.getWizytyDlaLekarzaWgDaty(idLekarza, date);
+&nbsp;            wizytaTable.setItems(FXCollections.observableArrayList(filteredWizyty));
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    private VBox createHarmonogramTab() {
+&nbsp;        Label label = new Label(&quot;Harmonogram pracy&quot;);
+&nbsp;        label.setFont(new Font(&quot;Segoe UI&quot;, 16));
+&nbsp;        label.setStyle(&quot;-fx-text-fill: #2c3e50;&quot;);
+&nbsp;
+&nbsp;        // Zakres dat
+&nbsp;        HBox dateRangeBox = new HBox(10);
+&nbsp;        dateRangeBox.setAlignment(Pos.CENTER_LEFT);
+&nbsp;
+&nbsp;        Label fromLabel = new Label(&quot;Od:&quot;);
+&nbsp;        DatePicker fromDatePicker = new DatePicker();
+&nbsp;        fromDatePicker.setPrefWidth(150);
+&nbsp;
+&nbsp;        Label toLabel = new Label(&quot;Do:&quot;);
+&nbsp;        DatePicker toDatePicker = new DatePicker();
+&nbsp;        toDatePicker.setPrefWidth(150);
+&nbsp;
+&nbsp;        CheckBox multiDateCheckBox = new CheckBox(&quot;Wiele dni&quot;);
+&nbsp;        multiDateCheckBox.setSelected(false);
+&nbsp;
+&nbsp;        // Ukryj wybór zakresu dat do momentu zaznaczenia checkbox&#39;a
+&nbsp;        toLabel.setVisible(false);
+&nbsp;        toDatePicker.setVisible(false);
+&nbsp;
+&nbsp;        multiDateCheckBox.setOnAction(e -&gt; {
+&nbsp;            boolean isMultiDate = multiDateCheckBox.isSelected();
+&nbsp;            toLabel.setVisible(isMultiDate);
+&nbsp;            toDatePicker.setVisible(isMultiDate);
+&nbsp;        });
+&nbsp;
+&nbsp;        dateRangeBox.getChildren().addAll(fromLabel, fromDatePicker, multiDateCheckBox, toLabel, toDatePicker);
+&nbsp;
+&nbsp;        // Ustawienie walidacji dat
+&nbsp;        fromDatePicker.setDayCellFactory(picker -&gt; new DateCell() {
+&nbsp;            @Override
+&nbsp;            public void updateItem(LocalDate item, boolean empty) {
+&nbsp;                super.updateItem(item, empty);
+&nbsp;                setDisable(empty || item.isBefore(LocalDate.now()));
+&nbsp;            }
+&nbsp;        });
+&nbsp;
+&nbsp;        toDatePicker.setDayCellFactory(picker -&gt; new DateCell() {
+&nbsp;            @Override
+&nbsp;            public void updateItem(LocalDate item, boolean empty) {
+&nbsp;                super.updateItem(item, empty);
+&nbsp;                setDisable(empty || item.isBefore(LocalDate.now()));
+&nbsp;            }
+&nbsp;        });
+&nbsp;
+&nbsp;        Spinner&lt;Integer&gt; startHourSpinner = new Spinner&lt;&gt;(6, 22, 8);
+&nbsp;        Spinner&lt;Integer&gt; startMinuteSpinner = new Spinner&lt;&gt;(0, 59, 0);
+&nbsp;        Spinner&lt;Integer&gt; endHourSpinner = new Spinner&lt;&gt;(6, 22, 16);
+&nbsp;        Spinner&lt;Integer&gt; endMinuteSpinner = new Spinner&lt;&gt;(0, 30, 0);
+&nbsp;
+&nbsp;        startMinuteSpinner.setValueFactory(new SpinnerValueFactory.ListSpinnerValueFactory&lt;&gt;(FXCollections.observableArrayList(0, 30)));
+&nbsp;        endMinuteSpinner.setValueFactory(new SpinnerValueFactory.ListSpinnerValueFactory&lt;&gt;(FXCollections.observableArrayList(0, 30)));
+&nbsp;
+&nbsp;        HBox hoursBox = new HBox(5,
+&nbsp;                startHourSpinner, new Label(&quot;:&quot;), startMinuteSpinner,
+&nbsp;                new Label(&quot; - &quot;),
+&nbsp;                endHourSpinner, new Label(&quot;:&quot;), endMinuteSpinner
+&nbsp;        );
+&nbsp;        hoursBox.setAlignment(Pos.CENTER);
+&nbsp;
+&nbsp;        Button addButton = new Button(&quot;Dodaj do harmonogramu&quot;);
+&nbsp;        addButton.setStyle(&quot;-fx-background-color: #2ecc71; -fx-text-fill: white;&quot;);
+&nbsp;        addButton.setOnAction(e -&gt; {
+&nbsp;            LocalDate fromDate = fromDatePicker.getValue();
+&nbsp;
+&nbsp;            if (fromDate == null) {
+&nbsp;                showAlert(&quot;Błąd&quot;, &quot;Wybierz datę początkową&quot;, Alert.AlertType.ERROR);
+&nbsp;                return;
+&nbsp;            }
+&nbsp;
+&nbsp;            LocalTime startTime = LocalTime.of(startHourSpinner.getValue(), startMinuteSpinner.getValue());
+&nbsp;            LocalTime endTime = LocalTime.of(endHourSpinner.getValue(), endMinuteSpinner.getValue());
+&nbsp;
+&nbsp;            if (!endTime.isAfter(startTime)) {
+&nbsp;                showAlert(&quot;Błąd&quot;, &quot;Godzina końca musi być późniejsza niż godzina startu&quot;, Alert.AlertType.ERROR);
+&nbsp;                return;
+&nbsp;            }
+&nbsp;
+&nbsp;            if (multiDateCheckBox.isSelected()) {
+&nbsp;                LocalDate toDate = toDatePicker.getValue();
+&nbsp;
+&nbsp;                if (toDate == null) {
+&nbsp;                    showAlert(&quot;Błąd&quot;, &quot;Wybierz datę końcową&quot;, Alert.AlertType.ERROR);
+&nbsp;                    return;
+&nbsp;                }
+&nbsp;
+&nbsp;                if (toDate.isBefore(fromDate)) {
+&nbsp;                    showAlert(&quot;Błąd&quot;, &quot;Data końcowa nie może być wcześniejsza niż początkowa&quot;, Alert.AlertType.ERROR);
+&nbsp;                    return;
+&nbsp;                }
+&nbsp;
+&nbsp;                // Dodaj harmonogram dla zakresu dat
+&nbsp;                dodajHarmonogramDlaZakresuDat(fromDate, toDate, startTime, endTime);
+&nbsp;            } else {
+&nbsp;                // Dodaj harmonogram dla pojedynczego dnia
+&nbsp;                HarmonogramDAO dao = new HarmonogramDAO();
+&nbsp;                if (dao.dodajHarmonogram(idLekarza, fromDate, startTime, endTime)) {
+&nbsp;                    loadHarmonogram();
+&nbsp;                    showAlert(&quot;Sukces&quot;, &quot;Dodano dzień pracy do harmonogramu&quot;, Alert.AlertType.INFORMATION);
+&nbsp;                } else {
+&nbsp;                    showAlert(&quot;Błąd&quot;, &quot;Nie udało się dodać dnia pracy&quot;, Alert.AlertType.ERROR);
+&nbsp;                }
+&nbsp;            }
+&nbsp;        });
+&nbsp;
+&nbsp;        Button removeButton = new Button(&quot;Usuń wybrany dzień&quot;);
+&nbsp;        removeButton.setStyle(&quot;-fx-background-color: #e74c3c; -fx-text-fill: white;&quot;);
+&nbsp;        removeButton.setOnAction(e -&gt; {
+&nbsp;            Harmonogram selected = harmonogramTable.getSelectionModel().getSelectedItem();
+&nbsp;            if (selected != null) {
+&nbsp;                // Sprawdzanie, czy data jest w ciągu 14 dni od dziś
+&nbsp;                LocalDate today = LocalDate.now();
+&nbsp;                LocalDate limitDate = today.plusDays(14);
+&nbsp;
+&nbsp;                if (selected.getData().isBefore(limitDate) &amp;&amp; !selected.getData().isBefore(today)) {
+&nbsp;                    showAlert(&quot;Ograniczenie&quot;,
+&nbsp;                            &quot;Nie można usunąć dnia pracy w ciągu najbliższych 14 dni.\nPacjenci mogą mieć już zaplanowane wizyty w tym terminie.&quot;,
+&nbsp;                            Alert.AlertType.WARNING);
+&nbsp;                    return;
+&nbsp;                }
+&nbsp;
+&nbsp;                HarmonogramDAO dao = new HarmonogramDAO();
+&nbsp;                if (dao.usunHarmonogram(idLekarza, selected.getData())) {
+&nbsp;                    loadHarmonogram();
+&nbsp;                    showAlert(&quot;Sukces&quot;, &quot;Usunięto dzień pracy z harmonogramu&quot;, Alert.AlertType.INFORMATION);
+&nbsp;                } else {
+&nbsp;                    showAlert(&quot;Błąd&quot;, &quot;Nie udało się usunąć dnia pracy&quot;, Alert.AlertType.ERROR);
+&nbsp;                }
+&nbsp;            } else {
+&nbsp;                showAlert(&quot;Błąd&quot;, &quot;Wybierz dzień do usunięcia&quot;, Alert.AlertType.ERROR);
+&nbsp;            }
+&nbsp;        });
+&nbsp;
+&nbsp;        harmonogramTable = new TableView&lt;&gt;();
+&nbsp;        harmonogramTable.setStyle(&quot;-fx-background-color: white; -fx-border-color: #bdc3c7;&quot;);
+&nbsp;
+&nbsp;        TableColumn&lt;Harmonogram, String&gt; dataCol = new TableColumn&lt;&gt;(&quot;Data&quot;);
+&nbsp;        dataCol.setCellValueFactory(cellData -&gt;
+&nbsp;                new SimpleStringProperty(cellData.getValue().getData().toString()));
+&nbsp;        dataCol.setPrefWidth(150);
+&nbsp;
+&nbsp;        TableColumn&lt;Harmonogram, String&gt; startCol = new TableColumn&lt;&gt;(&quot;Godzina startu&quot;);
+&nbsp;        startCol.setCellValueFactory(cellData -&gt;
+&nbsp;                new SimpleStringProperty(cellData.getValue().getGodzinaStart().format(DateTimeFormatter.ofPattern(&quot;HH:mm&quot;))));
+&nbsp;        startCol.setPrefWidth(120);
+&nbsp;
+&nbsp;        TableColumn&lt;Harmonogram, String&gt; endCol = new TableColumn&lt;&gt;(&quot;Godzina końca&quot;);
+&nbsp;        endCol.setCellValueFactory(cellData -&gt;
+&nbsp;                new SimpleStringProperty(cellData.getValue().getGodzinaKoniec().format(DateTimeFormatter.ofPattern(&quot;HH:mm&quot;))));
+&nbsp;        endCol.setPrefWidth(120);
+&nbsp;
+&nbsp;        harmonogramTable.getColumns().addAll(dataCol, startCol, endCol);
+&nbsp;
+&nbsp;        VBox formBox = new VBox(10);
+&nbsp;        formBox.getChildren().addAll(
+&nbsp;                dateRangeBox,
+&nbsp;                new HBox(10, new Label(&quot;Godziny pracy:&quot;), hoursBox)
+&nbsp;        );
+&nbsp;        formBox.setPadding(new Insets(10));
+&nbsp;
+&nbsp;        HBox buttonsBox = new HBox(10, addButton, removeButton);
+&nbsp;        buttonsBox.setAlignment(Pos.CENTER);
+&nbsp;
+&nbsp;        VBox vbox = new VBox(10, label, formBox, buttonsBox, harmonogramTable);
+&nbsp;        vbox.setPadding(new Insets(20));
+&nbsp;        vbox.setStyle(&quot;-fx-background-color: #ecf0f1;&quot;);
+&nbsp;        return vbox;
+&nbsp;    }
+&nbsp;
+&nbsp;    private void showAlert(String title, String content, Alert.AlertType type) {
+&nbsp;        Alert alert = new Alert(type);
+&nbsp;        alert.setTitle(title);
+&nbsp;        alert.setHeaderText(null);
+&nbsp;        alert.setContentText(content);
+&nbsp;        alert.showAndWait();
+&nbsp;    }
+&nbsp;
+&nbsp;    private void loadHarmonogram() {
+&nbsp;        HarmonogramDAO dao = new HarmonogramDAO();
+&nbsp;        List&lt;Harmonogram&gt; harmonogramList = dao.getHarmonogramLekarza(idLekarza);
+&nbsp;        harmonogramTable.setItems(FXCollections.observableArrayList(harmonogramList));
+&nbsp;    }
+&nbsp;
+&nbsp;    private void dodajHarmonogramDlaZakresuDat(LocalDate dataOd, LocalDate dataDo, LocalTime godzinaStart, LocalTime godzinaKoniec) {
+&nbsp;        HarmonogramDAO dao = new HarmonogramDAO();
+&nbsp;        int licznikDni = 0;
+&nbsp;        int licznikBledow = 0;
+&nbsp;
+&nbsp;        // Tworzymy listę dat od dataOd do dataDo
+&nbsp;        List&lt;LocalDate&gt; daty = new ArrayList&lt;&gt;();
+&nbsp;        LocalDate currentDate = dataOd;
+&nbsp;        while (!currentDate.isAfter(dataDo)) {
+&nbsp;            daty.add(currentDate);
+&nbsp;            currentDate = currentDate.plusDays(1);
+&nbsp;        }
+&nbsp;
+&nbsp;        // Dialog potwierdzający
+&nbsp;        Alert confirmDialog = new Alert(Alert.AlertType.CONFIRMATION);
+&nbsp;        confirmDialog.setTitle(&quot;Potwierdzenie&quot;);
+&nbsp;        confirmDialog.setHeaderText(&quot;Dodawanie harmonogramu dla wielu dni&quot;);
+&nbsp;        confirmDialog.setContentText(&quot;Czy na pewno chcesz dodać harmonogram dla &quot; + daty.size() + &quot; dni?&quot;);
+&nbsp;
+&nbsp;        Optional&lt;ButtonType&gt; result = confirmDialog.showAndWait();
+&nbsp;        if (result.isPresent() &amp;&amp; result.get() == ButtonType.OK) {
+&nbsp;            // Progress bar dialog
+&nbsp;            Stage progressStage = new Stage();
+&nbsp;            progressStage.initModality(Modality.APPLICATION_MODAL);
+&nbsp;            progressStage.setTitle(&quot;Dodawanie harmonogramu&quot;);
+&nbsp;            progressStage.setResizable(false);
+&nbsp;
+&nbsp;            ProgressBar progressBar = new ProgressBar(0);
+&nbsp;            progressBar.setPrefWidth(300);
+&nbsp;
+&nbsp;            Label statusLabel = new Label(&quot;Przetwarzanie...&quot;);
+&nbsp;
+&nbsp;            VBox progressBox = new VBox(10, statusLabel, progressBar);
+&nbsp;            progressBox.setPadding(new Insets(20));
+&nbsp;            progressBox.setAlignment(Pos.CENTER);
+&nbsp;
+&nbsp;            Scene progressScene = new Scene(progressBox);
+&nbsp;            progressStage.setScene(progressScene);
+&nbsp;            progressStage.show();
+&nbsp;
+&nbsp;            // Wykonaj dodawanie w osobnym wątku
+&nbsp;            Thread thread = new Thread(() -&gt; {
+&nbsp;                int totalDays = daty.size();
+&nbsp;                final int[] processed = {0};
+&nbsp;                final int[] successful = {0};
+&nbsp;                final int[] failed = {0};
+&nbsp;
+&nbsp;                for (LocalDate data : daty) {
+&nbsp;                    try {
+&nbsp;                        boolean success = dao.dodajHarmonogram(idLekarza, data, godzinaStart, godzinaKoniec);
+&nbsp;
+&nbsp;                        if (success) {
+&nbsp;                            successful[0]++;
+&nbsp;                        } else {
+&nbsp;                            failed[0]++;
+&nbsp;                        }
+&nbsp;                    } catch (Exception ex) {
+&nbsp;                        failed[0]++;
+&nbsp;                    }
+&nbsp;
+&nbsp;                    processed[0]++;
+&nbsp;                    double progress = (double) processed[0] / totalDays;
+&nbsp;
+&nbsp;                    Platform.runLater(() -&gt; {
+&nbsp;                        progressBar.setProgress(progress);
+&nbsp;                        statusLabel.setText(&quot;Przetworzono &quot; + processed[0] + &quot; z &quot; + totalDays + &quot; dni&quot;);
+&nbsp;                    });
+&nbsp;                }
+&nbsp;
+&nbsp;                Platform.runLater(() -&gt; {
+&nbsp;                    progressStage.close();
+&nbsp;
+&nbsp;                    // Pokaż podsumowanie
+&nbsp;                    Alert summary = new Alert(Alert.AlertType.INFORMATION);
+&nbsp;                    summary.setTitle(&quot;Podsumowanie operacji&quot;);
+&nbsp;                    summary.setHeaderText(&quot;Dodawanie harmonogramu zakończone&quot;);
+&nbsp;                    summary.setContentText(&quot;Pomyślnie dodano: &quot; + successful[0] + &quot; dni\n&quot; +
+&nbsp;                            &quot;Błędy: &quot; + failed[0] + &quot; dni&quot;);
+&nbsp;                    summary.showAndWait();
+&nbsp;
+&nbsp;                    // Odśwież tabelę harmonogramów
+&nbsp;                    loadHarmonogram();
+&nbsp;                });
+&nbsp;            });
+&nbsp;
+&nbsp;            thread.start();
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    private VBox createPacjenciTab() {
+&nbsp;        Label label = new Label(&quot;Twoi pacjenci&quot;);
+&nbsp;        label.setFont(new Font(&quot;Segoe UI&quot;, 16));
+&nbsp;        label.setStyle(&quot;-fx-text-fill: #2c3e50;&quot;);
+&nbsp;
+&nbsp;        searchField = new TextField();
+&nbsp;        searchField.setPromptText(&quot;Wyszukaj pacjenta po imieniu, nazwisku, PESEL, adresie...&quot;);
+&nbsp;        searchField.setPrefWidth(300);
+&nbsp;
+&nbsp;        listContainer = new VBox(10);
+&nbsp;        listContainer.setPadding(new Insets(10));
+&nbsp;
+&nbsp;        ScrollPane scrollPane = new ScrollPane(listContainer);
+&nbsp;        scrollPane.setFitToWidth(true);
+&nbsp;
+&nbsp;        VBox mainContainer = new VBox(10, label, searchField, scrollPane);
+&nbsp;        mainContainer.setPadding(new Insets(20));
+&nbsp;        mainContainer.setStyle(&quot;-fx-background-color: #ecf0f1;&quot;);
+&nbsp;
+&nbsp;        loadPacjenciUI(searchField, listContainer);
+&nbsp;
+&nbsp;        return mainContainer;
+&nbsp;    }
+&nbsp;
+&nbsp;    private void loadPacjenciUI(TextField searchField, VBox listContainer) {
+&nbsp;        WizytaDAO wizytaDAO = new WizytaDAO();
+&nbsp;        PacjentDAO pacjentDAO = new PacjentDAO();
+&nbsp;
+&nbsp;        List&lt;Wizyta&gt; wizyty = wizytaDAO.getWizytyDlaLekarza(idLekarza);
+&nbsp;        List&lt;Integer&gt; pacjentIds = wizyty.stream()
+&nbsp;                .map(Wizyta::getIdPacjenta)
+&nbsp;                .distinct()
+&nbsp;                .collect(Collectors.toList());
+&nbsp;
+&nbsp;        List&lt;Pacjent&gt; pacjenci = pacjentIds.stream()
+&nbsp;                .map(pacjentDAO::getPacjentById)
+&nbsp;                .filter(Objects::nonNull)
+&nbsp;                .collect(Collectors.toList());
+&nbsp;
+&nbsp;        Runnable refreshList = () -&gt; {
+&nbsp;            String[] queryParts = searchField.getText().toLowerCase().split(&quot;\\s+&quot;);
+&nbsp;            listContainer.getChildren().clear();
+&nbsp;
+&nbsp;            for (Pacjent pacjent : pacjenci) {
+&nbsp;                boolean matches = true;
+&nbsp;                for (String part : queryParts) {
+&nbsp;                    if (!part.isEmpty()) {
+&nbsp;                        matches &amp;= pacjent.getImie().toLowerCase().contains(part)
+&nbsp;                                || pacjent.getNazwisko().toLowerCase().contains(part)
+&nbsp;                                || pacjent.getPesel().contains(part)
+&nbsp;                                || pacjent.getAdres().toLowerCase().contains(part);
+&nbsp;                    }
+&nbsp;                }
+&nbsp;                if (!matches) continue;
+&nbsp;
+&nbsp;                VBox pacjentBox = new VBox(5);
+&nbsp;                pacjentBox.setStyle(&quot;&quot;&quot;
+&nbsp;                -fx-border-color: #ccc;
+&nbsp;                -fx-border-radius: 8;
+&nbsp;                -fx-background-radius: 8;
+&nbsp;                -fx-padding: 10;
+&nbsp;                -fx-background-color: white;
+&nbsp;            &quot;&quot;&quot;);
+&nbsp;
+&nbsp;                Label infoLabel = new Label(
+&nbsp;                        &quot;Imię: &quot; + pacjent.getImie() + &quot;\n&quot; +
+&nbsp;                                &quot;Nazwisko: &quot; + pacjent.getNazwisko() + &quot;\n&quot; +
+&nbsp;                                &quot;PESEL: &quot; + pacjent.getPesel() + &quot;\n&quot; +
+&nbsp;                                &quot;Data urodzenia: &quot; + pacjent.getDataUrodzenia() + &quot;\n&quot; +
+&nbsp;                                &quot;Adres: &quot; + pacjent.getAdres() + &quot;\n&quot; +
+&nbsp;                                &quot;Telefon: &quot; + pacjent.getTelefon()
+&nbsp;                );
+&nbsp;                infoLabel.setFont(new Font(&quot;Segoe UI&quot;, 14));
+&nbsp;
+&nbsp;                Button pokazWizytyBtn = new Button(&quot;Pokaż wizyty&quot;);
+&nbsp;                pokazWizytyBtn.setStyle(&quot;-fx-background-color: #27AE60; -fx-text-fill: white;&quot;);
+&nbsp;                pokazWizytyBtn.setOnAction(e -&gt; {
+&nbsp;                    pokazWizytyPacjenta(listContainer, pacjent);
+&nbsp;                });
+&nbsp;
+&nbsp;                pacjentBox.getChildren().addAll(infoLabel, pokazWizytyBtn);
+&nbsp;                listContainer.getChildren().add(pacjentBox);
+&nbsp;            }
+&nbsp;        };
+&nbsp;
+&nbsp;        searchField.textProperty().addListener((obs, oldVal, newVal) -&gt; refreshList.run());
+&nbsp;        refreshList.run();
+&nbsp;    }
+&nbsp;
+&nbsp;    private void pokazWizytyPacjenta(VBox container, Pacjent pacjent) {
+&nbsp;        VBox originalContainer = new VBox();
+&nbsp;        originalContainer.getChildren().addAll(container.getChildren());
+&nbsp;
+&nbsp;        container.getChildren().clear();
+&nbsp;
+&nbsp;        Label title = new Label(&quot;📅 Wizyty pacjenta: &quot; + pacjent.getImie() + &quot; &quot; + pacjent.getNazwisko());
+&nbsp;        title.setFont(new Font(&quot;Segoe UI Semibold&quot;, 24));
+&nbsp;        title.setTextFill(Color.web(&quot;#2C3E50&quot;));
+&nbsp;
+&nbsp;        WizytaDAO wizytaDAO = new WizytaDAO();
+&nbsp;        List&lt;Wizyta&gt; wizyty = wizytaDAO.getWizytyPacjenta(pacjent.getId()).stream()
+&nbsp;                .filter(w -&gt; w.getIdLekarza() == idLekarza)
+&nbsp;                .collect(Collectors.toList());
+&nbsp;
+&nbsp;        VBox visitsContainer = new VBox(10);
+&nbsp;        visitsContainer.setPadding(new Insets(20));
+&nbsp;
+&nbsp;        if (wizyty.isEmpty()) {
+&nbsp;            Label noVisitsLabel = new Label(&quot;Brak wizyt dla tego pacjenta&quot;);
+&nbsp;            noVisitsLabel.setFont(new Font(&quot;Segoe UI&quot;, 16));
+&nbsp;            visitsContainer.getChildren().add(noVisitsLabel);
+&nbsp;        } else {
+&nbsp;            for (Wizyta wizyta : wizyty) {
+&nbsp;                VBox visitBox = new VBox(5);
+&nbsp;                visitBox.setStyle(&quot;-fx-border-color: #ddd; -fx-border-radius: 5; -fx-padding: 10; -fx-background-color: #f9f9f9;&quot;);
+&nbsp;
+&nbsp;                Label visitInfo = new Label(
+&nbsp;                        &quot;Data: &quot; + wizyta.getDataWizyty().toLocalDate() + &quot; &quot; +
+&nbsp;                                wizyta.getDataWizyty().toLocalTime().format(DateTimeFormatter.ofPattern(&quot;HH:mm&quot;)) + &quot;\n&quot; +
+&nbsp;                                &quot;Status: &quot; + (wizyta.getDataWizyty().isBefore(LocalDateTime.now()) ? &quot;Ukończona&quot; : &quot;Zaplanowana&quot;)
+&nbsp;                );
+&nbsp;                visitInfo.setFont(new Font(&quot;Segoe UI&quot;, 14));
+&nbsp;
+&nbsp;                if (wizyta.getNotatki() != null &amp;&amp; !wizyta.getNotatki().isEmpty()) {
+&nbsp;                    Label notesLabel = new Label(&quot;Notatki: &quot; + wizyta.getNotatki());
+&nbsp;                    notesLabel.setFont(new Font(&quot;Segoe UI&quot;, 14));
+&nbsp;                    notesLabel.setStyle(&quot;-fx-text-fill: #555; -fx-font-style: italic;&quot;);
+&nbsp;                    notesLabel.setWrapText(true);
+&nbsp;                    visitBox.getChildren().add(notesLabel);
+&nbsp;                }
+&nbsp;
+&nbsp;                HBox buttonBox = new HBox(10);
+&nbsp;                buttonBox.setAlignment(Pos.CENTER_RIGHT);
+&nbsp;
+&nbsp;                Button addNoteBtn = new Button(&quot;Edytuj notatkę&quot;);
+&nbsp;                addNoteBtn.setStyle(&quot;-fx-background-color: #f39c12; -fx-text-fill: white;&quot;);
+&nbsp;                addNoteBtn.setOnAction(e -&gt; {
+&nbsp;                    TextInputDialog dialog = new TextInputDialog(wizyta.getNotatki() != null ? wizyta.getNotatki() : &quot;&quot;);
+&nbsp;                    dialog.setTitle(&quot;Edytuj notatkę&quot;);
+&nbsp;                    dialog.setHeaderText(&quot;Wprowadź notatkę do wizyty&quot;);
+&nbsp;                    dialog.setContentText(&quot;Notatka:&quot;);
+&nbsp;
+&nbsp;                    dialog.showAndWait().ifPresent(note -&gt; {
+&nbsp;                        WizytaDAO dao = new WizytaDAO();
+&nbsp;                        if (dao.zaktualizujNotatke(wizyta.getId(), note)) {
+&nbsp;                            wizyta.setNotatki(note);
+&nbsp;                            pokazWizytyPacjenta(container, pacjent);
+&nbsp;                            showAlert(&quot;Sukces&quot;, &quot;Notatka została zapisana&quot;, Alert.AlertType.INFORMATION);
+&nbsp;                        } else {
+&nbsp;                            showAlert(&quot;Błąd&quot;, &quot;Nie udało się zapisać notatki&quot;, Alert.AlertType.ERROR);
+&nbsp;                        }
+&nbsp;                    });
+&nbsp;                });
+&nbsp;
+&nbsp;                if (czyMaSkierowanie(wizyta)) {
+&nbsp;                    Button openReferralBtn = new Button(&quot;Otwórz skierowanie&quot;);
+&nbsp;                    openReferralBtn.setStyle(&quot;-fx-background-color: #8e44ad; -fx-text-fill: white;&quot;);
+&nbsp;                    openReferralBtn.setOnAction(e -&gt; otworzSkierowanieDlaWizyty(wizyta));
+&nbsp;                    buttonBox.getChildren().add(openReferralBtn);
+&nbsp;                }
+&nbsp;
+&nbsp;                if (czyMaRecepte(wizyta)) {
+&nbsp;                    Button openReceptaBtn = new Button(&quot;Otwórz receptę&quot;);
+&nbsp;                    openReceptaBtn.setStyle(&quot;-fx-background-color: #16a085; -fx-text-fill: white;&quot;);
+&nbsp;                    openReceptaBtn.setOnAction(e -&gt; otworzRecepteDlaWizyty(wizyta));
+&nbsp;                    buttonBox.getChildren().add(openReceptaBtn);
+&nbsp;                }
+&nbsp;
+&nbsp;                buttonBox.getChildren().add(addNoteBtn);
+&nbsp;                visitBox.getChildren().addAll(visitInfo, buttonBox);
+&nbsp;                visitsContainer.getChildren().add(visitBox);
+&nbsp;            }
+&nbsp;        }
+&nbsp;
+&nbsp;        Button backBtn = new Button(&quot;← Powrót do listy pacjentów&quot;);
+&nbsp;        backBtn.setStyle(&quot;-fx-background-color: #3498DB; -fx-text-fill: white;&quot;);
+&nbsp;        backBtn.setOnAction(e -&gt; {
+&nbsp;            container.getChildren().setAll(originalContainer.getChildren());
+&nbsp;        });
+&nbsp;
+&nbsp;        VBox mainContainer = new VBox(15, title, visitsContainer, backBtn);
+&nbsp;        mainContainer.setPadding(new Insets(20));
+&nbsp;        container.getChildren().add(mainContainer);
+&nbsp;    }
+&nbsp;
+&nbsp;    private void otworzSkierowanieDlaWizyty(Wizyta wizyta) {
+&nbsp;        try {
+&nbsp;            PacjentDAO pacjentDAO = new PacjentDAO();
+&nbsp;            Pacjent pacjent = pacjentDAO.getPacjentById(wizyta.getIdPacjenta());
+&nbsp;
+&nbsp;            String safeNazwisko = pacjent.getNazwisko().replace(&quot; &quot;, &quot;_&quot;)
+&nbsp;                    .replace(&quot;ł&quot;, &quot;l&quot;).replace(&quot;Ł&quot;, &quot;L&quot;)
+&nbsp;                    .replace(&quot;ż&quot;, &quot;z&quot;).replace(&quot;Ż&quot;, &quot;Z&quot;)
+&nbsp;                    .replace(&quot;ź&quot;, &quot;z&quot;).replace(&quot;Ź&quot;, &quot;Z&quot;)
+&nbsp;                    .replace(&quot;ć&quot;, &quot;c&quot;).replace(&quot;Ć&quot;, &quot;C&quot;)
+&nbsp;                    .replace(&quot;ę&quot;, &quot;e&quot;).replace(&quot;Ę&quot;, &quot;E&quot;)
+&nbsp;                    .replace(&quot;ś&quot;, &quot;s&quot;).replace(&quot;Ś&quot;, &quot;S&quot;)
+&nbsp;                    .replace(&quot;ą&quot;, &quot;a&quot;).replace(&quot;Ą&quot;, &quot;A&quot;)
+&nbsp;                    .replace(&quot;ń&quot;, &quot;n&quot;).replace(&quot;Ń&quot;, &quot;N&quot;)
+&nbsp;                    .replace(&quot;ó&quot;, &quot;o&quot;).replace(&quot;Ó&quot;, &quot;O&quot;);
+&nbsp;
+&nbsp;            String fileName = &quot;src/skierowaniaPDF/Skierowanie_&quot; + safeNazwisko + &quot;_&quot;
+&nbsp;                    + wizyta.getDataWizyty().toLocalDate() + &quot;.pdf&quot;;
+&nbsp;
+&nbsp;            File file = new File(fileName);
+&nbsp;
+&nbsp;            if (file.exists()) {
+&nbsp;                if (Desktop.isDesktopSupported()) {
+&nbsp;                    Desktop.getDesktop().open(file);
+&nbsp;                } else {
+&nbsp;                    showAlert(&quot;Błąd&quot;, &quot;Nie można otworzyć pliku na tym systemie&quot;, Alert.AlertType.ERROR);
+&nbsp;                }
+&nbsp;            } else {
+&nbsp;                showAlert(&quot;Błąd&quot;, &quot;Plik skierowania nie istnieje:\n&quot; + file.getAbsolutePath(), Alert.AlertType.ERROR);
+&nbsp;            }
+&nbsp;        } catch (IOException e) {
+&nbsp;            e.printStackTrace();
+&nbsp;            showAlert(&quot;Błąd&quot;, &quot;Nie udało się otworzyć skierowania: &quot; + e.getMessage(), Alert.AlertType.ERROR);
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    private void otworzRecepteDlaWizyty(Wizyta wizyta) {
+&nbsp;        try {
+&nbsp;            PacjentDAO pacjentDAO = new PacjentDAO();
+&nbsp;            Pacjent pacjent = pacjentDAO.getPacjentById(wizyta.getIdPacjenta());
+&nbsp;
+&nbsp;            String safeNazwisko = pacjent.getNazwisko().replace(&quot; &quot;, &quot;_&quot;)
+&nbsp;                    .replace(&quot;ł&quot;, &quot;l&quot;).replace(&quot;Ł&quot;, &quot;L&quot;)
+&nbsp;                    .replace(&quot;ż&quot;, &quot;z&quot;).replace(&quot;Ż&quot;, &quot;Z&quot;)
+&nbsp;                    .replace(&quot;ź&quot;, &quot;z&quot;).replace(&quot;Ź&quot;, &quot;Z&quot;)
+&nbsp;                    .replace(&quot;ć&quot;, &quot;c&quot;).replace(&quot;Ć&quot;, &quot;C&quot;)
+&nbsp;                    .replace(&quot;ę&quot;, &quot;e&quot;).replace(&quot;Ę&quot;, &quot;E&quot;)
+&nbsp;                    .replace(&quot;ś&quot;, &quot;s&quot;).replace(&quot;Ś&quot;, &quot;S&quot;)
+&nbsp;                    .replace(&quot;ą&quot;, &quot;a&quot;).replace(&quot;Ą&quot;, &quot;A&quot;)
+&nbsp;                    .replace(&quot;ń&quot;, &quot;n&quot;).replace(&quot;Ń&quot;, &quot;N&quot;)
+&nbsp;                    .replace(&quot;ó&quot;, &quot;o&quot;).replace(&quot;Ó&quot;, &quot;O&quot;);
+&nbsp;
+&nbsp;            String fileName = &quot;src/receptyPDF/Recepta_&quot; + safeNazwisko + &quot;_&quot;
+&nbsp;                    + wizyta.getDataWizyty().toLocalDate() + &quot;.pdf&quot;;
+&nbsp;
+&nbsp;            File file = new File(fileName);
+&nbsp;
+&nbsp;            if (file.exists()) {
+&nbsp;                if (Desktop.isDesktopSupported()) {
+&nbsp;                    Desktop.getDesktop().open(file);
+&nbsp;                } else {
+&nbsp;                    showAlert(&quot;Błąd&quot;, &quot;Nie można otworzyć pliku na tym systemie&quot;, Alert.AlertType.ERROR);
+&nbsp;                }
+&nbsp;            } else {
+&nbsp;                showAlert(&quot;Błąd&quot;, &quot;Plik recepty nie istnieje:\n&quot; + file.getAbsolutePath(), Alert.AlertType.ERROR);
+&nbsp;            }
+&nbsp;        } catch (IOException e) {
+&nbsp;            e.printStackTrace();
+&nbsp;            showAlert(&quot;Błąd&quot;, &quot;Nie udało się otworzyć recepty: &quot; + e.getMessage(), Alert.AlertType.ERROR);
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    private void dodajSkierowanie() {
+&nbsp;        Wizyta selected = wizytaTable.getSelectionModel().getSelectedItem();
+&nbsp;        if (selected == null) {
+&nbsp;            showAlert(&quot;Błąd&quot;, &quot;Wybierz wizytę z listy&quot;, Alert.AlertType.WARNING);
+&nbsp;            return;
+&nbsp;        }
+&nbsp;
+&nbsp;        if (selected.getDataWizyty().isAfter(LocalDateTime.now())) {
+&nbsp;            showAlert(&quot;Błąd&quot;, &quot;Nie można wystawić skierowania przed wizytą&quot;, Alert.AlertType.WARNING);
+&nbsp;            return;
+&nbsp;        }
+&nbsp;
+&nbsp;        Dialog&lt;Pair&lt;String, String&gt;&gt; dialog = new Dialog&lt;&gt;();
+&nbsp;        dialog.setTitle(&quot;Wystaw skierowanie&quot;);
+&nbsp;        dialog.setHeaderText(&quot;Wprowadź rozpoznanie i treść skierowania&quot;);
+&nbsp;
+&nbsp;        ButtonType confirmButtonType = new ButtonType(&quot;Potwierdź&quot;, ButtonBar.ButtonData.OK_DONE);
+&nbsp;        dialog.getDialogPane().getButtonTypes().addAll(confirmButtonType, ButtonType.CANCEL);
+&nbsp;
+&nbsp;        GridPane grid = new GridPane();
+&nbsp;        grid.setHgap(10);
+&nbsp;        grid.setVgap(10);
+&nbsp;        grid.setPadding(new Insets(20, 150, 10, 10));
+&nbsp;
+&nbsp;        TextField rozpoznanieField = new TextField();
+&nbsp;        rozpoznanieField.setPromptText(&quot;Rozpoznanie&quot;);
+&nbsp;        TextArea opisArea = new TextArea();
+&nbsp;        opisArea.setPromptText(&quot;Treść skierowania&quot;);
+&nbsp;        opisArea.setPrefRowCount(3);
+&nbsp;
+&nbsp;        grid.add(new Label(&quot;Rozpoznanie:&quot;), 0, 0);
+&nbsp;        grid.add(rozpoznanieField, 1, 0);
+&nbsp;        grid.add(new Label(&quot;Treść skierowania:&quot;), 0, 1);
+&nbsp;        grid.add(opisArea, 1, 1);
+&nbsp;
+&nbsp;        dialog.getDialogPane().setContent(grid);
+&nbsp;
+&nbsp;        dialog.setResultConverter(dialogButton -&gt; {
+&nbsp;            if (dialogButton == confirmButtonType) {
+&nbsp;                return new Pair&lt;&gt;(rozpoznanieField.getText(), opisArea.getText());
+&nbsp;            }
+&nbsp;            return null;
+&nbsp;        });
+&nbsp;
+&nbsp;        dialog.showAndWait().ifPresent(result -&gt; {
+&nbsp;            SkierowanieDAO skierowanieDAO = new SkierowanieDAO();
+&nbsp;            if (skierowanieDAO.dodajSkierowanie(selected.getId(), result.getKey(), result.getValue())) {
+&nbsp;                generujPDFSkierowania(selected, result.getKey(), result.getValue());
+&nbsp;                showAlert(&quot;Sukces&quot;, &quot;Skierowanie zostało wystawione i zapisane&quot;, Alert.AlertType.INFORMATION);
+&nbsp;            } else {
+&nbsp;                showAlert(&quot;Błąd&quot;, &quot;Nie udało się zapisać skierowania&quot;, Alert.AlertType.ERROR);
+&nbsp;            }
+&nbsp;        });
+&nbsp;    }
+&nbsp;
+&nbsp;    private void dodajRecepte() {
+&nbsp;        Wizyta selected = wizytaTable.getSelectionModel().getSelectedItem();
+&nbsp;        if (selected == null) {
+&nbsp;            showAlert(&quot;Błąd&quot;, &quot;Wybierz wizytę z listy&quot;, Alert.AlertType.WARNING);
+&nbsp;            return;
+&nbsp;        }
+&nbsp;
+&nbsp;        if (selected.getDataWizyty().isAfter(LocalDateTime.now())) {
+&nbsp;            showAlert(&quot;Błąd&quot;, &quot;Nie można wystawić recepty przed wizytą&quot;, Alert.AlertType.WARNING);
+&nbsp;            return;
+&nbsp;        }
+&nbsp;
+&nbsp;        // Tworzymy okno dialogowe z możliwością dodawania wielu leków
+&nbsp;        Dialog&lt;Pair&lt;List&lt;Triple&lt;String, String, String&gt;&gt;, String&gt;&gt; dialog = new Dialog&lt;&gt;();
+&nbsp;        dialog.setTitle(&quot;Wystaw receptę&quot;);
+&nbsp;        dialog.setHeaderText(&quot;Wprowadź dane recepty&quot;);
+&nbsp;
+&nbsp;        ButtonType confirmButtonType = new ButtonType(&quot;Potwierdź&quot;, ButtonBar.ButtonData.OK_DONE);
+&nbsp;        dialog.getDialogPane().getButtonTypes().addAll(confirmButtonType, ButtonType.CANCEL);
+&nbsp;
+&nbsp;        // Główny kontener
+&nbsp;        VBox mainContainer = new VBox(10);
+&nbsp;        mainContainer.setPadding(new Insets(20, 10, 10, 10));
+&nbsp;
+&nbsp;        // Lista trojek lek-dawkowanie-odplatnosc
+&nbsp;        List&lt;Triple&lt;TextField, TextField, TextField&gt;&gt; lekiDawkowanieOdplatnoscFields = new ArrayList&lt;&gt;();
+&nbsp;        VBox lekiContainer = new VBox(10);
+&nbsp;        lekiContainer.setPadding(new Insets(0, 0, 10, 0));
+&nbsp;
+&nbsp;        // Funkcja dodająca nowe pole dla leku, dawkowania i odpłatności
+&nbsp;        Runnable dodajPoleLeków = () -&gt; {
+&nbsp;            HBox lekRow = new HBox(10);
+&nbsp;            TextField lekField = new TextField();
+&nbsp;            lekField.setPromptText(&quot;Nazwa leku&quot;);
+&nbsp;            lekField.setPrefWidth(150);
+&nbsp;
+&nbsp;            TextField dawkowanieField = new TextField();
+&nbsp;            dawkowanieField.setPromptText(&quot;Dawkowanie&quot;);
+&nbsp;            dawkowanieField.setPrefWidth(200);
+&nbsp;
+&nbsp;            TextField odplatnoscField = new TextField();
+&nbsp;            odplatnoscField.setPromptText(&quot;Odpłatność&quot;);
+&nbsp;            odplatnoscField.setPrefWidth(100);
+&nbsp;
+&nbsp;            Button usunBtn = new Button(&quot;Usuń&quot;);
+&nbsp;            usunBtn.setStyle(&quot;-fx-background-color: #e74c3c; -fx-text-fill: white;&quot;);
+&nbsp;            usunBtn.setOnAction(e -&gt; {
+&nbsp;                lekiContainer.getChildren().remove(lekRow);
+&nbsp;                lekiDawkowanieOdplatnoscFields.remove(new Triple&lt;&gt;(lekField, dawkowanieField, odplatnoscField));
+&nbsp;            });
+&nbsp;
+&nbsp;            lekRow.getChildren().addAll(lekField, dawkowanieField, odplatnoscField, usunBtn);
+&nbsp;            lekiContainer.getChildren().add(lekRow);
+&nbsp;            lekiDawkowanieOdplatnoscFields.add(new Triple&lt;&gt;(lekField, dawkowanieField, odplatnoscField));
+&nbsp;        };
+&nbsp;
+&nbsp;        // Dodajmy pierwsze pole na start
+&nbsp;        dodajPoleLeków.run();
+&nbsp;
+&nbsp;        Button dodajLekBtn = new Button(&quot;+ Dodaj kolejny lek&quot;);
+&nbsp;        dodajLekBtn.setStyle(&quot;-fx-background-color: #3498db; -fx-text-fill: white;&quot;);
+&nbsp;        dodajLekBtn.setOnAction(e -&gt; dodajPoleLeków.run());
+&nbsp;
+&nbsp;        ScrollPane scrollPane = new ScrollPane(lekiContainer);
+&nbsp;        scrollPane.setFitToWidth(true);
+&nbsp;        scrollPane.setPrefHeight(200);
+&nbsp;
+&nbsp;        // Pole na uwagi
+&nbsp;        Label uwagiLabel = new Label(&quot;Uwagi:&quot;);
+&nbsp;        TextArea uwagiArea = new TextArea();
+&nbsp;        uwagiArea.setPromptText(&quot;Uwagi&quot;);
+&nbsp;        uwagiArea.setPrefRowCount(3);
+&nbsp;
+&nbsp;        mainContainer.getChildren().addAll(
+&nbsp;                new Label(&quot;Leki i dawkowanie:&quot;),
+&nbsp;                scrollPane,
+&nbsp;                dodajLekBtn,
+&nbsp;                uwagiLabel,
+&nbsp;                uwagiArea
+&nbsp;        );
+&nbsp;
+&nbsp;        dialog.getDialogPane().setContent(mainContainer);
+&nbsp;        dialog.getDialogPane().setPrefWidth(600);
+&nbsp;
+&nbsp;        dialog.setResultConverter(dialogButton -&gt; {
+&nbsp;            if (dialogButton == confirmButtonType) {
+&nbsp;                List&lt;Triple&lt;String, String, String&gt;&gt; lekiDawkowanieOdplatnosc = new ArrayList&lt;&gt;();
+&nbsp;                for (Triple&lt;TextField, TextField, TextField&gt; triple : lekiDawkowanieOdplatnoscFields) {
+&nbsp;                    String lek = triple.getKey().getText().trim();
+&nbsp;                    String dawkowanie = triple.getValue().getText().trim();
+&nbsp;                    String odplatnosc = triple.getThird().getText().trim();
+&nbsp;                    if (!lek.isEmpty()) {
+&nbsp;                        lekiDawkowanieOdplatnosc.add(new Triple&lt;&gt;(lek, dawkowanie, odplatnosc));
+&nbsp;                    }
+&nbsp;                }
+&nbsp;                return new Pair&lt;&gt;(lekiDawkowanieOdplatnosc, uwagiArea.getText());
+&nbsp;            }
+&nbsp;            return null;
+&nbsp;        });
+&nbsp;
+&nbsp;        dialog.showAndWait().ifPresent(result -&gt; {
+&nbsp;            List&lt;Triple&lt;String, String, String&gt;&gt; lekiDawkowanieOdplatnosc = result.getKey();
+&nbsp;            String uwagi = result.getValue();
+&nbsp;
+&nbsp;            if (lekiDawkowanieOdplatnosc.isEmpty()) {
+&nbsp;                showAlert(&quot;Błąd&quot;, &quot;Musisz dodać przynajmniej jeden lek&quot;, Alert.AlertType.ERROR);
+&nbsp;                return;
+&nbsp;            }
+&nbsp;
+&nbsp;            // Konwertujemy listę leków, dawkowań i odpłatności do formatu tekstowego do zapisania w bazie
+&nbsp;            StringBuilder lekiSB = new StringBuilder();
+&nbsp;            StringBuilder dawkowanieSB = new StringBuilder();
+&nbsp;            StringBuilder odplatnoscSB = new StringBuilder();
+&nbsp;
+&nbsp;            for (Triple&lt;String, String, String&gt; triple : lekiDawkowanieOdplatnosc) {
+&nbsp;                if (lekiSB.length() &gt; 0) {
+&nbsp;                    lekiSB.append(&quot;, &quot;);
+&nbsp;                    dawkowanieSB.append(&quot;, &quot;);
+&nbsp;                    odplatnoscSB.append(&quot;, &quot;);
+&nbsp;                }
+&nbsp;                lekiSB.append(triple.getKey());
+&nbsp;                dawkowanieSB.append(triple.getValue());
+&nbsp;                odplatnoscSB.append(triple.getThird());
+&nbsp;            }
+&nbsp;
+&nbsp;            ReceptaDAO receptaDAO = new ReceptaDAO();
+&nbsp;            if (receptaDAO.dodajRecepte(selected.getId(), lekiSB.toString(), dawkowanieSB.toString(), odplatnoscSB.toString(), uwagi)) {
+&nbsp;                generujPDFRecepty(selected, lekiDawkowanieOdplatnosc, uwagi);
+&nbsp;                showAlert(&quot;Sukces&quot;, &quot;Recepta została wystawiona i zapisana&quot;, Alert.AlertType.INFORMATION);
+&nbsp;            } else {
+&nbsp;                showAlert(&quot;Błąd&quot;, &quot;Nie udało się zapisać recepty&quot;, Alert.AlertType.ERROR);
+&nbsp;            }
+&nbsp;        });
+&nbsp;    }
+&nbsp;
+&nbsp;    private void generujPDFSkierowania(Wizyta wizyta, String rozpoznanie, String trescSkierowania) {
+&nbsp;        try {
+&nbsp;            new File(&quot;src/skierowaniaPDF&quot;).mkdirs();
+&nbsp;
+&nbsp;            String fontPath = &quot;c:/windows/fonts/arial.ttf&quot;;
+&nbsp;            BaseFont baseFont = BaseFont.createFont(
+&nbsp;                    fontPath,
+&nbsp;                    BaseFont.IDENTITY_H,
+&nbsp;                    BaseFont.EMBEDDED
+&nbsp;            );
+&nbsp;
+&nbsp;            com.itextpdf.text.Font fontNormal = new com.itextpdf.text.Font(baseFont, 12);
+&nbsp;            com.itextpdf.text.Font fontBold = new com.itextpdf.text.Font(baseFont, 12, com.itextpdf.text.Font.BOLD);
+&nbsp;            com.itextpdf.text.Font fontHeader = new com.itextpdf.text.Font(baseFont, 16, com.itextpdf.text.Font.BOLD);
+&nbsp;            com.itextpdf.text.Font fontSmall = new com.itextpdf.text.Font(baseFont, 10);
+&nbsp;            com.itextpdf.text.Font fontTitle = new com.itextpdf.text.Font(baseFont, 22, com.itextpdf.text.Font.BOLD);
+&nbsp;
+&nbsp;            PacjentDAO pacjentDAO = new PacjentDAO();
+&nbsp;            Pacjent pacjent = pacjentDAO.getPacjentById(wizyta.getIdPacjenta());
+&nbsp;
+&nbsp;            LekarzDAO lekarzDAO = new LekarzDAO();
+&nbsp;            Lekarz lekarz = lekarzDAO.getLekarzById(wizyta.getIdLekarza());
+&nbsp;
+&nbsp;            String safeNazwisko = pacjent.getNazwisko().replace(&quot; &quot;, &quot;_&quot;)
+&nbsp;                    .replace(&quot;ł&quot;, &quot;l&quot;).replace(&quot;Ł&quot;, &quot;L&quot;)
+&nbsp;                    .replace(&quot;ż&quot;, &quot;z&quot;).replace(&quot;Ż&quot;, &quot;Z&quot;)
+&nbsp;                    .replace(&quot;ź&quot;, &quot;z&quot;).replace(&quot;Ź&quot;, &quot;Z&quot;)
+&nbsp;                    .replace(&quot;ć&quot;, &quot;c&quot;).replace(&quot;Ć&quot;, &quot;C&quot;)
+&nbsp;                    .replace(&quot;ę&quot;, &quot;e&quot;).replace(&quot;Ę&quot;, &quot;E&quot;)
+&nbsp;                    .replace(&quot;ś&quot;, &quot;s&quot;).replace(&quot;Ś&quot;, &quot;S&quot;)
+&nbsp;                    .replace(&quot;ą&quot;, &quot;a&quot;).replace(&quot;Ą&quot;, &quot;A&quot;)
+&nbsp;                    .replace(&quot;ń&quot;, &quot;n&quot;).replace(&quot;Ń&quot;, &quot;N&quot;)
+&nbsp;                    .replace(&quot;ó&quot;, &quot;o&quot;).replace(&quot;Ó&quot;, &quot;O&quot;);
+&nbsp;
+&nbsp;            String fileName = &quot;src/skierowaniaPDF/Skierowanie_&quot; + safeNazwisko + &quot;_&quot;
+&nbsp;                    + wizyta.getDataWizyty().toLocalDate() + &quot;.pdf&quot;;
+&nbsp;
+&nbsp;            com.itextpdf.text.Document document = new com.itextpdf.text.Document();
+&nbsp;            document.setMargins(50, 50, 90, 50);
+&nbsp;
+&nbsp;            com.itextpdf.text.pdf.PdfWriter writer = com.itextpdf.text.pdf.PdfWriter.getInstance(
+&nbsp;                    document,
+&nbsp;                    new java.io.FileOutputStream(fileName)
+&nbsp;            );
+&nbsp;            writer.setRunDirection(com.itextpdf.text.pdf.PdfWriter.RUN_DIRECTION_LTR);
+&nbsp;
+&nbsp;            writer.setPageEvent(new com.itextpdf.text.pdf.PdfPageEventHelper() {
+&nbsp;                public void onEndPage(com.itextpdf.text.pdf.PdfWriter writer, com.itextpdf.text.Document document) {
+&nbsp;                    try {
+&nbsp;                        com.itextpdf.text.pdf.PdfPTable header = new com.itextpdf.text.pdf.PdfPTable(1);
+&nbsp;                        header.setTotalWidth(document.getPageSize().getWidth() - document.leftMargin() - document.rightMargin());
+&nbsp;                        header.setLockedWidth(true);
+&nbsp;
+&nbsp;                        com.itextpdf.text.Phrase clinicName = new com.itextpdf.text.Phrase(&quot;PRZYCHODNIA SPECJALISTYCZNA&quot;, new com.itextpdf.text.Font(baseFont, 12, com.itextpdf.text.Font.BOLD));
+&nbsp;                        com.itextpdf.text.Phrase clinicAddress = new com.itextpdf.text.Phrase(&quot;ul. Medyczna 123, 00-001 Warszawa&quot;, new com.itextpdf.text.Font(baseFont, 10));
+&nbsp;
+&nbsp;                        com.itextpdf.text.pdf.PdfPCell cell = new com.itextpdf.text.pdf.PdfPCell();
+&nbsp;                        cell.setBorder(com.itextpdf.text.Rectangle.NO_BORDER);
+&nbsp;                        cell.setHorizontalAlignment(com.itextpdf.text.Element.ALIGN_CENTER);
+&nbsp;                        cell.setPaddingBottom(5);
+&nbsp;                        cell.addElement(clinicName);
+&nbsp;                        cell.addElement(clinicAddress);
+&nbsp;                        header.addCell(cell);
+&nbsp;
+&nbsp;                        header.writeSelectedRows(0, -1, document.leftMargin(), document.getPageSize().getHeight() - 40, writer.getDirectContent());
+&nbsp;
+&nbsp;                        com.itextpdf.text.pdf.PdfPTable footer = new com.itextpdf.text.pdf.PdfPTable(1);
+&nbsp;                        footer.setTotalWidth(document.getPageSize().getWidth() - document.leftMargin() - document.rightMargin());
+&nbsp;                        footer.setLockedWidth(true);
+&nbsp;
+&nbsp;                        com.itextpdf.text.Phrase footerText = new com.itextpdf.text.Phrase(&quot;Dokument wygenerowany elektronicznie - nie wymaga pieczątki&quot;, new com.itextpdf.text.Font(baseFont, 10));
+&nbsp;
+&nbsp;                        com.itextpdf.text.pdf.PdfPCell footerCell = new com.itextpdf.text.pdf.PdfPCell(footerText);
+&nbsp;                        footerCell.setBorder(com.itextpdf.text.Rectangle.TOP);
+&nbsp;                        footerCell.setHorizontalAlignment(com.itextpdf.text.Element.ALIGN_CENTER);
+&nbsp;                        footer.addCell(footerCell);
+&nbsp;
+&nbsp;                        footer.writeSelectedRows(0, -1, document.leftMargin(), 30, writer.getDirectContent());
+&nbsp;                    } catch (Exception e) {
+&nbsp;                        e.printStackTrace();
+&nbsp;                    }
+&nbsp;                }
+&nbsp;            });
+&nbsp;
+&nbsp;            document.open();
+&nbsp;
+&nbsp;            com.itextpdf.text.Paragraph title = new com.itextpdf.text.Paragraph(&quot;SKIEROWANIE LEKARSKIE&quot;, fontTitle);
+&nbsp;            title.setAlignment(com.itextpdf.text.Element.ALIGN_CENTER);
+&nbsp;            title.setSpacingBefore(20);
+&nbsp;            title.setSpacingAfter(30);
+&nbsp;            document.add(title);
+&nbsp;
+&nbsp;            com.itextpdf.text.pdf.PdfPTable dataTable = new com.itextpdf.text.pdf.PdfPTable(2);
+&nbsp;            dataTable.setWidthPercentage(100);
+&nbsp;            dataTable.setWidths(new float[]{1, 3});
+&nbsp;            dataTable.setSpacingBefore(10);
+&nbsp;            dataTable.setSpacingAfter(20);
+&nbsp;
+&nbsp;            addTableRow(dataTable, &quot;Data wystawienia:&quot;, java.time.LocalDate.now().toString(), fontBold, fontNormal);
+&nbsp;            addTableRow(dataTable, &quot;Pacjent:&quot;, pacjent.getImie() + &quot; &quot; + pacjent.getNazwisko(), fontBold, fontNormal);
+&nbsp;            addTableRow(dataTable, &quot;PESEL:&quot;, pacjent.getPesel(), fontBold, fontNormal);
+&nbsp;            addTableRow(dataTable, &quot;Data urodzenia:&quot;, pacjent.getDataUrodzenia().toString(), fontBold, fontNormal);
+&nbsp;            addTableRow(dataTable, &quot;Adres:&quot;, pacjent.getAdres(), fontBold, fontNormal);
+&nbsp;            addTableRow(dataTable, &quot;Lekarz:&quot;, lekarz.getImie() + &quot; &quot; + lekarz.getNazwisko(), fontBold, fontNormal);
+&nbsp;            addTableRow(dataTable, &quot;Specjalizacja:&quot;, lekarz.getSpecjalizacja(), fontBold, fontNormal);
+&nbsp;            addTableRow(dataTable, &quot;Data wizyty:&quot;, wizyta.getDataWizyty().toLocalDate().toString(), fontBold, fontNormal);
+&nbsp;
+&nbsp;            document.add(dataTable);
+&nbsp;
+&nbsp;            com.itextpdf.text.Paragraph diagnosisTitle = new com.itextpdf.text.Paragraph(&quot;Rozpoznanie:&quot;, fontBold);
+&nbsp;            diagnosisTitle.setSpacingBefore(15);
+&nbsp;            document.add(diagnosisTitle);
+&nbsp;
+&nbsp;            com.itextpdf.text.Paragraph diagnosisContent = new com.itextpdf.text.Paragraph(rozpoznanie, fontNormal);
+&nbsp;            diagnosisContent.setIndentationLeft(20);
+&nbsp;            diagnosisContent.setSpacingAfter(15);
+&nbsp;            document.add(diagnosisContent);
+&nbsp;
+&nbsp;            com.itextpdf.text.Paragraph referralTitle = new com.itextpdf.text.Paragraph(&quot;Treść skierowania:&quot;, fontBold);
+&nbsp;            referralTitle.setSpacingBefore(10);
+&nbsp;            document.add(referralTitle);
+&nbsp;
+&nbsp;            com.itextpdf.text.Paragraph referralContent = new com.itextpdf.text.Paragraph(trescSkierowania, fontNormal);
+&nbsp;            referralContent.setIndentationLeft(20);
+&nbsp;            referralContent.setSpacingAfter(20);
+&nbsp;            document.add(referralContent);
+&nbsp;
+&nbsp;            com.itextpdf.text.Paragraph signature = new com.itextpdf.text.Paragraph();
+&nbsp;            signature.add(new com.itextpdf.text.Chunk(&quot;\n\n\n&quot;));
+&nbsp;            signature.add(new com.itextpdf.text.Chunk(&quot;Podpis lekarza: ___________________________&quot;, fontBold));
+&nbsp;            signature.add(new com.itextpdf.text.Chunk(&quot;\n\n&quot;));
+&nbsp;            signature.add(new com.itextpdf.text.Chunk(lekarz.getImie() + &quot; &quot; + lekarz.getNazwisko(), fontNormal));
+&nbsp;            signature.add(new com.itextpdf.text.Chunk(&quot;\n&quot;));
+&nbsp;            signature.add(new com.itextpdf.text.Chunk(lekarz.getSpecjalizacja(), fontSmall));
+&nbsp;            signature.setAlignment(com.itextpdf.text.Element.ALIGN_RIGHT);
+&nbsp;            document.add(signature);
+&nbsp;
+&nbsp;            document.close();
+&nbsp;
+&nbsp;            if (java.awt.Desktop.isDesktopSupported()) {
+&nbsp;                java.awt.Desktop.getDesktop().open(new java.io.File(fileName));
+&nbsp;            }
+&nbsp;        } catch (Exception e) {
+&nbsp;            e.printStackTrace();
+&nbsp;            showAlert(&quot;Błąd&quot;, &quot;Nie udało się wygenerować pliku PDF&quot;, Alert.AlertType.ERROR);
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    private void otworzFormularzEdycjiRecepty(Recepta recepta, Wizyta wizyta, Stage parentStage) {
+&nbsp;        // Tworzenie nowego okna dialogowego
+&nbsp;        Stage dialogStage = new Stage();
+&nbsp;        dialogStage.setTitle(&quot;Edycja recepty&quot;);
+&nbsp;        dialogStage.initModality(Modality.WINDOW_MODAL);
+&nbsp;        dialogStage.initOwner(parentStage);
+&nbsp;
+&nbsp;        VBox mainLayout = new VBox(15);
+&nbsp;        mainLayout.setPadding(new Insets(20));
+&nbsp;
+&nbsp;        // Informacje o recepcie
+&nbsp;        Label titleLabel = new Label(&quot;Edycja recepty nr &quot; + recepta.getId());
+&nbsp;        titleLabel.setStyle(&quot;-fx-font-size: 18px; -fx-font-weight: bold;&quot;);
+&nbsp;
+&nbsp;        // Informacje o wizycie
+&nbsp;        PacjentDAO pacjentDAO = new PacjentDAO();
+&nbsp;        Pacjent pacjent = pacjentDAO.getPacjentById(wizyta.getIdPacjenta());
+&nbsp;
+&nbsp;        Label pacjentLabel = new Label(&quot;Pacjent: &quot; + pacjent.getImie() + &quot; &quot; + pacjent.getNazwisko());
+&nbsp;        Label dataWizytyLabel = new Label(&quot;Data wizyty: &quot; + wizyta.getDataWizyty());
+&nbsp;
+&nbsp;        // Konwersja tekstów z przecinkami na listę leków, dawkowania i odpłatności
+&nbsp;        List&lt;Triple&lt;TextField, TextField, TextField&gt;&gt; lekiDawkowanieOdplatnoscFields = new ArrayList&lt;&gt;();
+&nbsp;        VBox lekiContainer = new VBox(10);
+&nbsp;        lekiContainer.setPadding(new Insets(0, 0, 10, 0));
+&nbsp;
+&nbsp;        // Przetworzenie istniejących danych recepty
+&nbsp;        String[] leki = recepta.getLeki().split(&quot;, &quot;);
+&nbsp;        String[] dawkowania = recepta.getDawkowanie().split(&quot;, &quot;);
+&nbsp;        String[] odplatnosci = recepta.getOdplatnosc().split(&quot;, &quot;);
+&nbsp;
+&nbsp;        // Dodawanie pól dla każdego leku
+&nbsp;        for (int i = 0; i &lt; leki.length; i++) {
+&nbsp;            HBox lekRow = new HBox(10);
+&nbsp;            TextField lekField = new TextField(leki[i]);
+&nbsp;            lekField.setPromptText(&quot;Nazwa leku&quot;);
+&nbsp;            lekField.setPrefWidth(150);
+&nbsp;
+&nbsp;            TextField dawkowanieField = new TextField(i &lt; dawkowania.length ? dawkowania[i] : &quot;&quot;);
+&nbsp;            dawkowanieField.setPromptText(&quot;Dawkowanie&quot;);
+&nbsp;            dawkowanieField.setPrefWidth(200);
+&nbsp;
+&nbsp;            TextField odplatnoscField = new TextField(i &lt; odplatnosci.length ? odplatnosci[i] : &quot;&quot;);
+&nbsp;            odplatnoscField.setPromptText(&quot;Odpłatność&quot;);
+&nbsp;            odplatnoscField.setPrefWidth(100);
+&nbsp;
+&nbsp;            Button usunBtn = new Button(&quot;Usuń&quot;);
+&nbsp;            usunBtn.setStyle(&quot;-fx-background-color: #e74c3c; -fx-text-fill: white;&quot;);
+&nbsp;            usunBtn.setOnAction(e -&gt; {
+&nbsp;                lekiContainer.getChildren().remove(lekRow);
+&nbsp;                lekiDawkowanieOdplatnoscFields.remove(new Triple&lt;&gt;(lekField, dawkowanieField, odplatnoscField));
+&nbsp;            });
+&nbsp;
+&nbsp;            lekRow.getChildren().addAll(lekField, dawkowanieField, odplatnoscField, usunBtn);
+&nbsp;            lekiContainer.getChildren().add(lekRow);
+&nbsp;            lekiDawkowanieOdplatnoscFields.add(new Triple&lt;&gt;(lekField, dawkowanieField, odplatnoscField));
+&nbsp;        }
+&nbsp;
+&nbsp;        // Funkcja dodająca nowe pole dla leku, dawkowania i odpłatności
+&nbsp;        Button dodajLekBtn = new Button(&quot;+ Dodaj kolejny lek&quot;);
+&nbsp;        dodajLekBtn.setStyle(&quot;-fx-background-color: #3498db; -fx-text-fill: white;&quot;);
+&nbsp;        dodajLekBtn.setOnAction(e -&gt; {
+&nbsp;            HBox lekRow = new HBox(10);
+&nbsp;            TextField lekField = new TextField();
+&nbsp;            lekField.setPromptText(&quot;Nazwa leku&quot;);
+&nbsp;            lekField.setPrefWidth(150);
+&nbsp;
+&nbsp;            TextField dawkowanieField = new TextField();
+&nbsp;            dawkowanieField.setPromptText(&quot;Dawkowanie&quot;);
+&nbsp;            dawkowanieField.setPrefWidth(200);
+&nbsp;
+&nbsp;            TextField odplatnoscField = new TextField();
+&nbsp;            odplatnoscField.setPromptText(&quot;Odpłatność&quot;);
+&nbsp;            odplatnoscField.setPrefWidth(100);
+&nbsp;
+&nbsp;            Button usunBtn = new Button(&quot;Usuń&quot;);
+&nbsp;            usunBtn.setStyle(&quot;-fx-background-color: #e74c3c; -fx-text-fill: white;&quot;);
+&nbsp;            usunBtn.setOnAction(event -&gt; {
+&nbsp;                lekiContainer.getChildren().remove(lekRow);
+&nbsp;                lekiDawkowanieOdplatnoscFields.remove(new Triple&lt;&gt;(lekField, dawkowanieField, odplatnoscField));
+&nbsp;            });
+&nbsp;
+&nbsp;            lekRow.getChildren().addAll(lekField, dawkowanieField, odplatnoscField, usunBtn);
+&nbsp;            lekiContainer.getChildren().add(lekRow);
+&nbsp;            lekiDawkowanieOdplatnoscFields.add(new Triple&lt;&gt;(lekField, dawkowanieField, odplatnoscField));
+&nbsp;        });
+&nbsp;
+&nbsp;        ScrollPane scrollPane = new ScrollPane(lekiContainer);
+&nbsp;        scrollPane.setFitToWidth(true);
+&nbsp;        scrollPane.setPrefHeight(200);
+&nbsp;
+&nbsp;        // Pole na uwagi
+&nbsp;        Label uwagiLabel = new Label(&quot;Uwagi:&quot;);
+&nbsp;        TextArea uwagiField = new TextArea(recepta.getUwagi());
+&nbsp;        uwagiField.setPromptText(&quot;Uwagi&quot;);
+&nbsp;        uwagiField.setPrefRowCount(3);
+&nbsp;
+&nbsp;        // Przyciski
+&nbsp;        HBox buttonBar = new HBox(10);
+&nbsp;        buttonBar.setAlignment(Pos.CENTER_RIGHT);
+&nbsp;
+&nbsp;        Button cancelButton = new Button(&quot;Anuluj&quot;);
+&nbsp;        cancelButton.setOnAction(e -&gt; dialogStage.close());
+&nbsp;
+&nbsp;        Button saveButton = new Button(&quot;Zapisz zmiany&quot;);
+&nbsp;        saveButton.setStyle(&quot;-fx-background-color: #2980b9; -fx-text-fill: white;&quot;);
+&nbsp;
+&nbsp;        saveButton.setOnAction(e -&gt; {
+&nbsp;            // Zbieranie danych z formularza
+&nbsp;            List&lt;Triple&lt;String, String, String&gt;&gt; lekiDawkowanieOdplatnosc = new ArrayList&lt;&gt;();
+&nbsp;            for (Triple&lt;TextField, TextField, TextField&gt; triple : lekiDawkowanieOdplatnoscFields) {
+&nbsp;                String lek = triple.getKey().getText().trim();
+&nbsp;                String dawkowanie = triple.getValue().getText().trim();
+&nbsp;                String odplatnosc = triple.getThird().getText().trim();
+&nbsp;                if (!lek.isEmpty()) {
+&nbsp;                    lekiDawkowanieOdplatnosc.add(new Triple&lt;&gt;(lek, dawkowanie, odplatnosc));
+&nbsp;                }
+&nbsp;            }
+&nbsp;
+&nbsp;            // Walidacja
+&nbsp;            if (lekiDawkowanieOdplatnosc.isEmpty()) {
+&nbsp;                showAlert(&quot;Błąd&quot;, &quot;Musisz dodać przynajmniej jeden lek&quot;, Alert.AlertType.ERROR);
+&nbsp;                return;
+&nbsp;            }
+&nbsp;
+&nbsp;            // Konwertowanie listy leków, dawkowań i odpłatności do formatu tekstowego
+&nbsp;            StringBuilder lekiSB = new StringBuilder();
+&nbsp;            StringBuilder dawkowanieSB = new StringBuilder();
+&nbsp;            StringBuilder odplatnoscSB = new StringBuilder();
+&nbsp;
+&nbsp;            for (Triple&lt;String, String, String&gt; triple : lekiDawkowanieOdplatnosc) {
+&nbsp;                if (lekiSB.length() &gt; 0) {
+&nbsp;                    lekiSB.append(&quot;, &quot;);
+&nbsp;                    dawkowanieSB.append(&quot;, &quot;);
+&nbsp;                    odplatnoscSB.append(&quot;, &quot;);
+&nbsp;                }
+&nbsp;                lekiSB.append(triple.getKey());
+&nbsp;                dawkowanieSB.append(triple.getValue());
+&nbsp;                odplatnoscSB.append(triple.getThird());
+&nbsp;            }
+&nbsp;
+&nbsp;            // Zapisywanie zmian
+&nbsp;            ReceptaDAO dao = new ReceptaDAO();
+&nbsp;            boolean success = dao.aktualizujRecepte(
+&nbsp;                recepta.getId(),
+&nbsp;                lekiSB.toString(),
+&nbsp;                dawkowanieSB.toString(),
+&nbsp;                odplatnoscSB.toString(),
+&nbsp;                uwagiField.getText()
+&nbsp;            );
+&nbsp;
+&nbsp;            if (success) {
+&nbsp;                // Aktualizacja obiektu recepty w pamięci
+&nbsp;                recepta.setLeki(lekiSB.toString());
+&nbsp;                recepta.setDawkowanie(dawkowanieSB.toString());
+&nbsp;                recepta.setOdplatnosc(odplatnoscSB.toString());
+&nbsp;                recepta.setUwagi(uwagiField.getText());
+&nbsp;
+&nbsp;                // Regeneracja PDF
+&nbsp;                try {
+&nbsp;                    generujPDFRecepty(wizyta, lekiDawkowanieOdplatnosc, recepta.getUwagi());
+&nbsp;                    showAlert(&quot;Sukces&quot;, &quot;Recepta została zaktualizowana&quot;, Alert.AlertType.INFORMATION);
+&nbsp;                    dialogStage.close();
+&nbsp;                } catch (Exception ex) {
+&nbsp;                    showAlert(&quot;Błąd&quot;, &quot;Zapisano zmiany, ale nie udało się wygenerować PDF: &quot; + ex.getMessage(), Alert.AlertType.WARNING);
+&nbsp;                    dialogStage.close();
+&nbsp;                }
+&nbsp;            } else {
+&nbsp;                showAlert(&quot;Błąd&quot;, &quot;Nie udało się zaktualizować recepty&quot;, Alert.AlertType.ERROR);
+&nbsp;            }
+&nbsp;        });
+&nbsp;
+&nbsp;        buttonBar.getChildren().addAll(cancelButton, saveButton);
+&nbsp;
+&nbsp;        // Dodanie elementów do głównego układu
+&nbsp;        VBox formBox = new VBox(10);
+&nbsp;        formBox.getChildren().addAll(
+&nbsp;                new Label(&quot;Leki i dawkowanie:&quot;),
+&nbsp;                scrollPane,
+&nbsp;                dodajLekBtn,
+&nbsp;                uwagiLabel,
+&nbsp;                uwagiField
+&nbsp;        );
+&nbsp;
+&nbsp;        // Dodanie elementów do głównego układu
+&nbsp;        mainLayout.getChildren().addAll(
+&nbsp;                titleLabel, 
+&nbsp;                new Separator(), 
+&nbsp;                pacjentLabel, 
+&nbsp;                dataWizytyLabel, 
+&nbsp;                new Separator(), 
+&nbsp;                formBox, 
+&nbsp;                buttonBar);
+&nbsp;
+&nbsp;        Scene scene = new Scene(mainLayout, 600, 500);
+&nbsp;        dialogStage.setScene(scene);
+&nbsp;        dialogStage.showAndWait();
+&nbsp;    }
+&nbsp;
+&nbsp;    private void generujPDFRecepty(Wizyta wizyta, List&lt;Triple&lt;String, String, String&gt;&gt; lekiDawkowanieOdplatnosc, String uwagi) {
+&nbsp;        try {
+&nbsp;            new File(&quot;src/receptyPDF&quot;).mkdirs();
+&nbsp;
+&nbsp;            String fontPath = &quot;c:/windows/fonts/arial.ttf&quot;;
+&nbsp;            BaseFont baseFont = BaseFont.createFont(
+&nbsp;                    fontPath,
+&nbsp;                    BaseFont.IDENTITY_H,
+&nbsp;                    BaseFont.EMBEDDED
+&nbsp;            );
+&nbsp;
+&nbsp;            com.itextpdf.text.Font fontNormal = new com.itextpdf.text.Font(baseFont, 12);
+&nbsp;            com.itextpdf.text.Font fontBold = new com.itextpdf.text.Font(baseFont, 12, com.itextpdf.text.Font.BOLD);
+&nbsp;            com.itextpdf.text.Font fontHeader = new com.itextpdf.text.Font(baseFont, 16, com.itextpdf.text.Font.BOLD);
+&nbsp;            com.itextpdf.text.Font fontSmall = new com.itextpdf.text.Font(baseFont, 10);
+&nbsp;            com.itextpdf.text.Font fontTitle = new com.itextpdf.text.Font(baseFont, 22, com.itextpdf.text.Font.BOLD);
+&nbsp;
+&nbsp;            PacjentDAO pacjentDAO = new PacjentDAO();
+&nbsp;            Pacjent pacjent = pacjentDAO.getPacjentById(wizyta.getIdPacjenta());
+&nbsp;
+&nbsp;            LekarzDAO lekarzDAO = new LekarzDAO();
+&nbsp;            Lekarz lekarz = lekarzDAO.getLekarzById(wizyta.getIdLekarza());
+&nbsp;
+&nbsp;            String safeNazwisko = pacjent.getNazwisko().replace(&quot; &quot;, &quot;_&quot;)
+&nbsp;                    .replace(&quot;ł&quot;, &quot;l&quot;).replace(&quot;Ł&quot;, &quot;L&quot;)
+&nbsp;                    .replace(&quot;ż&quot;, &quot;z&quot;).replace(&quot;Ż&quot;, &quot;Z&quot;)
+&nbsp;                    .replace(&quot;ź&quot;, &quot;z&quot;).replace(&quot;Ź&quot;, &quot;Z&quot;)
+&nbsp;                    .replace(&quot;ć&quot;, &quot;c&quot;).replace(&quot;Ć&quot;, &quot;C&quot;)
+&nbsp;                    .replace(&quot;ę&quot;, &quot;e&quot;).replace(&quot;Ę&quot;, &quot;E&quot;)
+&nbsp;                    .replace(&quot;ś&quot;, &quot;s&quot;).replace(&quot;Ś&quot;, &quot;S&quot;)
+&nbsp;                    .replace(&quot;ą&quot;, &quot;a&quot;).replace(&quot;Ą&quot;, &quot;A&quot;)
+&nbsp;                    .replace(&quot;ń&quot;, &quot;n&quot;).replace(&quot;Ń&quot;, &quot;N&quot;)
+&nbsp;                    .replace(&quot;ó&quot;, &quot;o&quot;).replace(&quot;Ó&quot;, &quot;O&quot;);
+&nbsp;
+&nbsp;            String fileName = &quot;src/receptyPDF/Recepta_&quot; + safeNazwisko + &quot;_&quot;
+&nbsp;                    + wizyta.getDataWizyty().toLocalDate() + &quot;.pdf&quot;;
+&nbsp;
+&nbsp;            com.itextpdf.text.Document document = new com.itextpdf.text.Document();
+&nbsp;            document.setMargins(50, 50, 90, 50);
+&nbsp;
+&nbsp;            com.itextpdf.text.pdf.PdfWriter writer = com.itextpdf.text.pdf.PdfWriter.getInstance(
+&nbsp;                    document,
+&nbsp;                    new java.io.FileOutputStream(fileName)
+&nbsp;            );
+&nbsp;            writer.setRunDirection(com.itextpdf.text.pdf.PdfWriter.RUN_DIRECTION_LTR);
+&nbsp;
+&nbsp;            writer.setPageEvent(new com.itextpdf.text.pdf.PdfPageEventHelper() {
+&nbsp;                public void onEndPage(com.itextpdf.text.pdf.PdfWriter writer, com.itextpdf.text.Document document) {
+&nbsp;                    try {
+&nbsp;                        com.itextpdf.text.pdf.PdfPTable header = new com.itextpdf.text.pdf.PdfPTable(1);
+&nbsp;                        header.setTotalWidth(document.getPageSize().getWidth() - document.leftMargin() - document.rightMargin());
+&nbsp;                        header.setLockedWidth(true);
+&nbsp;
+&nbsp;                        com.itextpdf.text.Phrase clinicName = new com.itextpdf.text.Phrase(&quot;PRZYCHODNIA SPECJALISTYCZNA&quot;, new com.itextpdf.text.Font(baseFont, 12, com.itextpdf.text.Font.BOLD));
+&nbsp;                        com.itextpdf.text.Phrase clinicAddress = new com.itextpdf.text.Phrase(&quot;ul. Medyczna 123, 00-001 Warszawa&quot;, new com.itextpdf.text.Font(baseFont, 10));
+&nbsp;
+&nbsp;                        com.itextpdf.text.pdf.PdfPCell cell = new com.itextpdf.text.pdf.PdfPCell();
+&nbsp;                        cell.setBorder(com.itextpdf.text.Rectangle.NO_BORDER);
+&nbsp;                        cell.setHorizontalAlignment(com.itextpdf.text.Element.ALIGN_CENTER);
+&nbsp;                        cell.setPaddingBottom(5);
+&nbsp;                        cell.addElement(clinicName);
+&nbsp;                        cell.addElement(clinicAddress);
+&nbsp;                        header.addCell(cell);
+&nbsp;
+&nbsp;                        header.writeSelectedRows(0, -1, document.leftMargin(), document.getPageSize().getHeight() - 40, writer.getDirectContent());
+&nbsp;
+&nbsp;                        com.itextpdf.text.pdf.PdfPTable footer = new com.itextpdf.text.pdf.PdfPTable(1);
+&nbsp;                        footer.setTotalWidth(document.getPageSize().getWidth() - document.leftMargin() - document.rightMargin());
+&nbsp;                        footer.setLockedWidth(true);
+&nbsp;
+&nbsp;                        com.itextpdf.text.Phrase footerText = new com.itextpdf.text.Phrase(&quot;Dokument wygenerowany elektronicznie - nie wymaga pieczątki&quot;, new com.itextpdf.text.Font(baseFont, 10));
+&nbsp;
+&nbsp;                        com.itextpdf.text.pdf.PdfPCell footerCell = new com.itextpdf.text.pdf.PdfPCell(footerText);
+&nbsp;                        footerCell.setBorder(com.itextpdf.text.Rectangle.TOP);
+&nbsp;                        footerCell.setHorizontalAlignment(com.itextpdf.text.Element.ALIGN_CENTER);
+&nbsp;                        footer.addCell(footerCell);
+&nbsp;
+&nbsp;                        footer.writeSelectedRows(0, -1, document.leftMargin(), 30, writer.getDirectContent());
+&nbsp;                    } catch (Exception e) {
+&nbsp;                        e.printStackTrace();
+&nbsp;                    }
+&nbsp;                }
+&nbsp;            });
+&nbsp;
+&nbsp;            document.open();
+&nbsp;
+&nbsp;            com.itextpdf.text.Paragraph title = new com.itextpdf.text.Paragraph(&quot;RECEPTA LEKARSKA&quot;, fontTitle);
+&nbsp;            title.setAlignment(com.itextpdf.text.Element.ALIGN_CENTER);
+&nbsp;            title.setSpacingBefore(20);
+&nbsp;            title.setSpacingAfter(30);
+&nbsp;            document.add(title);
+&nbsp;
+&nbsp;            com.itextpdf.text.pdf.PdfPTable dataTable = new com.itextpdf.text.pdf.PdfPTable(2);
+&nbsp;            dataTable.setWidthPercentage(100);
+&nbsp;            dataTable.setWidths(new float[]{1, 3});
+&nbsp;            dataTable.setSpacingBefore(10);
+&nbsp;            dataTable.setSpacingAfter(20);
+&nbsp;
+&nbsp;            addTableRow(dataTable, &quot;Data wystawienia:&quot;, java.time.LocalDate.now().toString(), fontBold, fontNormal);
+&nbsp;            addTableRow(dataTable, &quot;Pacjent:&quot;, pacjent.getImie() + &quot; &quot; + pacjent.getNazwisko(), fontBold, fontNormal);
+&nbsp;            addTableRow(dataTable, &quot;PESEL:&quot;, pacjent.getPesel(), fontBold, fontNormal);
+&nbsp;            addTableRow(dataTable, &quot;Data urodzenia:&quot;, pacjent.getDataUrodzenia().toString(), fontBold, fontNormal);
+&nbsp;            addTableRow(dataTable, &quot;Adres:&quot;, pacjent.getAdres(), fontBold, fontNormal);
+&nbsp;            addTableRow(dataTable, &quot;Lekarz:&quot;, lekarz.getImie() + &quot; &quot; + lekarz.getNazwisko(), fontBold, fontNormal);
+&nbsp;            addTableRow(dataTable, &quot;Specjalizacja:&quot;, lekarz.getSpecjalizacja(), fontBold, fontNormal);
+&nbsp;            addTableRow(dataTable, &quot;Data wizyty:&quot;, wizyta.getDataWizyty().toLocalDate().toString(), fontBold, fontNormal);
+&nbsp;
+&nbsp;            document.add(dataTable);
+&nbsp;
+&nbsp;            com.itextpdf.text.Paragraph lekiTitle = new com.itextpdf.text.Paragraph(&quot;Przepisane leki i dawkowanie:&quot;, fontBold);
+&nbsp;            lekiTitle.setSpacingBefore(15);
+&nbsp;            document.add(lekiTitle);
+&nbsp;
+&nbsp;            // Tabela dla leków, dawkowania i odpłatności
+&nbsp;            com.itextpdf.text.pdf.PdfPTable lekiTable = new com.itextpdf.text.pdf.PdfPTable(3);
+&nbsp;            lekiTable.setWidthPercentage(100);
+&nbsp;            lekiTable.setWidths(new float[]{1, 2, 1});
+&nbsp;            lekiTable.setSpacingBefore(10);
+&nbsp;            lekiTable.setSpacingAfter(15);
+&nbsp;
+&nbsp;            // Nagłówki tabeli
+&nbsp;            com.itextpdf.text.pdf.PdfPCell lekHeader = new com.itextpdf.text.pdf.PdfPCell(new com.itextpdf.text.Phrase(&quot;Lek&quot;, fontBold));
+&nbsp;            lekHeader.setBackgroundColor(new com.itextpdf.text.BaseColor(240, 240, 240));
+&nbsp;            lekHeader.setPadding(5);
+&nbsp;
+&nbsp;            com.itextpdf.text.pdf.PdfPCell dawkowanieHeader = new com.itextpdf.text.pdf.PdfPCell(new com.itextpdf.text.Phrase(&quot;Dawkowanie&quot;, fontBold));
+&nbsp;            dawkowanieHeader.setBackgroundColor(new com.itextpdf.text.BaseColor(240, 240, 240));
+&nbsp;            dawkowanieHeader.setPadding(5);
+&nbsp;
+&nbsp;            com.itextpdf.text.pdf.PdfPCell odplatnoscHeader = new com.itextpdf.text.pdf.PdfPCell(new com.itextpdf.text.Phrase(&quot;Odpłatność&quot;, fontBold));
+&nbsp;            odplatnoscHeader.setBackgroundColor(new com.itextpdf.text.BaseColor(240, 240, 240));
+&nbsp;            odplatnoscHeader.setPadding(5);
+&nbsp;
+&nbsp;            lekiTable.addCell(lekHeader);
+&nbsp;            lekiTable.addCell(dawkowanieHeader);
+&nbsp;            lekiTable.addCell(odplatnoscHeader);
+&nbsp;
+&nbsp;            // Dodawanie leków do tabeli
+&nbsp;            for (Triple&lt;String, String, String&gt; lek : lekiDawkowanieOdplatnosc) {
+&nbsp;                com.itextpdf.text.pdf.PdfPCell lekCell = new com.itextpdf.text.pdf.PdfPCell(new com.itextpdf.text.Phrase(lek.getKey(), fontNormal));
+&nbsp;                lekCell.setPadding(5);
+&nbsp;                lekiTable.addCell(lekCell);
+&nbsp;
+&nbsp;                com.itextpdf.text.pdf.PdfPCell dawkowanieCell = new com.itextpdf.text.pdf.PdfPCell(new com.itextpdf.text.Phrase(lek.getValue(), fontNormal));
+&nbsp;                dawkowanieCell.setPadding(5);
+&nbsp;                lekiTable.addCell(dawkowanieCell);
+&nbsp;
+&nbsp;                com.itextpdf.text.pdf.PdfPCell odplatnoscCell = new com.itextpdf.text.pdf.PdfPCell(new com.itextpdf.text.Phrase(lek.getThird(), fontNormal));
+&nbsp;                odplatnoscCell.setPadding(5);
+&nbsp;                lekiTable.addCell(odplatnoscCell);
+&nbsp;            }
+&nbsp;
+&nbsp;            document.add(lekiTable);
+&nbsp;
+&nbsp;            if (uwagi != null &amp;&amp; !uwagi.isEmpty()) {
+&nbsp;                com.itextpdf.text.Paragraph uwagiTitle = new com.itextpdf.text.Paragraph(&quot;Uwagi:&quot;, fontBold);
+&nbsp;                uwagiTitle.setSpacingBefore(10);
+&nbsp;                document.add(uwagiTitle);
+&nbsp;
+&nbsp;                com.itextpdf.text.Paragraph uwagiContent = new com.itextpdf.text.Paragraph(uwagi, fontNormal);
+&nbsp;                uwagiContent.setIndentationLeft(20);
+&nbsp;                uwagiContent.setSpacingAfter(20);
+&nbsp;                document.add(uwagiContent);
+&nbsp;            }
+&nbsp;
+&nbsp;            com.itextpdf.text.Paragraph signature = new com.itextpdf.text.Paragraph();
+&nbsp;            signature.add(new com.itextpdf.text.Chunk(&quot;\n\n\n&quot;));
+&nbsp;            signature.add(new com.itextpdf.text.Chunk(&quot;Podpis lekarza: ___________________________&quot;, fontBold));
+&nbsp;            signature.add(new com.itextpdf.text.Chunk(&quot;\n\n&quot;));
+&nbsp;            signature.add(new com.itextpdf.text.Chunk(lekarz.getImie() + &quot; &quot; + lekarz.getNazwisko(), fontNormal));
+&nbsp;            signature.add(new com.itextpdf.text.Chunk(&quot;\n&quot;));
+&nbsp;            signature.add(new com.itextpdf.text.Chunk(lekarz.getSpecjalizacja(), fontSmall));
+&nbsp;            signature.setAlignment(com.itextpdf.text.Element.ALIGN_RIGHT);
+&nbsp;            document.add(signature);
+&nbsp;
+&nbsp;            document.close();
+&nbsp;
+&nbsp;            if (java.awt.Desktop.isDesktopSupported()) {
+&nbsp;                java.awt.Desktop.getDesktop().open(new java.io.File(fileName));
+&nbsp;            }
+&nbsp;        } catch (Exception e) {
+&nbsp;            e.printStackTrace();
+&nbsp;            showAlert(&quot;Błąd&quot;, &quot;Nie udało się wygenerować pliku PDF&quot;, Alert.AlertType.ERROR);
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    private void addTableRow(com.itextpdf.text.pdf.PdfPTable table, String label, String value,
+&nbsp;                             com.itextpdf.text.Font labelFont, com.itextpdf.text.Font valueFont) {
+&nbsp;        com.itextpdf.text.pdf.PdfPCell labelCell = new com.itextpdf.text.pdf.PdfPCell(new com.itextpdf.text.Phrase(label, labelFont));
+&nbsp;        labelCell.setBorder(com.itextpdf.text.Rectangle.NO_BORDER);
+&nbsp;        labelCell.setPaddingBottom(5);
+&nbsp;
+&nbsp;        com.itextpdf.text.pdf.PdfPCell valueCell = new com.itextpdf.text.pdf.PdfPCell(new com.itextpdf.text.Phrase(value, valueFont));
+&nbsp;        valueCell.setBorder(com.itextpdf.text.Rectangle.NO_BORDER);
+&nbsp;        valueCell.setPaddingBottom(5);
+&nbsp;
+&nbsp;        table.addCell(labelCell);
+&nbsp;        table.addCell(valueCell);
+&nbsp;    }
+&nbsp;
+&nbsp;    private void przegladajSkierowania() {
+&nbsp;        try {
+&nbsp;            File folder = new File(&quot;src/skierowaniaPDF&quot;);
+&nbsp;            File[] skierowania = folder.listFiles((dir, name) -&gt; name.toLowerCase().endsWith(&quot;.pdf&quot;));
+&nbsp;
+&nbsp;            if (skierowania == null || skierowania.length == 0) {
+&nbsp;                showAlert(&quot;Informacja&quot;, &quot;Brak skierowań w systemie&quot;, Alert.AlertType.INFORMATION);
+&nbsp;                return;
+&nbsp;            }
+&nbsp;
+&nbsp;            Arrays.sort(skierowania, (f1, f2) -&gt; Long.compare(f2.lastModified(), f1.lastModified()));
+&nbsp;
+&nbsp;            Stage dialogStage = new Stage();
+&nbsp;            dialogStage.setTitle(&quot;Lista skierowań&quot;);
+&nbsp;
+&nbsp;            VBox dialogVBox = new VBox(10);
+&nbsp;            dialogVBox.setPadding(new Insets(15));
+&nbsp;
+&nbsp;            TextField searchField = new TextField();
+&nbsp;            searchField.setPromptText(&quot;Wyszukaj skierowanie po nazwisku...&quot;);
+&nbsp;            searchField.setPrefWidth(300);
+&nbsp;
+&nbsp;            ListView&lt;String&gt; listView = new ListView&lt;&gt;();
+&nbsp;            for (File skierowanie : skierowania) {
+&nbsp;                listView.getItems().add(skierowanie.getName());
+&nbsp;            }
+&nbsp;
+&nbsp;            searchField.textProperty().addListener((obs, oldVal, newVal) -&gt; {
+&nbsp;                listView.getItems().clear();
+&nbsp;                for (File skierowanie : skierowania) {
+&nbsp;                    if (skierowanie.getName().toLowerCase().contains(newVal.toLowerCase())) {
+&nbsp;                        listView.getItems().add(skierowanie.getName());
+&nbsp;                    }
+&nbsp;                }
+&nbsp;            });
+&nbsp;
+&nbsp;            listView.setOnMouseClicked(event -&gt; {
+&nbsp;                if (event.getClickCount() == 2) {
+&nbsp;                    String selected = listView.getSelectionModel().getSelectedItem();
+&nbsp;                    if (selected != null) {
+&nbsp;                        try {
+&nbsp;                            Desktop.getDesktop().open(new File(folder, selected));
+&nbsp;                        } catch (IOException e) {
+&nbsp;                            showAlert(&quot;Błąd&quot;, &quot;Nie można otworzyć pliku&quot;, Alert.AlertType.ERROR);
+&nbsp;                        }
+&nbsp;                    }
+&nbsp;                }
+&nbsp;            });
+&nbsp;
+&nbsp;            Button openBtn = new Button(&quot;Otwórz wybrane&quot;);
+&nbsp;            openBtn.setOnAction(e -&gt; {
+&nbsp;                String selected = listView.getSelectionModel().getSelectedItem();
+&nbsp;                if (selected != null) {
+&nbsp;                    try {
+&nbsp;                        Desktop.getDesktop().open(new File(folder, selected));
+&nbsp;                    } catch (IOException ex) {
+&nbsp;                        showAlert(&quot;Błąd&quot;, &quot;Nie można otworzyć pliku&quot;, Alert.AlertType.ERROR);
+&nbsp;                    }
+&nbsp;                }
+&nbsp;            });
+&nbsp;
+&nbsp;            dialogVBox.getChildren().addAll(searchField, listView, openBtn);
+&nbsp;
+&nbsp;            Scene scene = new Scene(dialogVBox, 400, 300);
+&nbsp;            dialogStage.setScene(scene);
+&nbsp;            dialogStage.initModality(Modality.APPLICATION_MODAL);
+&nbsp;            dialogStage.showAndWait();
+&nbsp;
+&nbsp;        } catch (Exception e) {
+&nbsp;            showAlert(&quot;Błąd&quot;, &quot;Błąd podczas wczytywania skierowań: &quot; + e.getMessage(), Alert.AlertType.ERROR);
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    private void przegladajRecepty() {
+&nbsp;        try {
+&nbsp;            // Pobieramy recepty z bazy danych
+&nbsp;            ReceptaDAO receptaDAO = new ReceptaDAO();
+&nbsp;            List&lt;Wizyta&gt; wizyty = new ArrayList&lt;&gt;();
+&nbsp;
+&nbsp;            // Pobieramy wszystkie wizyty lekarza
+&nbsp;            WizytaDAO wizytaDAO = new WizytaDAO();
+&nbsp;            wizyty = wizytaDAO.getWizytyDlaLekarza(idLekarza);
+&nbsp;
+&nbsp;            // Lista przechowująca wszystkie recepty
+&nbsp;            List&lt;Recepta&gt; listaRecept = new ArrayList&lt;&gt;();
+&nbsp;            Map&lt;Integer, Wizyta&gt; mapaWizyt = new HashMap&lt;&gt;();
+&nbsp;
+&nbsp;            // Pobieramy recepty dla każdej wizyty
+&nbsp;            for (Wizyta wizyta : wizyty) {
+&nbsp;                List&lt;Recepta&gt; receptyWizyty = receptaDAO.getReceptyDlaWizyty(wizyta.getId());
+&nbsp;                listaRecept.addAll(receptyWizyty);
+&nbsp;                for (Recepta recepta : receptyWizyty) {
+&nbsp;                    mapaWizyt.put(recepta.getId(), wizyta);
+&nbsp;                }
+&nbsp;            }
+&nbsp;
+&nbsp;            if (listaRecept.isEmpty()) {
+&nbsp;                showAlert(&quot;Informacja&quot;, &quot;Brak recept w systemie&quot;, Alert.AlertType.INFORMATION);
+&nbsp;                return;
+&nbsp;            }
+&nbsp;
+&nbsp;            // Sortujemy recepty po ID (najnowsze pierwsze)
+&nbsp;            listaRecept.sort((r1, r2) -&gt; Integer.compare(r2.getId(), r1.getId()));
+&nbsp;
+&nbsp;            Stage dialogStage = new Stage();
+&nbsp;            dialogStage.setTitle(&quot;Lista recept&quot;);
+&nbsp;
+&nbsp;            VBox dialogVBox = new VBox(10);
+&nbsp;            dialogVBox.setPadding(new Insets(15));
+&nbsp;
+&nbsp;            TextField searchField = new TextField();
+&nbsp;            searchField.setPromptText(&quot;Wyszukaj receptę po lekach...&quot;);
+&nbsp;            searchField.setPrefWidth(300);
+&nbsp;
+&nbsp;            // Tworzymy TableView dla recept z kolumnami
+&nbsp;            TableView&lt;Recepta&gt; receptaTable = new TableView&lt;&gt;();
+&nbsp;            receptaTable.setPrefHeight(400);
+&nbsp;
+&nbsp;            TableColumn&lt;Recepta, Integer&gt; idCol = new TableColumn&lt;&gt;(&quot;ID&quot;);
+&nbsp;            idCol.setCellValueFactory(new PropertyValueFactory&lt;&gt;(&quot;id&quot;));
+&nbsp;            idCol.setPrefWidth(40);
+&nbsp;
+&nbsp;            TableColumn&lt;Recepta, String&gt; lekiCol = new TableColumn&lt;&gt;(&quot;Leki&quot;);
+&nbsp;            lekiCol.setCellValueFactory(new PropertyValueFactory&lt;&gt;(&quot;leki&quot;));
+&nbsp;            lekiCol.setPrefWidth(150);
+&nbsp;
+&nbsp;            TableColumn&lt;Recepta, String&gt; dawkowanieCol = new TableColumn&lt;&gt;(&quot;Dawkowanie&quot;);
+&nbsp;            dawkowanieCol.setCellValueFactory(new PropertyValueFactory&lt;&gt;(&quot;dawkowanie&quot;));
+&nbsp;            dawkowanieCol.setPrefWidth(150);
+&nbsp;
+&nbsp;            TableColumn&lt;Recepta, String&gt; odplatnoscCol = new TableColumn&lt;&gt;(&quot;Odpłatność&quot;);
+&nbsp;            odplatnoscCol.setCellValueFactory(new PropertyValueFactory&lt;&gt;(&quot;odplatnosc&quot;));
+&nbsp;            odplatnoscCol.setPrefWidth(100);
+&nbsp;
+&nbsp;            TableColumn&lt;Recepta, String&gt; uwagiCol = new TableColumn&lt;&gt;(&quot;Uwagi&quot;);
+&nbsp;            uwagiCol.setCellValueFactory(new PropertyValueFactory&lt;&gt;(&quot;uwagi&quot;));
+&nbsp;            uwagiCol.setPrefWidth(150);
+&nbsp;
+&nbsp;            receptaTable.getColumns().addAll(idCol, lekiCol, dawkowanieCol, odplatnoscCol, uwagiCol);
+&nbsp;            receptaTable.getItems().addAll(listaRecept);
+&nbsp;
+&nbsp;            // Filtrowanie recept po wpisanym tekście
+&nbsp;            FilteredList&lt;Recepta&gt; filteredList = new FilteredList&lt;&gt;(FXCollections.observableArrayList(listaRecept), p -&gt; true);
+&nbsp;
+&nbsp;            searchField.textProperty().addListener((obs, oldVal, newVal) -&gt; {
+&nbsp;                filteredList.setPredicate(recepta -&gt; {
+&nbsp;                    if (newVal == null || newVal.isEmpty()) {
+&nbsp;                        return true;
+&nbsp;                    }
+&nbsp;
+&nbsp;                    String lowerCaseFilter = newVal.toLowerCase();
+&nbsp;                    if (recepta.getLeki().toLowerCase().contains(lowerCaseFilter)) {
+&nbsp;                        return true;
+&nbsp;                    } else if (recepta.getDawkowanie().toLowerCase().contains(lowerCaseFilter)) {
+&nbsp;                        return true;
+&nbsp;                    } else if (recepta.getOdplatnosc().toLowerCase().contains(lowerCaseFilter)) {
+&nbsp;                        return true;
+&nbsp;                    } else if (recepta.getUwagi() != null &amp;&amp; recepta.getUwagi().toLowerCase().contains(lowerCaseFilter)) {
+&nbsp;                        return true;
+&nbsp;                    }
+&nbsp;                    return false;
+&nbsp;                });
+&nbsp;                receptaTable.setItems(filteredList);
+&nbsp;            });
+&nbsp;
+&nbsp;            receptaTable.setItems(filteredList);
+&nbsp;
+&nbsp;            // Podwójne kliknięcie otwiera receptę do edycji
+&nbsp;            receptaTable.setOnMouseClicked(event -&gt; {
+&nbsp;                if (event.getClickCount() == 2) {
+&nbsp;                    Recepta selectedRecepta = receptaTable.getSelectionModel().getSelectedItem();
+&nbsp;                    if (selectedRecepta != null) {
+&nbsp;                        otworzFormularzEdycjiRecepty(selectedRecepta, mapaWizyt.get(selectedRecepta.getId()), dialogStage);
+&nbsp;                    }
+&nbsp;                }
+&nbsp;            });
+&nbsp;
+&nbsp;            // Przyciski akcji
+&nbsp;            HBox buttonBar = new HBox(10);
+&nbsp;
+&nbsp;            Button editBtn = new Button(&quot;Edytuj receptę&quot;);
+&nbsp;            editBtn.setOnAction(e -&gt; {
+&nbsp;                Recepta selectedRecepta = receptaTable.getSelectionModel().getSelectedItem();
+&nbsp;                if (selectedRecepta != null) {
+&nbsp;                    otworzFormularzEdycjiRecepty(selectedRecepta, mapaWizyt.get(selectedRecepta.getId()), dialogStage);
+&nbsp;                } else {
+&nbsp;                    showAlert(&quot;Informacja&quot;, &quot;Wybierz receptę do edycji&quot;, Alert.AlertType.INFORMATION);
+&nbsp;                }
+&nbsp;            });
+&nbsp;
+&nbsp;            Button showPdfBtn = new Button(&quot;Podgląd PDF&quot;);
+&nbsp;            showPdfBtn.setOnAction(e -&gt; {
+&nbsp;                Recepta selectedRecepta = receptaTable.getSelectionModel().getSelectedItem();
+&nbsp;                if (selectedRecepta != null) {
+&nbsp;                    // Pobieramy dane pacjenta i lekarza dla wizyty
+&nbsp;                    Wizyta wizyta = mapaWizyt.get(selectedRecepta.getId());
+&nbsp;                    if (wizyta != null) {
+&nbsp;                        try {
+&nbsp;                            // Generujemy nowy PDF recepty
+&nbsp;                            List&lt;Triple&lt;String, String, String&gt;&gt; lekiDawkowanieOdplatnosc = new ArrayList&lt;&gt;();
+&nbsp;                            lekiDawkowanieOdplatnosc.add(new Triple&lt;&gt;(selectedRecepta.getLeki(), 
+&nbsp;                                                                    selectedRecepta.getDawkowanie(), 
+&nbsp;                                                                    selectedRecepta.getOdplatnosc()));
+&nbsp;
+&nbsp;                            generujPDFRecepty(wizyta, lekiDawkowanieOdplatnosc, selectedRecepta.getUwagi());
+&nbsp;                        } catch (Exception ex) {
+&nbsp;                            showAlert(&quot;Błąd&quot;, &quot;Nie można wygenerować podglądu recepty: &quot; + ex.getMessage(), Alert.AlertType.ERROR);
+&nbsp;                        }
+&nbsp;                    }
+&nbsp;                } else {
+&nbsp;                    showAlert(&quot;Informacja&quot;, &quot;Wybierz receptę do podglądu&quot;, Alert.AlertType.INFORMATION);
+&nbsp;                }
+&nbsp;            });
+&nbsp;
+&nbsp;            Button deleteBtn = new Button(&quot;Usuń receptę&quot;);
+&nbsp;            deleteBtn.setStyle(&quot;-fx-background-color: #e74c3c; -fx-text-fill: white;&quot;);
+&nbsp;            deleteBtn.setOnAction(e -&gt; {
+&nbsp;                Recepta selectedRecepta = receptaTable.getSelectionModel().getSelectedItem();
+&nbsp;                if (selectedRecepta != null) {
+&nbsp;                    Alert confirmDialog = new Alert(Alert.AlertType.CONFIRMATION);
+&nbsp;                    confirmDialog.setTitle(&quot;Potwierdzenie&quot;);
+&nbsp;                    confirmDialog.setHeaderText(&quot;Usuwanie recepty&quot;);
+&nbsp;                    confirmDialog.setContentText(&quot;Czy na pewno chcesz usunąć wybraną receptę?&quot;);
+&nbsp;
+&nbsp;                    Optional&lt;ButtonType&gt; result = confirmDialog.showAndWait();
+&nbsp;                    if (result.isPresent() &amp;&amp; result.get() == ButtonType.OK) {
+&nbsp;                        ReceptaDAO dao = new ReceptaDAO();
+&nbsp;                        if (dao.usunRecepte(selectedRecepta.getId())) {
+&nbsp;                            filteredList.getSource().remove(selectedRecepta);
+&nbsp;                            receptaTable.refresh();
+&nbsp;                            showAlert(&quot;Sukces&quot;, &quot;Recepta została usunięta&quot;, Alert.AlertType.INFORMATION);
+&nbsp;                        } else {
+&nbsp;                            showAlert(&quot;Błąd&quot;, &quot;Nie udało się usunąć recepty&quot;, Alert.AlertType.ERROR);
+&nbsp;                        }
+&nbsp;                    }
+&nbsp;                } else {
+&nbsp;                    showAlert(&quot;Informacja&quot;, &quot;Wybierz receptę do usunięcia&quot;, Alert.AlertType.INFORMATION);
+&nbsp;                }
+&nbsp;            });
+&nbsp;
+&nbsp;            buttonBar.getChildren().addAll(editBtn, showPdfBtn, deleteBtn);
+&nbsp;            buttonBar.setAlignment(Pos.CENTER);
+&nbsp;
+&nbsp;            dialogVBox.getChildren().addAll(searchField, receptaTable, buttonBar);
+&nbsp;
+&nbsp;            Scene scene = new Scene(dialogVBox, 650, 500);
+&nbsp;            dialogStage.setScene(scene);
+&nbsp;            dialogStage.initModality(Modality.APPLICATION_MODAL);
+&nbsp;            dialogStage.showAndWait();
+&nbsp;
+&nbsp;        } catch (Exception e) {
+&nbsp;            e.printStackTrace();
+&nbsp;            showAlert(&quot;Błąd&quot;, &quot;Błąd podczas wczytywania recept: &quot; + e.getMessage(), Alert.AlertType.ERROR);
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    private boolean czyMaSkierowanie(Wizyta wizyta) {
+&nbsp;        File folder = new File(&quot;src/skierowaniaPDF&quot;);
+&nbsp;        if (!folder.exists()) {
+&nbsp;            return false;
+&nbsp;        }
+&nbsp;
+&nbsp;        PacjentDAO pacjentDAO = new PacjentDAO();
+&nbsp;        Pacjent pacjent = pacjentDAO.getPacjentById(wizyta.getIdPacjenta());
+&nbsp;
+&nbsp;        if (pacjent == null) {
+&nbsp;            return false;
+&nbsp;        }
+&nbsp;
+&nbsp;        String safeNazwisko = pacjent.getNazwisko().replace(&quot; &quot;, &quot;_&quot;)
+&nbsp;                .replace(&quot;ł&quot;, &quot;l&quot;).replace(&quot;Ł&quot;, &quot;L&quot;)
+&nbsp;                .replace(&quot;ż&quot;, &quot;z&quot;).replace(&quot;Ż&quot;, &quot;Z&quot;)
+&nbsp;                .replace(&quot;ź&quot;, &quot;z&quot;).replace(&quot;Ź&quot;, &quot;Z&quot;)
+&nbsp;                .replace(&quot;ć&quot;, &quot;c&quot;).replace(&quot;Ć&quot;, &quot;C&quot;)
+&nbsp;                .replace(&quot;ę&quot;, &quot;e&quot;).replace(&quot;Ę&quot;, &quot;E&quot;)
+&nbsp;                .replace(&quot;ś&quot;, &quot;s&quot;).replace(&quot;Ś&quot;, &quot;S&quot;)
+&nbsp;                .replace(&quot;ą&quot;, &quot;a&quot;).replace(&quot;Ą&quot;, &quot;A&quot;)
+&nbsp;                .replace(&quot;ń&quot;, &quot;n&quot;).replace(&quot;Ń&quot;, &quot;N&quot;)
+&nbsp;                .replace(&quot;ó&quot;, &quot;o&quot;).replace(&quot;Ó&quot;, &quot;O&quot;);
+&nbsp;
+&nbsp;        String expectedFileNameStart = &quot;Skierowanie_&quot; + safeNazwisko + &quot;_&quot; + wizyta.getDataWizyty().toLocalDate();
+&nbsp;
+&nbsp;        File[] matchingFiles = folder.listFiles((dir, name) -&gt;
+&nbsp;                name.startsWith(expectedFileNameStart) &amp;&amp; name.toLowerCase().endsWith(&quot;.pdf&quot;));
+&nbsp;
+&nbsp;        return matchingFiles != null &amp;&amp; matchingFiles.length &gt; 0;
+&nbsp;    }
+&nbsp;
+&nbsp;    private boolean czyMaRecepte(Wizyta wizyta) {
+&nbsp;        File folder = new File(&quot;src/receptyPDF&quot;);
+&nbsp;        if (!folder.exists()) {
+&nbsp;            return false;
+&nbsp;        }
+&nbsp;
+&nbsp;        PacjentDAO pacjentDAO = new PacjentDAO();
+&nbsp;        Pacjent pacjent = pacjentDAO.getPacjentById(wizyta.getIdPacjenta());
+&nbsp;
+&nbsp;        if (pacjent == null) {
+&nbsp;            return false;
+&nbsp;        }
+&nbsp;
+&nbsp;        String safeNazwisko = pacjent.getNazwisko().replace(&quot; &quot;, &quot;_&quot;)
+&nbsp;                .replace(&quot;ł&quot;, &quot;l&quot;).replace(&quot;Ł&quot;, &quot;L&quot;)
+&nbsp;                .replace(&quot;ż&quot;, &quot;z&quot;).replace(&quot;Ż&quot;, &quot;Z&quot;)
+&nbsp;                .replace(&quot;ź&quot;, &quot;z&quot;).replace(&quot;Ź&quot;, &quot;Z&quot;)
+&nbsp;                .replace(&quot;ć&quot;, &quot;c&quot;).replace(&quot;Ć&quot;, &quot;C&quot;)
+&nbsp;                .replace(&quot;ę&quot;, &quot;e&quot;).replace(&quot;Ę&quot;, &quot;E&quot;)
+&nbsp;                .replace(&quot;ś&quot;, &quot;s&quot;).replace(&quot;Ś&quot;, &quot;S&quot;)
+&nbsp;                .replace(&quot;ą&quot;, &quot;a&quot;).replace(&quot;Ą&quot;, &quot;A&quot;)
+&nbsp;                .replace(&quot;ń&quot;, &quot;n&quot;).replace(&quot;Ń&quot;, &quot;N&quot;)
+&nbsp;                .replace(&quot;ó&quot;, &quot;o&quot;).replace(&quot;Ó&quot;, &quot;O&quot;);
+&nbsp;
+&nbsp;        String expectedFileNameStart = &quot;Recepta_&quot; + safeNazwisko + &quot;_&quot; + wizyta.getDataWizyty().toLocalDate();
+&nbsp;
+&nbsp;        File[] matchingFiles = folder.listFiles((dir, name) -&gt;
+&nbsp;                name.startsWith(expectedFileNameStart) &amp;&amp; name.toLowerCase().endsWith(&quot;.pdf&quot;));
+&nbsp;
+&nbsp;        return matchingFiles != null &amp;&amp; matchingFiles.length &gt; 0;
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2025-06-02 17:41</div>
+</div>
+</body>
+</html>
