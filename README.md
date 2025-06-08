@@ -113,6 +113,8 @@ Gość
   - Lekarze – korzystają z aplikacji do przeglądania historii pacjentów, wystawiania recept i skierowań, zarządzania harmonogramem wizyt.
   - Recepcjoniści – rejestrują pacjentów, umawiają wizyty, przeglądają harmonogramy lekarzy.
   - Pacjenci – korzystają z systemu poprzez rejestrację wizyt, przeglądanie swojej dokumentacji medycznej.
+
+
  Interesariusze zewnętrzni 
   - Placówki medyczne – korzystające z aplikacji do poprawy jakości zarządzania i obsługi pacjentów.
   - Dostawcy technologii – zapewniają infrastrukturę, serwery, wsparcie techniczne.
