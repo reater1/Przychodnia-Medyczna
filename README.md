@@ -112,8 +112,7 @@ Gość
   - Administratorzy – zarządzają użytkownikami, konfigurują system, monitorują jego działanie.
   - Lekarze – korzystają z aplikacji do przeglądania historii pacjentów, wystawiania recept i skierowań, zarządzania harmonogramem wizyt.
   - Recepcjoniści – rejestrują pacjentów, umawiają wizyty, przeglądają harmonogramy lekarzy.
-  - Pacjenci – korzystają z systemu poprzez rejestrację wizyt, przeglądanie swojej dokumentacji medycznej.
-
+  - Pacjenci - inni użytkownicy systemu mogą ustalać dla nich wizyty i generować recepty/skierowania
 
  Interesariusze zewnętrzni 
   - Placówki medyczne – korzystające z aplikacji do poprawy jakości zarządzania i obsługi pacjentów.
