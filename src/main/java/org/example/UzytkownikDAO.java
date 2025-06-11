@@ -143,4 +143,41 @@ public class UzytkownikDAO {
 
         return -1;
     }
+
+    // Nowa metoda do aktualizacji danych użytkownika
+    public boolean aktualizujUzytkownika(Uzytkownik uzytkownik) {
+        // Sprawdzamy, czy hasło ma być aktualizowane
+        if (uzytkownik.getHaslo() != null && !uzytkownik.getHaslo().isEmpty()) {
+            // Aktualizacja z hasłem
+            String sql = "UPDATE Uzytkownik SET imie = ?, nazwisko = ?, email = ?, haslo = ? WHERE id_uzytkownika = ?";
+
+            try (PreparedStatement stmt = connection.prepareStatement(sql)) {
+                stmt.setString(1, uzytkownik.getImie());
+                stmt.setString(2, uzytkownik.getNazwisko());
+                stmt.setString(3, uzytkownik.getEmail());
+                stmt.setString(4, uzytkownik.getHaslo());
+                stmt.setInt(5, uzytkownik.getId());
+
+                return stmt.executeUpdate() > 0;
+            } catch (SQLException e) {
+                System.out.println("Błąd aktualizacji użytkownika z hasłem: " + e.getMessage());
+                return false;
+            }
+        } else {
+            // Aktualizacja bez hasła
+            String sql = "UPDATE Uzytkownik SET imie = ?, nazwisko = ?, email = ? WHERE id_uzytkownika = ?";
+
+            try (PreparedStatement stmt = connection.prepareStatement(sql)) {
+                stmt.setString(1, uzytkownik.getImie());
+                stmt.setString(2, uzytkownik.getNazwisko());
+                stmt.setString(3, uzytkownik.getEmail());
+                stmt.setInt(4, uzytkownik.getId());
+
+                return stmt.executeUpdate() > 0;
+            } catch (SQLException e) {
+                System.out.println("Błąd aktualizacji użytkownika bez hasła: " + e.getMessage());
+                return false;
+            }
+        }
+    }
 }

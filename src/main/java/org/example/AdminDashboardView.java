@@ -852,6 +852,10 @@ public class AdminDashboardView {
 
                 Button usunBtn = new Button("Usuń");
                 usunBtn.setStyle("-fx-background-color: #E74C3C; -fx-text-fill: white;");
+                
+                // Nowy przycisk "Edytuj"
+                Button edytujBtn = new Button("Edytuj");
+                edytujBtn.setStyle("-fx-background-color: #2980B9; -fx-text-fill: white;");
 
                 usunBtn.setOnAction(ev -> {
                     // Sprawdzenie czy użytkownik nie próbuje usunąć swojego własnego konta
@@ -871,8 +875,13 @@ public class AdminDashboardView {
                         new Alert(Alert.AlertType.ERROR, "Nie udało się usunąć użytkownika.").showAndWait();
                     }
                 });
+                
+                // Obsługa przycisku "Edytuj"
+                edytujBtn.setOnAction(ev -> {
+                    pokazFormularzEdycjiUzytkownika(centerContent, uzytkownik, manageUsersBtn);
+                });
 
-                HBox btns = new HBox(10, usunBtn);
+                HBox btns = new HBox(10, edytujBtn, usunBtn);
                 userBox.getChildren().addAll(infoLabel, btns);
                 listContainer.getChildren().add(userBox);
             });
@@ -910,6 +919,10 @@ public class AdminDashboardView {
 
                     Button usunBtn = new Button("Usuń");
                     usunBtn.setStyle("-fx-background-color: #E74C3C; -fx-text-fill: white;");
+                    
+                    // Nowy przycisk "Edytuj" również w wynikach wyszukiwania
+                    Button edytujBtn = new Button("Edytuj");
+                    edytujBtn.setStyle("-fx-background-color: #2980B9; -fx-text-fill: white;");
 
                     usunBtn.setOnAction(ev -> {
                         // Sprawdzenie czy użytkownik nie próbuje usunąć swojego własnego konta
@@ -929,8 +942,13 @@ public class AdminDashboardView {
                             new Alert(Alert.AlertType.ERROR, "Nie udało się usunąć użytkownika.").showAndWait();
                         }
                     });
+                    
+                    // Obsługa przycisku "Edytuj"
+                    edytujBtn.setOnAction(ev -> {
+                        pokazFormularzEdycjiUzytkownika(centerContent, uzytkownik, manageUsersBtn);
+                    });
 
-                    HBox btns = new HBox(10, usunBtn);
+                    HBox btns = new HBox(10, edytujBtn, usunBtn);
                     userBox.getChildren().addAll(infoLabel, btns);
                     listContainer.getChildren().add(userBox);
                 });
@@ -1378,5 +1396,114 @@ public class AdminDashboardView {
                 -fx-cursor: hand;
         """));
         return button;
+    }
+
+    // Nowa metoda do wyświetlania formularza edycji użytkownika
+    public static void pokazFormularzEdycjiUzytkownika(StackPane centerContent, Uzytkownik uzytkownik, Button refreshBtn) {
+        centerContent.getChildren().clear();
+
+        Label formTitle = new Label("✏️ Edytuj użytkownika");
+        formTitle.setFont(new Font("Segoe UI Semibold", 24));
+        formTitle.setTextFill(Color.web("#2C3E50"));
+
+        GridPane formGrid = new GridPane();
+        formGrid.setHgap(20);
+        formGrid.setVgap(15);
+        formGrid.setPadding(new Insets(20));
+
+        TextField imieField = new TextField(uzytkownik.getImie());
+        stylPole(imieField);
+
+        TextField nazwiskoField = new TextField(uzytkownik.getNazwisko());
+        stylPole(nazwiskoField);
+
+        TextField emailField = new TextField(uzytkownik.getEmail());
+        stylPole(emailField);
+
+        PasswordField hasloField = new PasswordField();
+        hasloField.setPromptText("puste aby zostawić");
+        stylPole(hasloField);
+
+        Label rolaLabel = new Label(uzytkownik.getRola());
+        rolaLabel.setFont(new Font("Segoe UI", 14));
+        rolaLabel.setStyle("-fx-font-weight: bold;");
+
+        formGrid.add(new Label("Imię:"), 0, 0); formGrid.add(imieField, 1, 0);
+        formGrid.add(new Label("Nazwisko:"), 0, 1); formGrid.add(nazwiskoField, 1, 1);
+        formGrid.add(new Label("Email:"), 0, 2); formGrid.add(emailField, 1, 2);
+        formGrid.add(new Label("Nowe hasło:"), 0, 3); formGrid.add(hasloField, 1, 3);
+        formGrid.add(new Label("Rola:"), 0, 4); formGrid.add(rolaLabel, 1, 4);
+
+        Button saveBtn = new Button("💾 Zapisz zmiany");
+        saveBtn.setFont(new Font("Segoe UI", 16));
+        saveBtn.setStyle("""
+                -fx-background-color: #2980B9;
+                -fx-text-fill: white;
+                -fx-padding: 10 20;
+                -fx-background-radius: 8;
+                -fx-cursor: hand;
+        """);
+
+        Button cancelBtn = new Button("🔙 Anuluj");
+        cancelBtn.setFont(new Font("Segoe UI", 16));
+        cancelBtn.setStyle("""
+                -fx-background-color: #95a5a6;
+                -fx-text-fill: white;
+                -fx-padding: 10 20;
+                -fx-background-radius: 8;
+                -fx-cursor: hand;
+        """);
+
+        HBox buttonBox = new HBox(10, saveBtn, cancelBtn);
+
+        Label status = new Label();
+
+        saveBtn.setOnAction(e -> {
+            // Walidacja pól
+            if (imieField.getText().isEmpty() || nazwiskoField.getText().isEmpty() || emailField.getText().isEmpty()) {
+                status.setTextFill(Color.RED);
+                status.setText("❌ Imię, nazwisko i email nie mogą być puste.");
+                return;
+            }
+
+            // Aktualizacja danych użytkownika
+            uzytkownik.setImie(imieField.getText());
+            uzytkownik.setNazwisko(nazwiskoField.getText());
+            uzytkownik.setEmail(emailField.getText());
+
+            // Warunek: jeśli hasło nie jest puste, zaktualizuj również hasło
+            String noweHaslo = hasloField.getText();
+            if (!noweHaslo.isEmpty()) {
+                uzytkownik.setHaslo(noweHaslo);
+            }
+
+            // Zapisz zmiany w bazie danych
+            UzytkownikDAO dao = new UzytkownikDAO();
+            boolean success = dao.aktualizujUzytkownika(uzytkownik);
+
+            if (success) {
+                status.setTextFill(Color.GREEN);
+                status.setText("✅ Zapisano zmiany!");
+                
+                // Dodajemy opóźnienie, żeby użytkownik zobaczył komunikat o sukcesie
+                new Thread(() -> {
+                    try {
+                        Thread.sleep(1500);
+                        Platform.runLater(() -> refreshBtn.fire()); // Odświeżenie widoku listy użytkowników
+                    } catch (InterruptedException ex) {
+                        ex.printStackTrace();
+                    }
+                }).start();
+            } else {
+                status.setTextFill(Color.RED);
+                status.setText("❌ Nie udało się zapisać zmian.");
+            }
+        });
+
+        cancelBtn.setOnAction(e -> refreshBtn.fire());
+
+        VBox layout = new VBox(20, formTitle, formGrid, buttonBox, status);
+        layout.setPadding(new Insets(40));
+        centerContent.getChildren().add(layout);
     }
 }
