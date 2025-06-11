@@ -586,6 +586,32 @@ public class DashboardView {
                 confirmBtn.setVisible(newVal != null && selectedDateTime[0] != null);
             });
 
+            // Składanie interfejsu
+            patientBox.getChildren().addAll(searchField, patientsList);
+            
+            // Zmniejszamy padding i ustawiamy mniejsze odstępy między elementami
+            mainContainer.setSpacing(10); // Zmniejszamy odstęp między elementami
+            mainContainer.setPadding(new Insets(15, 15, 5, 15)); // Zmniejszamy dolny margines
+            
+            mainContainer.getChildren().addAll(
+                    sectionTitle,
+                    specjalizacjaBox,
+                    new Separator(),
+                    step1Label,
+                    lekarzComboBox,
+                    step2Label,
+                    dateTimeBox,
+                    step3Label,
+                    patientBox,
+                    confirmBtn,
+                    statusLabel
+            );
+            
+            ScrollPane scrollPane = new ScrollPane(mainContainer);
+            scrollPane.setFitToWidth(true);
+            scrollPane.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
+            centerContent.getChildren().add(scrollPane);
+            
             // Obsługa potwierdzenia wizyty
             confirmBtn.setOnAction(event -> {
                 Pacjent selectedPatient = patientsList.getSelectionModel().getSelectedItem();
@@ -601,11 +627,12 @@ public class DashboardView {
                 WizytaDAO wizytaDAO = new WizytaDAO();
 
                 if (wizytaDAO.dodajWizyte(wizyta)) {
-                    statusLabel.setText("Wizyta umówiona!\n" +
-                            "Lekarz: " + selectedDoctor.getImie() + " " + selectedDoctor.getNazwisko() + "\n" +
-                            "Pacjent: " + selectedPatient.getImie() + " " + selectedPatient.getNazwisko() + "\n" +
-                            "Termin: " + selectedDateTime[0].toLocalDate() + " " + selectedDateTime[0].toLocalTime());
+                    // Bardziej kompaktowy komunikat o powodzeniu
+                    statusLabel.setText("✅ Wizyta umówiona! Lekarz: " + selectedDoctor.getImie() + " " + selectedDoctor.getNazwisko() + 
+                                      ", Pacjent: " + selectedPatient.getImie() + " " + selectedPatient.getNazwisko() + 
+                                      ", Data: " + selectedDateTime[0].toLocalDate() + " " + selectedDateTime[0].toLocalTime());
                     statusLabel.setTextFill(Color.GREEN);
+                    statusLabel.setWrapText(true); // Włączamy zawijanie tekstu
 
                     // Reset formularza
                     lekarzComboBox.getSelectionModel().clearSelection();
@@ -626,24 +653,10 @@ public class DashboardView {
                     statusLabel.setText("Błąd podczas umawiania wizyty!");
                     statusLabel.setTextFill(Color.RED);
                 }
+                
+                // Przewijamy w dół, aby zobaczyć komunikat statusu
+                Platform.runLater(() -> scrollPane.setVvalue(1.0));
             });
-
-            // Składanie interfejsu
-            patientBox.getChildren().addAll(searchField, patientsList);
-            mainContainer.getChildren().addAll(
-                    sectionTitle,
-                    specjalizacjaBox,
-                    new Separator(),
-                    step1Label,
-                    lekarzComboBox,
-                    step2Label,
-                    dateTimeBox,
-                    step3Label,
-                    patientBox,
-                    confirmBtn,
-                    statusLabel
-            );
-            centerContent.getChildren().add(mainContainer);
         });
 
         patientsBtn.setOnAction(e -> {

@@ -854,6 +854,16 @@ public class AdminDashboardView {
                 usunBtn.setStyle("-fx-background-color: #E74C3C; -fx-text-fill: white;");
 
                 usunBtn.setOnAction(ev -> {
+                    // Sprawdzenie czy użytkownik nie próbuje usunąć swojego własnego konta
+                    if (uzytkownik.getEmail().equals(username)) {
+                        Alert alert = new Alert(Alert.AlertType.WARNING);
+                        alert.setTitle("Operacja niedozwolona");
+                        alert.setHeaderText(null);
+                        alert.setContentText("Nie możesz usunąć swojego własnego konta!");
+                        alert.showAndWait();
+                        return;
+                    }
+                    
                     boolean success = uzytkownikDAO.usunUzytkownika(uzytkownik.getId());
                     if (success) {
                         manageUsersBtn.fire(); // Odśwież widok
@@ -902,6 +912,16 @@ public class AdminDashboardView {
                     usunBtn.setStyle("-fx-background-color: #E74C3C; -fx-text-fill: white;");
 
                     usunBtn.setOnAction(ev -> {
+                        // Sprawdzenie czy użytkownik nie próbuje usunąć swojego własnego konta
+                        if (uzytkownik.getEmail().equals(username)) {
+                            Alert alert = new Alert(Alert.AlertType.WARNING);
+                            alert.setTitle("Operacja niedozwolona");
+                            alert.setHeaderText(null);
+                            alert.setContentText("Nie możesz usunąć swojego własnego konta!");
+                            alert.showAndWait();
+                            return;
+                        }
+                        
                         boolean success = uzytkownikDAO.usunUzytkownika(uzytkownik.getId());
                         if (success) {
                             manageUsersBtn.fire(); // Odśwież widok
