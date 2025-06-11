@@ -69,6 +69,12 @@ public class UzytkownikDAO {
 
     // --- Wersja przyjmująca 5 parametrów (GUI z niej korzysta!)
     public boolean dodajUzytkownika(String imie, String nazwisko, String email, String haslo, String rola) {
+        // Walidacja - imię i nazwisko mogą zawierać tylko litery
+        if (!imie.matches("[a-zA-ZąćęłńóśźżĄĆĘŁŃÓŚŹŻ\\s-]+") || 
+            !nazwisko.matches("[a-zA-ZąćęłńóśźżĄĆĘŁŃÓŚŹŻ\\s-]+")) {
+            return false;
+        }
+        
         String sql = "INSERT INTO Uzytkownik (imie, nazwisko, email, haslo, rola) VALUES (?, ?, ?, ?, ?)";
 
         try (PreparedStatement stmt = connection.prepareStatement(sql)) {
@@ -146,6 +152,12 @@ public class UzytkownikDAO {
 
     // Nowa metoda do aktualizacji danych użytkownika
     public boolean aktualizujUzytkownika(Uzytkownik uzytkownik) {
+        // Walidacja - imię i nazwisko mogą zawierać tylko litery
+        if (!uzytkownik.getImie().matches("[a-zA-ZąćęłńóśźżĄĆĘŁŃÓŚŹŻ\\s-]+") || 
+            !uzytkownik.getNazwisko().matches("[a-zA-ZąćęłńóśźżĄĆĘŁŃÓŚŹŻ\\s-]+")) {
+            return false;
+        }
+        
         // Sprawdzamy, czy hasło ma być aktualizowane
         if (uzytkownik.getHaslo() != null && !uzytkownik.getHaslo().isEmpty()) {
             // Aktualizacja z hasłem

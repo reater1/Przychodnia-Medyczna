@@ -100,7 +100,7 @@ public class AdminDashboardView {
             TextField nazwiskoField = new TextField();
             stylPole(nazwiskoField);
 
-            Label peselLabel = new Label("PESEL:");
+            Label peselLabel = new Label("PESEL (11 cyfr):");
             TextField peselField = new TextField();
             stylPole(peselField);
 
@@ -112,7 +112,7 @@ public class AdminDashboardView {
             TextField adresField = new TextField();
             stylPole(adresField);
 
-            Label telLabel = new Label("Numer telefonu:");
+            Label telLabel = new Label("Numer telefonu :");
             TextField telefonField = new TextField();
             stylPole(telefonField);
 
@@ -156,6 +156,34 @@ public class AdminDashboardView {
                         stylPole(field);
                     }
                 }
+                
+                // Walidacja imienia - może zawierać tylko litery
+                if (!imieField.getText().isEmpty() && !imieField.getText().matches("[a-zA-ZąćęłńóśźżĄĆĘŁŃÓŚŹŻ\\s-]+")) {
+                    imieField.setStyle(imieField.getStyle() + "-fx-border-color: red;");
+                    statusLabel.setText("❌ Pole Imię może zawierać tylko litery.");
+                    isValid = false;
+                }
+                
+                // Walidacja nazwiska - może zawierać tylko litery
+                if (!nazwiskoField.getText().isEmpty() && !nazwiskoField.getText().matches("[a-zA-ZąćęłńóśźżĄĆĘŁŃÓŚŹŻ\\s-]+")) {
+                    nazwiskoField.setStyle(nazwiskoField.getStyle() + "-fx-border-color: red;");
+                    statusLabel.setText("❌ Pole Nazwisko może zawierać tylko litery.");
+                    isValid = false;
+                }
+                
+                // Walidacja PESEL - musi mieć dokładnie 11 cyfr
+                if (peselField.getText().trim().length() != 11 || !peselField.getText().trim().matches("\\d{11}")) {
+                    peselField.setStyle(peselField.getStyle() + "-fx-border-color: red;");
+                    isValid = false;
+                    statusLabel.setText("❌ PESEL musi składać się z dokładnie 11 cyfr.");
+                }
+                
+                // Walidacja numeru telefonu - musi mieć dokładnie 9 cyfr
+                if (!telefonField.getText().trim().isEmpty() && (telefonField.getText().trim().length() != 9 || !telefonField.getText().trim().matches("\\d{9}"))) {
+                    telefonField.setStyle(telefonField.getStyle() + "-fx-border-color: red;");
+                    isValid = false;
+                    statusLabel.setText("❌ Numer telefonu musi składać się z dokładnie 9 cyfr.");
+                }
 
                 if (dataUrodzeniaPicker.getValue() == null) {
                     dataUrodzeniaPicker.setStyle("-fx-border-color: red;");
@@ -186,11 +214,34 @@ public class AdminDashboardView {
                         dataUrodzeniaPicker.setValue(null);
                     } else {
                         statusLabel.setTextFill(Color.FIREBRICK);
-                        statusLabel.setText("❌ Błąd zapisu pacjenta do bazy danych.");
+                        PacjentDAO checkDao = new PacjentDAO();
+                        if (checkDao.czyPeselIstnieje(peselField.getText())) {
+                            statusLabel.setText("❌ Pacjent z podanym numerem PESEL już istnieje w bazie.");
+                        } else {
+                            statusLabel.setText("❌ Błąd zapisu pacjenta do bazy danych.");
+                        }
                     }
                 } else {
                     statusLabel.setTextFill(Color.FIREBRICK);
-                    statusLabel.setText("❗ Uzupełnij wszystkie pola.");
+                    // Najpierw sprawdzamy czy wszystkie pola są wypełnione
+                    boolean anyEmpty = false;
+                    for (TextField field : fields) {
+                        if (field.getText().trim().isEmpty()) {
+                            anyEmpty = true;
+                            break;
+                        }
+                    }
+                    if (anyEmpty || dataUrodzeniaPicker.getValue() == null) {
+                        statusLabel.setText("❗ Uzupełnij wszystkie pola.");
+                    } else if (peselField.getText().trim().length() != 11 || !peselField.getText().trim().matches("\\d{11}")) {
+                        statusLabel.setText("❗ PESEL musi składać się z dokładnie 11 cyfr.");
+                    } else if (!imieField.getText().matches("[a-zA-ZąćęłńóśźżĄĆĘŁŃÓŚŹŻ\\s-]+")) {
+                        statusLabel.setText("❌ Pole Imię może zawierać tylko litery.");
+                    } else if (!nazwiskoField.getText().matches("[a-zA-ZąćęłńóśźżĄĆĘŁŃÓŚŹŻ\\s-]+")) {
+                        statusLabel.setText("❌ Pole Nazwisko może zawierać tylko litery.");
+                    } else if (telefonField.getText().trim().length() != 9 || !telefonField.getText().trim().matches("\\d{9}")) {
+                        statusLabel.setText("❌ Numer telefonu musi składać się z dokładnie 9 cyfr.");
+                    }
                 }
             });
 
@@ -768,6 +819,22 @@ public class AdminDashboardView {
                     }
                 }
 
+                // Walidacja imienia - może zawierać tylko litery
+                if (!imieField.getText().isEmpty() && !imieField.getText().matches("[a-zA-ZąćęłńóśźżĄĆĘŁŃÓŚŹŻ\\s-]+")) {
+                    imieField.setStyle(imieField.getStyle() + "-fx-border-color: red;");
+                    statusLabel.setTextFill(Color.FIREBRICK);
+                    statusLabel.setText("❌ Pole Imię może zawierać tylko litery.");
+                    isValid = false;
+                }
+                
+                // Walidacja nazwiska - może zawierać tylko litery
+                if (!nazwiskoField.getText().isEmpty() && !nazwiskoField.getText().matches("[a-zA-ZąćęłńóśźżĄĆĘŁŃÓŚŹŻ\\s-]+")) {
+                    nazwiskoField.setStyle(nazwiskoField.getStyle() + "-fx-border-color: red;");
+                    statusLabel.setTextFill(Color.FIREBRICK);
+                    statusLabel.setText("❌ Pole Nazwisko może zawierać tylko litery.");
+                    isValid = false;
+                }
+                
                 if (isValid) {
                     try {
                         // Najpierw dodaj użytkownika
@@ -804,6 +871,12 @@ public class AdminDashboardView {
                         statusLabel.setTextFill(Color.FIREBRICK);
                         statusLabel.setText("❌ Błąd: " + ex.getMessage());
                     }
+                } else if (!imieField.getText().matches("[a-zA-ZąćęłńóśźżĄĆĘŁŃÓŚŹŻ\\s-]+")) {
+                    statusLabel.setTextFill(Color.FIREBRICK);
+                    statusLabel.setText("❌ Pole Imię może zawierać tylko litery.");
+                } else if (!nazwiskoField.getText().matches("[a-zA-ZąćęłńóśźżĄĆĘŁŃÓŚŹŻ\\s-]+")) {
+                    statusLabel.setTextFill(Color.FIREBRICK);
+                    statusLabel.setText("❌ Pole Nazwisko może zawierać tylko litery.");
                 } else {
                     statusLabel.setTextFill(Color.FIREBRICK);
                     statusLabel.setText("❗ Uzupełnij wszystkie wymagane pola.");
@@ -1313,10 +1386,10 @@ public class AdminDashboardView {
 
         formGrid.add(new Label("Imię:"), 0, 0); formGrid.add(imieField, 1, 0);
         formGrid.add(new Label("Nazwisko:"), 0, 1); formGrid.add(nazwiskoField, 1, 1);
-        formGrid.add(new Label("PESEL:"), 0, 2); formGrid.add(peselField, 1, 2);
+        formGrid.add(new Label("PESEL (11 cyfr):"), 0, 2); formGrid.add(peselField, 1, 2);
         formGrid.add(new Label("Data urodzenia:"), 0, 3); formGrid.add(dataPicker, 1, 3);
         formGrid.add(new Label("Adres:"), 0, 4); formGrid.add(adresField, 1, 4);
-        formGrid.add(new Label("Telefon:"), 0, 5); formGrid.add(telefonField, 1, 5);
+        formGrid.add(new Label("Telefon :"), 0, 5); formGrid.add(telefonField, 1, 5);
 
         Button saveBtn = new Button("💾 Zapisz zmiany");
         saveBtn.setFont(new Font("Segoe UI", 16));
@@ -1336,8 +1409,28 @@ public class AdminDashboardView {
                     dataPicker.getValue() == null || adresField.getText().isEmpty() || telefonField.getText().isEmpty()) {
                 status.setTextFill(Color.RED);
                 status.setText("❌ Wszystkie pola muszą być wypełnione.");
+            } else if (!imieField.getText().matches("[a-zA-ZąćęłńóśźżĄĆĘŁŃÓŚŹŻ\\s-]+")) {
+                status.setTextFill(Color.RED);
+                status.setText("❌ Pole Imię może zawierać tylko litery.");
+            } else if (!nazwiskoField.getText().matches("[a-zA-ZąćęłńóśźżĄĆĘŁŃÓŚŹŻ\\s-]+")) {
+                status.setTextFill(Color.RED);
+                status.setText("❌ Pole Nazwisko może zawierać tylko litery.");
             } else {
-                // Jeśli wszystkie pola są poprawnie wypełnione, zapisujemy zmiany
+                // Walidacja PESEL - musi mieć dokładnie 11 cyfr
+            if (peselField.getText().trim().length() != 11 || !peselField.getText().trim().matches("\\d{11}")) {
+                status.setTextFill(Color.RED);
+                status.setText("❌ PESEL musi składać się z dokładnie 11 cyfr.");
+                return;
+            }
+            
+            // Walidacja numeru telefonu - musi mieć dokładnie 9 cyfr
+            if (telefonField.getText().trim().length() != 9 || !telefonField.getText().trim().matches("\\d{9}")) {
+                status.setTextFill(Color.RED);
+                status.setText("❌ Numer telefonu musi składać się z dokładnie 9 cyfr.");
+                return;
+            }
+            
+            // Jeśli wszystkie pola są poprawnie wypełnione, zapisujemy zmiany
                 pacjent.setImie(imieField.getText());
                 pacjent.setNazwisko(nazwiskoField.getText());
                 pacjent.setPesel(peselField.getText());
@@ -1346,7 +1439,10 @@ public class AdminDashboardView {
                 pacjent.setTelefon(telefonField.getText());
 
                 PacjentDAO dao = new PacjentDAO();
-                if (dao.edytujPacjenta(pacjent)) {
+                if (dao.czyPeselIstniejeUInnego(pacjent.getPesel(), pacjent.getId())) {
+                    status.setTextFill(Color.RED);
+                    status.setText("❌ Pacjent z podanym numerem PESEL już istnieje w bazie.");
+                } else if (dao.edytujPacjenta(pacjent)) {
                     status.setTextFill(Color.GREEN);
                     status.setText("✅ Zapisano zmiany!");
                 } else {
@@ -1463,6 +1559,20 @@ public class AdminDashboardView {
             if (imieField.getText().isEmpty() || nazwiskoField.getText().isEmpty() || emailField.getText().isEmpty()) {
                 status.setTextFill(Color.RED);
                 status.setText("❌ Imię, nazwisko i email nie mogą być puste.");
+                return;
+            }
+            
+            // Walidacja imienia - może zawierać tylko litery
+            if (!imieField.getText().matches("[a-zA-ZąćęłńóśźżĄĆĘŁŃÓŚŹŻ\\s-]+")) {
+                status.setTextFill(Color.RED);
+                status.setText("❌ Pole Imię może zawierać tylko litery.");
+                return;
+            }
+            
+            // Walidacja nazwiska - może zawierać tylko litery
+            if (!nazwiskoField.getText().matches("[a-zA-ZąćęłńóśźżĄĆĘŁŃÓŚŹŻ\\s-]+")) {
+                status.setTextFill(Color.RED);
+                status.setText("❌ Pole Nazwisko może zawierać tylko litery.");
                 return;
             }
 

@@ -15,7 +15,26 @@ public class PacjentDAO {
         this.connection = DatabaseConnection.connect();
     }
 
+    public boolean czyPeselIstnieje(String pesel) {
+        String sql = "SELECT COUNT(*) FROM pacjent WHERE pesel = ?";
+        try (PreparedStatement stmt = connection.prepareStatement(sql)) {
+            stmt.setString(1, pesel);
+            ResultSet rs = stmt.executeQuery();
+            if (rs.next()) {
+                return rs.getInt(1) > 0;
+            }
+        } catch (SQLException e) {
+            System.out.println("Błąd sprawdzania PESEL: " + e.getMessage());
+        }
+        return false;
+    }
+
     public boolean dodajPacjenta(Pacjent pacjent) {
+        // Sprawdź czy pacjent z takim PESEL już istnieje
+        if (czyPeselIstnieje(pacjent.getPesel())) {
+            return false;
+        }
+        
         String sql = "INSERT INTO pacjent (imie, nazwisko, pesel, data_urodzenia, adres, telefon) VALUES (?, ?, ?, ?, ?, ?)";
 
         try (PreparedStatement stmt = connection.prepareStatement(sql)) {
@@ -85,7 +104,27 @@ public class PacjentDAO {
         return null;
     }
 
+    public boolean czyPeselIstniejeUInnego(String pesel, int idPacjenta) {
+        String sql = "SELECT COUNT(*) FROM pacjent WHERE pesel = ? AND id_pacjenta != ?";
+        try (PreparedStatement stmt = connection.prepareStatement(sql)) {
+            stmt.setString(1, pesel);
+            stmt.setInt(2, idPacjenta);
+            ResultSet rs = stmt.executeQuery();
+            if (rs.next()) {
+                return rs.getInt(1) > 0;
+            }
+        } catch (SQLException e) {
+            System.out.println("Błąd sprawdzania PESEL: " + e.getMessage());
+        }
+        return false;
+    }
+
     public boolean edytujPacjenta(Pacjent pacjent) {
+        // Sprawdź czy inny pacjent ma już taki PESEL
+        if (czyPeselIstniejeUInnego(pacjent.getPesel(), pacjent.getId())) {
+            return false;
+        }
+        
         String sql = "UPDATE pacjent SET imie = ?, nazwisko = ?, pesel = ?, data_urodzenia = ?, adres = ?, telefon = ? WHERE id_pacjenta = ?";
 
         try (PreparedStatement stmt = connection.prepareStatement(sql)) {
