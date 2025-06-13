@@ -57,6 +57,7 @@ Panel lekarza
 - Zarządzanie harmonogramem
 - Możliwość dodawania notatek medycznych i zaleceń
 - Wystawianie recept i skierowań
+
 Panel recepcjonisty
 - Rejestracja nowych pacjentów
 - Umawianie wizyt pacjentów
@@ -91,6 +92,7 @@ Administrator
 - Dodawanie użytkowników
 - Usuwanie użytkowników
 - Zarządzanie pacjentami
+
 Lekarz
 - Przeglądanie historii pacjenta
 - Wystawianie recept
@@ -265,3 +267,39 @@ Relacje:
 - Inne z opisem
 
 ## Pliki instalacyjne wraz z opisem instalacji i konfiguracji wraz pierwszego uruchomienia
+
+Po uruchomieniu pliku Setup.exe, pojawi się graficzny kreator instalacji. Poniżej opisano każdy krok tego procesu: 
+
+Na tym etapie instalator pyta o lokalizację, w której ma zostać zainstalowana aplikacja. Można pozostawić domyślną ścieżkę lub kliknąć przycisk Browse..., aby wskazać inny folder docelowy. Po dokonaniu wyboru kliknij Next. 
+![image](https://github.com/user-attachments/assets/91a00d45-36e7-4905-9e23-f398914abf37)
+
+W tym oknie użytkownik wybiera nazwę folderu, który zostanie utworzony w menu Start systemu Windows. Domyślnie jest to: System_do_zarządzania_przychodnia_medyczna Można zmienić tę nazwę lub kliknąć Browse..., aby wybrać inny folder. Po dokonaniu wyboru kliknij Next. 
+
+![image](https://github.com/user-attachments/assets/ec92c909-026c-40a2-85a2-4f6d6cb58f4f)
+
+W tym kroku wyświetlane jest podsumowanie konfiguracji instalacji: 
+
+Destination location – miejsce, gdzie zostanie zainstalowana aplikacja, np.: C:\Users[Nazwa_użytkownika]\Desktop\System_do_zarządzania_przychodnia_medyczna 
+
+Start Menu folder – folder, w którym zostaną utworzone skróty w menu Start. 
+
+Jeśli wszystkie dane się zgadzają, kliknij Install, aby rozpocząć instalację. 
+
+![image](https://github.com/user-attachments/assets/9ac6f3b6-b33e-4eda-bfa2-f3cc2924c966)
+
+Program instaluje się na komputerze. 
+
+![image](https://github.com/user-attachments/assets/7222f989-99d8-4427-9e19-0852b510b92c)
+
+Po zakończonej instalacji wyświetla się okno z poprawnie przeprowadzoną aplikacja, aby zakończyć proces instalacji klikamy przycisk “finish”. Możemy zaznaczyć, aby program po zakończonej instalacji odpalił aplikację.  
+
+![image](https://github.com/user-attachments/assets/b5396a11-0151-410b-859e-aec0a6090e30)
+
+Po wybraniu opcji uruchomienia aplikacji wyświetli nam się panel logowania aplikacji. 
+
+![image](https://github.com/user-attachments/assets/c97521a7-a541-4846-ba19-dc30835b3ad0)
+
+
+
+
+
